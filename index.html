@@ -64,6 +64,17 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .item .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .item .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.item .who{display:block}
+.dense .list{gap:5px}
+.dense .item{padding:6px 10px;line-height:1.35}
+.dense .item b{font-size:15px}
+.dense .item .desc{-webkit-line-clamp:1}
+.dense .item .meta{margin-top:3px}
+.dense .item .mut,.dense .item .tag{font-size:12px}
+.dense .item .desc{font-size:14px}
+.dense .sec{margin:12px 0 5px}
+@media(min-width:700px){.dense .list{grid-template-columns:1fr 1fr}}
+.wf select{min-height:42px}.wfbar .chip{min-height:38px;padding:4px 12px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:5px;background:var(--grybg);color:var(--gry);white-space:nowrap}
 .t-danger{background:var(--red);color:#fff}.t-red{background:var(--redbg);color:var(--red)}.t-org,.t-urgent{background:var(--orgbg);color:var(--org)}
 .t-blue,.t-regular{background:var(--bluebg);color:var(--blue)}.t-grn{background:var(--grnbg);color:var(--grn)}
@@ -241,7 +252,7 @@ const mb = n => (n / 1048576).toFixed(1) + ' MB';
 let S = null, busy = 0;
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); V.ip = e; });
-const V = { f: {}, tab: '', kind: '', bld: '', admin: '', draft: {}, rep: null, days: 90, loaded: 0, evView: 'cal', month: '' };
+const V = { f: {}, tab: '', kind: '', bld: '', type: '', who: '', urg: '', dense: !!store.get('dense'), admin: '', draft: {}, rep: null, days: 90, loaded: 0, evView: 'cal', month: '' };
 async function post(body) {
   if (window.DEMO_API) return window.DEMO_API(body);
   let r;
@@ -268,9 +279,11 @@ async function act(btn, fn) {
 function logout() { store.set('token', null); store.set('state', null); S = null; closeSheet(); render(); }
 
 /* ===================== מסך ראשי ===================== */
+// אחראי על סוג תקלה (למשל מחשבים) שאינו אב בית, מנהל או עוזר ניהול: רואה בעבודה רק את מה שאצלו
+const ownerOnly = () => S.me.owner && !S.me.care && !S.me.mgr && !S.me.helper;
 function tabs() {
   const m = S.me, t = [];
-  if (m.care || m.mgr || m.helper) t.push(['work', 'עבודה']);
+  if (m.care || m.mgr || m.helper || m.owner) t.push(['work', 'עבודה']);
   if (S.feat.faults) t.push(['report', 'דיווח']);
   if (!m.care && !m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'שלי']);
   if (S.feat.events && (m.org || m.care || S.events.length)) t.push(['events', 'אירועים']);
@@ -284,7 +297,8 @@ function render() {
   if (!on) return renderLogin(main);
   const T = tabs();
   if (!T.some(t => t[0] === V.tab)) V.tab = T[0][0];
-  const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault').length + (S.pending || []).length, mine: S.tasks.filter(t => (t.mine && t.status === 'done') || (t.todo && !S.me.care)).length };
+  const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault').length + (S.pending || []).length, mine: S.tasks.filter(t => (t.mine && t.status === 'done') || (t.todo && !S.me.care && !S.me.owner)).length };
+  if (ownerOnly()) cnt.work = S.tasks.filter(t => t.todo && ['new', 'reopened'].includes(t.status)).length;
   $('#ttl').textContent = 'תלמוד תורה מעלה אפרים';
   document.title = T.find(t => t[0] === V.tab)[1] + ' – דיווח תקלות ויומן אירועים';
   $('#nav').innerHTML = T.map(([k, n]) => `<button data-do="tab" data-k="${k}"${k === V.tab ? ' aria-current="page"' : ''}>${I[k]}<span>${n}</span>${cnt[k] ? `<i aria-label="${cnt[k]} ממתינים">${cnt[k]}</i>` : ''}</button>`).join('');
@@ -315,7 +329,7 @@ function tags(t) {
 }
 function item(t) {
   return `<button class="item" data-do="open" data-id="${t.id}"><span class="top"><b>${esc(t.title)}</b><span class="mut">#${t.id}</span></span>
-  ${t.locText ? `<span class="mut">${esc(t.locText)}</span>` : ''}${t.desc ? `<span class="desc">${esc(t.desc)}</span>` : ''}
+  ${t.locText ? `<span class="mut">${esc(t.locText)}</span>` : ''}${t.kind === 'fault' ? `<span class="mut who">${esc([t.who && 'מטפל: ' + t.who, t.reporterName && 'דיווח: ' + t.reporterName].filter(Boolean).join(' · '))}</span>` : ''}${t.desc ? `<span class="desc">${esc(t.desc)}</span>` : ''}
   <span class="meta">${tags(t)}<span class="sp"></span><span class="mut">${t.kind === 'event' && !t.todo ? esc(t.who) + ', ' : ''}${isOpen(t) ? (t.due ? 'עד ' + dTime(t.due) : '') : dTime(t.doneAt || t.closedAt)}</span></span></button>`;
 }
 const group = (title, l, more) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span>${more || ''}</div><div class="list">${l.map(item).join('')}</div>` : '');
@@ -323,13 +337,22 @@ const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls
 
 const SCREEN = {
   work() {
-    const all = S.tasks.filter(t => S.me.mgr || t.kind !== 'event' || t.todo), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
-    const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))];
-    const L = all.filter(t => (!V.kind || t.kind === V.kind) && (!V.bld || t.locText.split(' · ')[0] === V.bld)).sort(byWork), open = L.filter(isOpen);
+    const all = S.tasks.filter(t => (ownerOnly() ? t.forMe : S.me.mgr || t.kind !== 'event' || t.todo)), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
+    const live = all.filter(t => isOpen(t) || t.status === 'done');
+    const uniq = (f, cur) => [...new Set(live.map(f).filter(Boolean).concat(cur ? [cur] : []))].sort((a, b) => a.localeCompare(b, 'he'));
+    const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))], types = uniq(t => (t.kind === 'fault' ? t.title : ''), V.type), whos = uniq(t => t.who, V.who);
+    const isUrgent = t => t.over || t.urgId === 'danger' || t.urgId === 'urgent';
+    const pass = t => (!V.kind || t.kind === V.kind) && (!V.bld || t.locText.split(' · ')[0] === V.bld) && (!V.type || t.title === V.type) && (!V.who || t.who === V.who) && (!V.urg || (V.urg === '*hot' ? isUrgent(t) : t.urgId === V.urg));
+    const L = all.filter(pass).sort(byWork), open = L.filter(isOpen), on = !!(V.kind || V.bld || V.type || V.who || V.urg);
+    const pick = (k, any, vals, label) => `<select data-ch="wf" data-k="${k}" aria-label="${label}">${opt('', any, V[k])}${vals.map(v => opt(v[0], v[1], V[k])).join('')}</select>`;
+    const sel = !!(V.bld || V.type || V.who || (V.urg && V.urg !== '*hot')), shown = V.showF || sel;
+    const filters = `<div class="row wfbar"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="showF" aria-expanded="${!!shown}" aria-pressed="${sel}">סינון</button><button type="button" class="chip" data-do="dense" aria-pressed="${!!V.dense}">תצוגה צפופה</button></div>
+      ${shown ? `<div class="g2 wf">${pick('urg', 'כל הדחיפויות', [['*hot', 'דחוף ובאיחור']].concat(S.urg.map(u => [u.id, u.name])), 'סינון לפי דחיפות')}${types.length > 1 || V.type ? pick('type', 'כל הסוגים', types.map(x => [x, x]), 'סינון לפי סוג') : ''}${whos.length > 1 || V.who ? pick('who', 'כל המטפלים', whos.map(x => [x, x]), 'סינון לפי מטפל') : ''}${blds.length > 1 ? pick('bld', 'כל המבנים', blds.map(x => [x, x]), 'סינון לפי מבנה') : ''}</div>` : ''}<div class="row"><span class="mut">${open.length} פתוחות${on ? ' בסינון' : ''}</span>${on ? '<button type="button" class="link" data-do="wfClear">ניקוי הסינון</button>' : ''}</div>`;
     const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
-    return setup + pendingBox() + `<div class="stack"><div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>${blds.length > 1 ? `<select data-ch="bld" aria-label="סינון לפי מבנה">${opt('', 'כל המבנים', V.bld)}${blds.map(x => opt(x, x, V.bld)).join('')}</select>` : ''}</div><div style="height:18px"></div>`
-      + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${V.kind || V.bld ? ' בסינון הזה' : ''}.</div>`)
+    return setup + pendingBox() + `<div class="stack">${kinds.length > 2 ? `<div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${filters}</div><div style="height:14px"></div><div class="${V.dense ? 'dense' : ''}">`
+      + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${on ? ' בסינון הזה' : ''}.</div>`)
       + group('לטיפול', open.filter(t => t.status !== 'wait')) + group('ממתין', open.filter(t => t.status === 'wait')) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
+      + '</div>'
       + (b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
   },
   report() {
@@ -338,7 +361,7 @@ const SCREEN = {
     return faultForm(d) + '';
   },
   mine() {
-    const L = S.tasks.filter(t => t.mine || (t.todo && !S.me.care)), wait = L.filter(t => t.mine && t.status === 'done'), todo = L.filter(t => t.todo && !wait.includes(t) && !S.me.care).sort(byWork), rest = L.filter(t => !wait.includes(t) && !todo.includes(t));
+    const L = S.tasks.filter(t => t.mine || (t.todo && !S.me.care && !S.me.owner)), wait = L.filter(t => t.mine && t.status === 'done'), todo = L.filter(t => t.todo && !wait.includes(t) && !S.me.care && !S.me.owner).sort(byWork), rest = L.filter(t => !wait.includes(t) && !todo.includes(t));
     return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('משימות שלי', todo) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
   },
   events() {
@@ -577,7 +600,7 @@ const monthOpts = (t, cur) => (t === 'h' ? HORD.map(m => opt(m, HM[m], cur)) : G
 async function loadCals() { try { V.cals = await call('gcalList'); } catch (e) { V.cals = []; toast(e.message, true); } if (V.admin === 'gcal') render(); }
 async function loadLog() { try { V.log = await call('admin', {}); if (V.admin === 'log') render(); } catch (e) { toast(e.message, true); } }
 /* ===================== סינון תקלות וייצוא לאקסל ===================== */
-const RF = [['type', 'סוג', 'כל הסוגים'], ['place', 'מקום', 'כל המקומות'], ['status', 'סטטוס', 'כל הסטטוסים'], ['who', 'מטפל', 'כל המטפלים'], ['urg', 'דחיפות', 'כל הדחיפויות']];
+const RF = [['type', 'סוג', 'כל הסוגים'], ['place', 'מקום', 'כל המקומות'], ['status', 'סטטוס', 'כל הסטטוסים'], ['who', 'פונה אל (מטפל)', 'כל המטפלים'], ['reporter', 'מי דיווח', 'כל המדווחים'], ['urg', 'דחיפות', 'כל הדחיפויות']];
 const repMatch = x => RF.every(([k]) => { const v = V.f[k]; return !v || (k === 'status' && v === '*open' ? x.open : k === 'status' && v === '*over' ? x.over : x[k] === v); });
 function repList(R) {
   const all = R.list || [], L = all.filter(repMatch);
@@ -616,6 +639,7 @@ function xlsx(rows) {
   const cell = (v, r, i) => { const ref = col(i) + (r + 1);
     if (v && v.date) { const s = v.date; return `<c r="${ref}" s="2"><v>${Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) || 0, +s.slice(14, 16) || 0) / 864e5 + 25569}</v></c>`; }
     if (typeof v === 'number') return `<c r="${ref}"${r ? '' : ' s="1"'}><v>${v}</v></c>`;
+    if (v === '' || v == null) return '';
     return `<c r="${ref}" t="inlineStr"${r ? '' : ' s="1"'}><is><t xml:space="preserve">${x(v ?? '')}</t></is></c>`; };
   const widths = [8, 17, 16, 20, 40, 12, 18, 16, 16, 17, 24, 17, 17, 10, 24];
   const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -625,8 +649,8 @@ function xlsx(rows) {
     ['_rels/.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
     ['xl/workbook.xml', top + `<workbook ${ns} xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets><sheet name="תקלות" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'תקלות'!$A$1:$${col(rows[0].length - 1)}$${rows.length}</definedName></definedNames></workbook>`],
     ['xl/_rels/workbook.xml.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', top + `<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`],
-    ['xl/worksheets/sheet1.xml', top + `<worksheet ${ns}><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((v, i) => cell(v, r, i)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`],
+    ['xl/styles.xml', top + `<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><name val="Arial"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', top + `<worksheet ${ns}><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((v, i) => cell(v, r, i)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`],
   ]);
 }
 function repXlsx() {
@@ -654,6 +678,8 @@ const DO = {
   tab(b) { micStop(); V.tab = b.dataset.k; V.admin = ''; V.rep = null; scrollTo(0, 0); render(); },
   refresh: b => act(b, async () => { V.rep = V.log = null; await call('boot'); render(); }),
   account: () => openSheet({ k: 'account' }), logout, close: () => { const back = V.sheet && V.sheet.back; if (back) openSheet(back); else closeSheet(); },
+  hot() { V.urg = V.urg === '*hot' ? '' : '*hot'; render(); }, showF() { V.showF = !V.showF; if (!V.showF) V.bld = V.type = V.who = V.urg = ''; render(); },
+  wfClear() { V.kind = V.bld = V.type = V.who = V.urg = ''; V.showF = false; render(); }, dense() { V.dense = !V.dense; store.set('dense', V.dense ? '1' : ''); render(); },
   repClear() { V.f = {}; render(); }, repMore() { V.repN = (V.repN || 10) + 30; render(); }, repXlsx() { repXlsx(); },
   kind(b) { V.kind = b.dataset.k; render(); }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
   adminGo(b) { V.tab = 'admin'; V.admin = b.dataset.k; V.log = V.cals = null; scrollTo(0, 0); render(); },
@@ -726,7 +752,7 @@ const FORM = {
 const evShow = () => { const d = $('#i_date').value; $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
 const CH = {
   repF(e) { V.f[e.dataset.k] = e.value; V.repN = 10; render(); },
-  bld(e) { V.bld = e.value; render(); },
+  wf(e) { V[e.dataset.k] = e.value; render(); },
   lb(e) { const B = [...new Set(S.locs.filter(l => !l.archived).map(l => l.building))]; V.draft.b = e.value === '' ? undefined : B[e.value]; delete V.draft.fl; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
   lf(e) { const F = [...new Set(S.locs.filter(l => !l.archived && l.building === V.draft.b).map(l => l.floor))]; V.draft.fl = e.value === '' ? undefined : F[e.value]; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
   lr(e) { V.draft.locId = e.value; V.draft.similar = null; redraft(); similar(); },
