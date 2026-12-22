@@ -133,6 +133,8 @@ tr:last-child td{border-bottom:0}
 .cal>i,.cal>.off{background:#e8ecea}.cal>button:hover{background:var(--tint)}
 .cal b{font-size:15px}.cal small{color:var(--soft);font-size:11px}.cal .now{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-weight:700}
 .cal em.ops{background:#b45309}.item.ops{border-inline-start:6px solid #b45309}.tag.t-ops{background:#b45309;color:#fff}
+.cal em[data-ev]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cal>button.drop{outline:3px solid var(--gold);outline-offset:-3px;background:var(--tint)}
+.ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-130%);background:#b45309;color:#fff;padding:5px 10px;border-radius:6px;font-size:14px;max-width:220px;box-shadow:0 4px 14px #0005}
 .cal .ms{background:var(--grybg);color:var(--ink)}.cal .ms.gate{background:var(--orgbg);color:var(--org)}.cal .ms.late{background:var(--redbg);color:var(--red)}.cal .ms.ok{text-decoration:line-through;color:var(--soft)}
 .cal em{font-style:normal;font-size:12px;line-height:1.35;background:var(--brand);color:#fff;border-radius:4px;padding:1px 3px;width:100%;overflow:hidden;white-space:nowrap}
 #sheet{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
@@ -368,7 +370,7 @@ const SCREEN = {
   events() {
     const A = S.events.filter(e => e.status === 'active').sort((a, b) => (a.date < b.date ? -1 : 1)), P = S.events.filter(e => e.status !== 'active' && (e.total || e.status === 'done' && e.owner || e.status === 'cancelled' && !e.gId)).sort((a, b) => (a.date < b.date ? 1 : -1));
     const ev = e => { const n = dnum(e.date) - dnum(today()), late = S.tasks.filter(t => t.eventId === e.id && t.over).length; return `<button class="item${e.ops ? ' ops' : ''}" data-do="ev" data-id="${e.id}"><span class="top"><b>${esc(e.name)}</b>${e.ops ? '<span class="tag t-ops">לוגיסטיקה</span>' : ''}${e.status === 'active' ? `<span class="tag ${n <= 3 ? 't-org' : 't-blue'}">${n > 1 ? 'עוד ' + n + ' ימים' : n === 1 ? 'מחר' : n === 0 ? 'היום' : 'התקיים'}</span>` : `<span class="tag">${e.status === 'done' ? 'הסתיים' : 'בוטל'}</span>`}</span><span class="mut">יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.start ? ', ' + esc(e.start) : ''}${e.place ? ' · ' + esc(e.place) : ''}</span>${e.gGone ? '<br><span class="tag t-red">נמחק ביומן Google</span>' : ''}${e.status === 'active' && !e.owner ? '<br><span class="tag">מיומן Google, עוד בלי מארגן</span>' : ''}${e.status === 'active' && e.total ? `<span class="pbar" style="display:block;margin-top:10px"><i style="width:${e.total ? 100 * e.done / e.total : 0}%"></i></span><span class="meta"><span class="mut">${e.done} מתוך ${e.total} משימות בוצעו</span><span class="sp"></span>${late ? `<span class="tag t-red">${late} באיחור</span>` : ''}</span>` : ''}</button>`; };
-    const top = (S.me.org ? '<button class="btn full" data-do="evNew">אירוע חדש</button><div style="height:14px"></div>' : '') + `<div class="chips" style="margin-bottom:14px">${chip('evView', 'cal', V.evView, 'יומן')}${chip('evView', 'list', V.evView, 'רשימה')}</div><div class="chips" style="margin-bottom:14px">${chip('evKind', '', evKind(), 'כל האירועים')}${chip('evKind', 'ops', evKind(), 'לוגיסטיקה ותפעול')}${chip('evKind', 'gen', evKind(), 'כלליים')}</div>`;
+    const top = (S.me.org ? '<div class="row" style="margin-bottom:14px"><button class="btn sp" data-do="evNew">אירוע חדש</button><button class="btn alt" data-do="evPaste">הדבקת רשימה</button></div>' : '') + `<div class="chips" style="margin-bottom:14px">${chip('evView', 'cal', V.evView, 'יומן')}${chip('evView', 'list', V.evView, 'רשימה')}</div><div class="chips" style="margin-bottom:14px">${chip('evKind', '', evKind(), 'כל האירועים')}${chip('evKind', 'ops', evKind(), 'לוגיסטיקה ותפעול')}${chip('evKind', 'gen', evKind(), 'כלליים')}</div>`;
     if (V.evView === 'cal') return top + gBar() + monthView();
     return top + gBar() + (A.length ? `<div class="list">${A.map(ev).join('')}</div>` : '<div class="empty">אין אירועים קרובים.</div>') + (P.length ? `<div class="sec"><h2>אירועים קודמים</h2></div><div class="list">${P.slice(0, 30).map(ev).join('')}</div>` : '');
   },
@@ -412,9 +414,9 @@ const hYear = s => { let y = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 
 function monthView() {
   const s0 = V.month || (V.month = hStart(today())), n0 = dnum(s0), len = hLen(s0), end = dstr(n0 + len - 1), h0 = heb(s0);
   const y0 = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(n0 * 864e5)).replace(/\D/g, ''), title = (h0 ? HM[h0.m].replace(' (ב׳)', (7 * y0 + 1) % 19 < 7 ? ' ב׳' : '') : '') + ' ' + hYear(s0), g = d => GM[d.slice(5, 7) - 1], range = g(s0) + (s0.slice(0, 4) !== end.slice(0, 4) ? ' ' + s0.slice(0, 4) : '') + (s0.slice(0, 7) !== end.slice(0, 7) ? '–' + g(end) : '') + ' ' + end.slice(0, 4);
-  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${E.slice(0, 2).map(e => `<em${e.ops ? ' class="ops"' : ''}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - Math.min(2, E.length))).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length + M.length > 3 ? `<small>ועוד ${E.length + M.length - Math.min(2, E.length) - Math.min(M.length, 3 - Math.min(2, E.length))}</small>` : ''}</button>`; }).join('');
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${E.slice(0, 4).map(e => `<em data-ev="${e.id}"${e.ops ? ' class="ops"' : ''}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - E.length)).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length > 4 || M.length > Math.max(0, 3 - E.length) ? `<small>ועוד ${E.length - Math.min(4, E.length) + M.length - Math.min(M.length, Math.max(0, 3 - E.length))}</small>` : ''}</button>`; }).join('');
   const lim = dstr(dnum(today()) + 14), near = S.tasks.filter(t => msIs(t) && msFit(t) && isOpen(t) && t.due.slice(0, 10) <= lim).sort((a, b) => (a.due < b.due ? -1 : 1)), soon = near.length ? `<div class="sec"><h2>אבני דרך בשבועיים הקרובים</h2><span class="mut">${near.length}</span></div><div class="card"><ul class="tl2">${near.map(t => msLi(t, true)).join('')}</ul></div>` : '';
-  return `<div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-do="month" data-k="-1">הקודם</button><h2 class="sp" style="text-align:center">${title}<br><span class="mut" style="font-weight:400">${range}</span></h2><button class="btn sm alt" data-do="month" data-k="1">הבא</button></div><div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:var(--brand)"></i>אירוע כללי &nbsp; <i style="background:#b45309"></i>דורש לוגיסטיקה &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
+  return `<div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-do="month" data-k="-1">הקודם</button><h2 class="sp" style="text-align:center">${title}<br><span class="mut" style="font-weight:400">${range}</span></h2><button class="btn sm alt" data-do="month" data-k="1">הבא</button></div><div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. כדי להזיז אירוע גוררים אותו ליום אחר (בטלפון: לחיצה ארוכה וגרירה). ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:var(--brand)"></i>אירוע כללי &nbsp; <i style="background:#b45309"></i>דורש לוגיסטיקה &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
 }
 function pendingBox() {
   if (!S.pending || !S.pending.length) return '';
@@ -481,6 +483,12 @@ const vals = f => { const o = {}; [...f.elements].forEach(e => { if (e.name) o[e
 const locSel = (n, l, cur) => sel(n, l, opt('', 'ללא מיקום קבוע', cur) + S.locs.filter(x => !x.archived || x.id === cur).map(x => opt(x.id, locN(x), cur)).join(''));
 
 const SHEET = {
+  move(s) { const e = S.events.find(x => x.id === s.id), f = d => `יום ${DAYS[dow(d)]}, ${hebS(d)}, ${dShort(d)}`; return ['להזיז את האירוע?', `<p><b>${esc(e.name)}</b></p><p class="mut">מ: ${f(e.date)}</p><p><b>אל: ${f(s.date)}</b></p>${e.total > e.done ? '<p class="mut">אבני הדרך הפתוחות יזוזו איתו.</p>' : ''}<div class="row"><button class="btn" data-do="evMoveOk">להזיז</button><button class="btn alt" data-do="close">ביטול</button></div>`]; },
+  evPaste(s) {
+    const R = s.rows, ok = R ? R.filter(r => r.date && r.name && !r.dup).length : 0;
+    return ['הדבקת רשימת אירועים', frm('fEvPaste', '<p class="mut">שורה לכל אירוע: תאריך ואחריו שם. אפשר תאריך עברי (ז׳ טבת) או לועזי (22.12).</p>' + area('text', 'הרשימה', s.text, 'rows="7" required placeholder="ז׳ טבת טיול כיתה ג׳"'), R ? 'בדיקה מחדש' : 'בדיקה לפני הוספה', R ? 'alt' : '')
+      + (R ? frm('fEvImport', R.map((r, i) => r.date && r.name && !r.dup ? `<div class="card">${chk('on' + i, `<b>${esc(r.name)}</b><br><span class="mut">יום ${DAYS[dow(r.date)]}, ${hebS(r.date)}, ${dShort(r.date)}</span>`, true)}${chk('ops' + i, 'דורש לוגיסטיקה ותפעול', r.ops)}</div>` : `<div class="note org"><b>${esc(r.line)}</b><br>${r.dup ? 'כבר קיים ביומן.' : !r.date ? 'לא זוהה תאריך, או שהוא כבר עבר.' : 'חסר שם לאירוע.'}</div>`).join(''), 'הוספת האירועים המסומנים') : '') + (R && !ok ? '<p class="mut">אין שורות להוספה.</p>' : '')];
+  },
   rec: () => ['סרטון קצר', `<div id="cambox" class="stack"><p class="mut">בלי ילדים בסרטון. הצילום נעצר לבד אחרי ${VSEC} שניות.</p><video id="cam" muted playsinline autoplay></video><div class="rec"><b id="rt">${VSEC}</b><button class="btn" id="rb" data-do="camGo" disabled>התחלת צילום</button></div></div>`],
   loading: () => ['טוען…', '<div class="empty">טוען…</div>'],
   task(s) {
@@ -717,7 +725,10 @@ const DO = {
   expNo(b) { openSheet({ k: 'expNo', id: b.dataset.id, back: V.sheet }); },
   expCancel: b => act(b, async () => { const s = V.sheet; await call('expDecide', { id: b.dataset.id, what: 'cancel' }); render(); if (s.k === 'task') await openTask(s.d.task.id, true); else drawSheet(); }),
   ev: b => openSheet({ k: 'ev', id: b.dataset.id, back: V.sheet?.k === 'day' ? V.sheet : null }), evNew: b => openSheet({ k: 'evForm', date: b.dataset.k, back: V.sheet?.k === 'day' ? V.sheet : null }), day: b => openSheet({ k: 'day', date: b.dataset.k }),
-  evView(b) { V.evView = b.dataset.k; render(); }, evKind(b) { V.evKind = b.dataset.k; store.set('evKind', V.evKind); render(); },
+  evView(b) { V.evView = b.dataset.k; render(); },
+  evPaste: () => openSheet({ k: 'evPaste' }),
+  evMoveOk: b => act(b, async () => { const s = V.sheet; await call('eventMove', { id: s.id, date: s.date }); closeSheet(); render(); toast('האירוע הוזז.'); call('sync', {}, true).catch(() => {}); }),
+  evKind(b) { V.evKind = b.dataset.k; store.set('evKind', V.evKind); render(); },
   async evOps(b) { const s = V.sheet; await call('eventOps', { id: s.id, ops: b.dataset.k }); render(); openSheet(s); },
   month(b) { V.month = hStart(dstr(dnum(V.month) + (+b.dataset.k > 0 ? hLen(V.month) : -1))); render(); }, evEdit() { const s = V.sheet; openSheet({ k: 'evForm', e: S.events.find(e => e.id === s.id), back: s }); },
   etNew() { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, back: s }); }, etEdit(b) { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, t: S.tasks.find(t => t.id === +b.dataset.id), back: s }); },
@@ -747,6 +758,13 @@ const FORM = {
   async fFix(v) { const id = tid(); await call('fix', { id, ...v }); await again(id, 'נשמר.'); },
   async fExp(v) { const s = V.sheet, r = await call('expense', { ...s.p, ...v }); render(); if (s.p.taskId) await openTask(s.p.taskId, true); else openSheet(s.back); toast(r.pending ? r.why + '. נשלח לאישור המנהל.' : 'ההוצאה נרשמה.'); },
   async fExpNo(v) { const s = V.sheet; await call('expDecide', { id: s.id, what: 'reject', note: v.note }); done('ההוצאה נדחתה.'); },
+  async fEvPaste(v) { const s = V.sheet; s.text = v.text; s.rows = parseEvents(v.text); drawSheet(); },
+  async fEvImport(v) {
+    const rows = V.sheet.rows.map((r, i) => ({ name: r.name, date: r.date, ops: !!v['ops' + i], on: !!v['on' + i] })).filter(r => r.on);
+    if (!rows.length) return toast('לא נבחרו אירועים.', true);
+    const r = await call('eventImport', { rows }); closeSheet(); render(); toast(`נוספו ${r.added} אירועים.` + (r.skipped ? ` ${r.skipped} דולגו.` : ''));
+    call('sync', {}, true).catch(() => {});
+  },
   async fEv(v) { const s = V.sheet, r = await call('eventSave', { ...v, id: s.e?.id }); V.tab = 'events'; render(); openSheet({ k: 'ev', id: r.id, w: r.warnings }); toast(s.e ? 'נשמר.' : 'האירוע נפתח.'); },
   async fEt(v) { const s = V.sheet; await call('eventTask', { eventId: s.ev, id: s.t?.id, title: v.title, gate: v.gate, off: (v.dir === 'a' ? 1 : -1) * (+v.off || 0), who: v.who }); render(); openSheet(s.back); },
   async fEq(v, f) { const s = V.sheet; await call('eventEquip', { id: s.id, equip: eqRead(f.elements) }); render(); openSheet(s.back); },
@@ -780,6 +798,91 @@ const CH = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { e.preventDefault(); DO[b.dataset.do](b); } });
 document.addEventListener('change', e => { const f = CH[e.target.dataset.ch]; if (f) f(e.target); });
 document.addEventListener('input', e => { if (e.target.dataset.in) V.draft[e.target.dataset.in] = e.target.value; });
+
+/* ---------- גרירת אירוע ביומן ---------- */
+const canMove = e => e && e.status === 'active' && (e.own || (!e.owner && S.me.org));
+let drag = null, noClick = false;
+function dragStart() {
+  if (!drag || drag.on) return;
+  drag.on = true;
+  drag.ghost = Object.assign(document.createElement('div'), { className: 'ghost', textContent: drag.e.name });
+  document.body.appendChild(drag.ghost); dragAt(drag.x, drag.y);
+  try { document.body.setPointerCapture(drag.pid); } catch (x) {}
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function dragAt(x, y) {
+  drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px';
+  const el = document.elementFromPoint(x, y), cell = el && el.closest('.cal>button[data-k]'), nav = el && el.closest('[data-do=month]');
+  $$('.cal>.drop').forEach(c => c.classList.remove('drop'));
+  if (cell) cell.classList.add('drop');
+  // להשאיר את האירוע מעל "הבא" או "הקודם" כדי לעבור חודש
+  const k = nav ? nav.dataset.k : null;
+  if (k !== drag.nav) { clearTimeout(drag.navT); drag.nav = k; if (k) drag.navT = setTimeout(() => { DO.month({ dataset: { k } }); if (drag) drag.nav = null; }, 700); }
+}
+function dragEnd(x, y, drop) {
+  const d = drag; if (!d) return; drag = null;
+  clearTimeout(d.t); clearTimeout(d.navT);
+  if (!d.on) return;
+  d.ghost.remove(); $$('.cal>.drop').forEach(c => c.classList.remove('drop'));
+  noClick = true; setTimeout(() => { noClick = false; }, 300);
+  const el = drop && document.elementFromPoint(x, y), cell = el && el.closest('.cal>button[data-k]');
+  if (!cell || cell.dataset.k === d.e.date) return;
+  if (cell.dataset.k < today()) return toast('אי אפשר להזיז לתאריך שעבר.', true);
+  openSheet({ k: 'move', id: d.e.id, date: cell.dataset.k });
+}
+document.addEventListener('pointerdown', ev => {
+  const em = ev.target.closest && ev.target.closest('.cal em[data-ev]');
+  if (!em || ev.button > 0 || !S) return;
+  const e = S.events.find(x => x.id === em.dataset.ev);
+  if (!canMove(e)) return;
+  drag = { e, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, touch: ev.pointerType !== 'mouse', on: false };
+  if (drag.touch) drag.t = setTimeout(dragStart, 350); // במגע: לחיצה ארוכה, כדי לא להפריע לגלילה
+});
+document.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.pid) return;
+  const far = Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y);
+  if (!drag.on) {
+    if (drag.touch) { if (far > 10) dragEnd(0, 0, false); return; }
+    if (far < 6) return;
+    dragStart();
+  }
+  dragAt(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', ev => { if (drag && ev.pointerId === drag.pid) dragEnd(ev.clientX, ev.clientY, true); });
+document.addEventListener('pointercancel', ev => { if (drag && ev.pointerId === drag.pid) dragEnd(0, 0, false); });
+document.addEventListener('touchmove', ev => { if (drag && drag.on) ev.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.cal em[data-ev]')) ev.preventDefault(); });
+document.addEventListener('click', ev => { if (noClick) { ev.stopPropagation(); ev.preventDefault(); noClick = false; } }, true);
+
+/* ---------- הדבקת רשימת אירועים ---------- */
+// שורה לכל אירוע: תאריך עברי או לועזי ואחריו שם. למשל "ז׳ טבת טיול" או "22.12 טיול"
+function parseEvents(text) {
+  const clean = x => x.replace(/["'׳״]/g, ''), MN = { תשרי: [1], חשון: [2], חשוון: [2], מרחשון: [2], מרחשוון: [2], כסלו: [3], כסליו: [3], טבת: [4], שבט: [5], 'אדר א': [13], 'אדר ב': [6], אדר: [6], ניסן: [7], אייר: [8], סיון: [9], סיוון: [9], תמוז: [10], אב: [11], מנחם: [11], אלול: [12] };
+  const days = []; for (let i = 0; i <= 390; i++) { const d = dstr(dnum(today()) + i), h = heb(d); if (h) days.push({ d, h: h.d, m: h.m }); }
+  const dayNum = {}; for (let n = 1; n <= 30; n++) dayNum[clean(gem(n))] = n;
+  const names = Object.keys(MN).sort((a, b) => b.length - a.length).join('|');
+  const reH = new RegExp('^([א-ל]{1,2}|\\d{1,2})\\s+(?:ב|ל)?(' + names + ')(?=$|[\\s\\-–:,.])[\\s\\-–:,.]*(.*)$');
+  return text.split('\n').map(x => x.trim()).filter(Boolean).map(line => {
+    const c = clean(line).replace(/\s+/g, ' ');
+    let date = '', name = '', m = /^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?[\s\-–:,]*(.*)$/.exec(line);
+    if (m) {
+      name = m[4];
+      const md = String(+m[2]).padStart(2, '0') + '-' + String(+m[1]).padStart(2, '0');
+      if (m[3]) date = (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + md;
+      else { const y = +today().slice(0, 4); date = [y, y + 1].map(v => v + '-' + md).find(v => v >= today()) || ''; }
+      if (date && dstr(dnum(date)) !== date) date = '';
+    } else if ((m = reH.exec(c))) {
+      const n = /^\d/.test(m[1]) ? +m[1] : dayNum[m[1]], mo = MN[m[2]][0];
+      const hit = days.find(x => x.h === n && x.m === mo);
+      date = hit ? hit.d : '';
+      // השם נלקח מהשורה המקורית, עם הגרשיים
+      name = line.split(/\s+/).slice(1 + m[2].split(' ').length).join(' ').replace(/^[\-–:,.\s]+/, '');
+    }
+    name = name.trim();
+    return { line, date: date && date >= today() ? date : '', name, ops: !/מבחן|בוחן|לימוד|מיפוי|עבודות|ראש חודש/.test(name), dup: !!S.events.find(e => e.status === 'active' && e.date === date && e.name === name) };
+  });
+}
+
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, k = f.getAttribute('id'); if (FORM[k]) act($('button.btn.full', f), () => FORM[k](vals(f), f)); });
 sheet.addEventListener('cancel', e => { if (V.sheet?.back) { e.preventDefault(); DO.close(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !V.sheet && !['report', 'admin'].includes(V.tab) && Date.now() - V.loaded > 6e4) call('boot', {}, true).then(() => { if (!V.sheet) render(); }).catch(() => {}); });
