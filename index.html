@@ -131,7 +131,7 @@ tr:last-child td{border-bottom:0}
 .cal>span{background:#fff;text-align:center;font-size:13px;color:var(--soft);padding:6px 0}
 .cal>button,.cal>i{background:#fff;border:0;min-height:72px;padding:4px;text-align:start;display:flex;flex-direction:column;gap:2px;overflow:hidden;justify-content:flex-start}
 .cal>i,.cal>.off{background:#e8ecea}.cal>button:hover{background:var(--tint)}
-.cal small{color:var(--soft);font-size:12px}.cal .now{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-weight:700}
+.cal b{font-size:15px}.cal small{color:var(--soft);font-size:11px}.cal .now{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-weight:700}
 .cal .ms{background:var(--grybg);color:var(--ink)}.cal .ms.gate{background:var(--orgbg);color:var(--org)}.cal .ms.late{background:var(--redbg);color:var(--red)}.cal .ms.ok{text-decoration:line-through;color:var(--soft)}
 .cal em{font-style:normal;font-size:12px;line-height:1.35;background:var(--brand);color:#fff;border-radius:4px;padding:1px 3px;width:100%;overflow:hidden;white-space:nowrap}
 #sheet{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
@@ -280,12 +280,12 @@ function logout() { store.set('token', null); store.set('state', null); S = null
 
 /* ===================== מסך ראשי ===================== */
 // אחראי על סוג תקלה (למשל מחשבים) שאינו אב בית, מנהל או עוזר ניהול: רואה בעבודה רק את מה שאצלו
-const ownerOnly = () => S.me.owner && !S.me.care && !S.me.mgr && !S.me.helper;
+const ownerOnly = () => !S.me.care && !S.me.mgr && !S.me.helper && (S.me.owner || S.tasks.some(t => t.todo));
 function tabs() {
   const m = S.me, t = [];
-  if (m.care || m.mgr || m.helper || m.owner) t.push(['work', 'עבודה']);
+  if (m.care || m.mgr || m.helper || ownerOnly()) t.push(['work', 'עבודה']);
   if (S.feat.faults) t.push(['report', 'דיווח']);
-  if (!m.care && !m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'שלי']);
+  if (!m.care && !m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'הדיווחים שלי']);
   if (S.feat.events && (m.org || m.care || S.events.length)) t.push(['events', 'אירועים']);
   if (m.mgr) t.push(['reports', 'דוחות'], ['admin', 'ניהול']);
   else if (m.helper) t.push(['reports', 'דוחות'], ['admin', 'מקומות']);
@@ -297,7 +297,7 @@ function render() {
   if (!on) return renderLogin(main);
   const T = tabs();
   if (!T.some(t => t[0] === V.tab)) V.tab = T[0][0];
-  const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault').length + (S.pending || []).length, mine: S.tasks.filter(t => (t.mine && t.status === 'done') || (t.todo && !S.me.care && !S.me.owner)).length };
+  const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault').length + (S.pending || []).length, mine: S.tasks.filter(t => t.mine && t.status === 'done').length };
   if (ownerOnly()) cnt.work = S.tasks.filter(t => t.todo && ['new', 'reopened'].includes(t.status)).length;
   $('#ttl').textContent = 'תלמוד תורה מעלה אפרים';
   document.title = T.find(t => t[0] === V.tab)[1] + ' – דיווח תקלות ויומן אירועים';
@@ -361,8 +361,8 @@ const SCREEN = {
     return faultForm(d) + '';
   },
   mine() {
-    const L = S.tasks.filter(t => t.mine || (t.todo && !S.me.care && !S.me.owner)), wait = L.filter(t => t.mine && t.status === 'done'), todo = L.filter(t => t.todo && !wait.includes(t) && !S.me.care && !S.me.owner).sort(byWork), rest = L.filter(t => !wait.includes(t) && !todo.includes(t));
-    return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('משימות שלי', todo) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
+    const L = S.tasks.filter(t => t.mine), wait = L.filter(t => t.mine && t.status === 'done'), rest = L.filter(t => !wait.includes(t));
+    return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
   },
   events() {
     const A = S.events.filter(e => e.status === 'active').sort((a, b) => (a.date < b.date ? -1 : 1)), P = S.events.filter(e => e.status !== 'active' && (e.total || e.status === 'done' && e.owner || e.status === 'cancelled' && !e.gId)).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -401,11 +401,16 @@ function gBar() {
   if (!g.on) return S.me.mgr ? '<div class="note" style="margin-bottom:14px"><div class="row"><span class="sp">האירועים עוד לא מחוברים ליומן Google של המוסד.</span><button class="btn sm alt" data-do="adminGo" data-k="gcal">חיבור</button></div></div>' : '';
   return `<div class="row" style="margin-bottom:10px"><span class="mut sp">${er ? '' : `מסונכרן עם יומן Google${g.last ? ', ' + dTime(g.last) : ''}`}</span><button class="link" data-do="gsync">סנכרון עכשיו</button></div>${er ? `<p class="note org" style="margin-bottom:14px">הסנכרון עם יומן Google לא הצליח: ${esc(er[1])}</p>` : ''}`;
 }
+/* היומן מחולק לפי חודשים עבריים. לכל יום מוצגים התאריך העברי והלועזי */
+const hStart = d => { const h = heb(d); return h ? dstr(dnum(d) - (h.d - 1)) : d.slice(0, 8) + '01'; };
+const hLen = s => { const m = heb(s); if (!m) return 30; let n = 1; while (n < 30 && heb(dstr(dnum(s) + n)).m === m.m) n++; return n; };
+const hYear = s => { let y = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(dnum(s) * 864e5)).replace(/\D/g, '') % 1000, o = ''; for (const [v, c] of [[400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק'], [90, 'צ'], [80, 'פ'], [70, 'ע'], [60, 'ס'], [50, 'נ'], [40, 'מ'], [30, 'ל'], [20, 'כ'], [10, 'י']]) while (y >= v && !(y === 15 || y === 16)) { o += c; y -= v; } if (y === 15) o += 'טו'; else if (y === 16) o += 'טז'; else if (y) o += 'אבגדהוזחט'[y - 1]; return o.length > 1 ? o.slice(0, -1) + '״' + o.slice(-1) : o + '׳'; };
 function monthView() {
-  const m = V.month || (V.month = today().slice(0, 7)), n0 = dnum(m + '-01'), len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), h1 = heb(m + '-01'), h2 = heb(dstr(n0 + len - 1)), hn = h => (h ? HM[h.m].replace(' (ב׳)', '') : '');
-  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><span class="${d === today() ? 'now' : ''}">${i + 1}</span> <small>${h ? gem(h.d) : ''}</small></span>${E.slice(0, 2).map(e => `<em>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - Math.min(2, E.length))).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length + M.length > 3 ? `<small>ועוד ${E.length + M.length - Math.min(2, E.length) - Math.min(M.length, 3 - Math.min(2, E.length))}</small>` : ''}</button>`; }).join('');
+  const s0 = V.month || (V.month = hStart(today())), n0 = dnum(s0), len = hLen(s0), end = dstr(n0 + len - 1), h0 = heb(s0);
+  const y0 = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(n0 * 864e5)).replace(/\D/g, ''), title = (h0 ? HM[h0.m].replace(' (ב׳)', (7 * y0 + 1) % 19 < 7 ? ' ב׳' : '') : '') + ' ' + hYear(s0), g = d => GM[d.slice(5, 7) - 1], range = g(s0) + (s0.slice(0, 4) !== end.slice(0, 4) ? ' ' + s0.slice(0, 4) : '') + (s0.slice(0, 7) !== end.slice(0, 7) ? '–' + g(end) : '') + ' ' + end.slice(0, 4);
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${E.slice(0, 2).map(e => `<em>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - Math.min(2, E.length))).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length + M.length > 3 ? `<small>ועוד ${E.length + M.length - Math.min(2, E.length) - Math.min(M.length, 3 - Math.min(2, E.length))}</small>` : ''}</button>`; }).join('');
   const lim = dstr(dnum(today()) + 14), near = S.tasks.filter(t => msIs(t) && isOpen(t) && t.due.slice(0, 10) <= lim).sort((a, b) => (a.due < b.due ? -1 : 1)), soon = near.length ? `<div class="sec"><h2>אבני דרך בשבועיים הקרובים</h2><span class="mut">${near.length}</span></div><div class="card"><ul class="tl2">${near.map(t => msLi(t, true)).join('')}</ul></div>` : '';
-  return `<div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-do="month" data-k="-1">הקודם</button><h2 class="sp" style="text-align:center">${GM[m.slice(5) - 1]} ${m.slice(0, 4)}<br><span class="mut" style="font-weight:400">${hn(h1)}${hn(h1) !== hn(h2) ? '–' + hn(h2) : ''}</span></h2><button class="btn sm alt" data-do="month" data-k="1">הבא</button></div><div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(m + '-01'))}${cells}${'<i></i>'.repeat(6 - dow(dstr(n0 + len - 1)))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:var(--brand)"></i>אירוע &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
+  return `<div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-do="month" data-k="-1">הקודם</button><h2 class="sp" style="text-align:center">${title}<br><span class="mut" style="font-weight:400">${range}</span></h2><button class="btn sm alt" data-do="month" data-k="1">הבא</button></div><div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:var(--brand)"></i>אירוע &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
 }
 function pendingBox() {
   if (!S.pending || !S.pending.length) return '';
@@ -706,7 +711,7 @@ const DO = {
   expNo(b) { openSheet({ k: 'expNo', id: b.dataset.id, back: V.sheet }); },
   expCancel: b => act(b, async () => { const s = V.sheet; await call('expDecide', { id: b.dataset.id, what: 'cancel' }); render(); if (s.k === 'task') await openTask(s.d.task.id, true); else drawSheet(); }),
   ev: b => openSheet({ k: 'ev', id: b.dataset.id, back: V.sheet?.k === 'day' ? V.sheet : null }), evNew: b => openSheet({ k: 'evForm', date: b.dataset.k, back: V.sheet?.k === 'day' ? V.sheet : null }), day: b => openSheet({ k: 'day', date: b.dataset.k }),
-  evView(b) { V.evView = b.dataset.k; render(); }, month(b) { const y = +V.month.slice(0, 4), m = +V.month.slice(5) - 1 + +b.dataset.k; V.month = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); render(); }, evEdit() { const s = V.sheet; openSheet({ k: 'evForm', e: S.events.find(e => e.id === s.id), back: s }); },
+  evView(b) { V.evView = b.dataset.k; render(); }, month(b) { V.month = hStart(dstr(dnum(V.month) + (+b.dataset.k > 0 ? hLen(V.month) : -1))); render(); }, evEdit() { const s = V.sheet; openSheet({ k: 'evForm', e: S.events.find(e => e.id === s.id), back: s }); },
   etNew() { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, back: s }); }, etEdit(b) { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, t: S.tasks.find(t => t.id === +b.dataset.id), back: s }); },
   eqEdit() { const s = V.sheet, e = S.events.find(x => x.id === s.id); openSheet({ k: 'equip', id: s.id, back: s, q: (e.equip || []).map(x => ({ ...x })).concat([{ name: '' }, { name: '' }]) }); }, eqAdd() { V.sheet.q = eqRead($('#fEq').elements).concat({ name: '' }); drawSheet(); },
   evEnd() { const s = V.sheet; openSheet({ k: 'evEnd', id: s.id, back: s }); }, evCancel() { const s = V.sheet; openSheet({ k: 'evEnd', id: s.id, cancel: true, back: s }); },
