@@ -241,7 +241,7 @@ const mb = n => (n / 1048576).toFixed(1) + ' MB';
 let S = null, busy = 0;
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); V.ip = e; });
-const V = { tab: '', kind: '', bld: '', admin: '', draft: {}, rep: null, days: 90, loaded: 0, evView: 'cal', month: '' };
+const V = { f: {}, tab: '', kind: '', bld: '', admin: '', draft: {}, rep: null, days: 90, loaded: 0, evView: 'cal', month: '' };
 async function post(body) {
   if (window.DEMO_API) return window.DEMO_API(body);
   let r;
@@ -355,6 +355,7 @@ const SCREEN = {
     const sec = (t, why, body) => `<section><div class="sec"><h2>${t}</h2></div><p class="mut" style="margin:-4px 0 8px">${why}</p>${body}</section>`;
     const mx = Math.max(1, ...R.weeks.map(w => w.fault + w.rec + w.event)), W = R.weeks.slice(-26);
     return head + `<div style="height:14px"></div><div class="kpis"><div><b>${k.opened}</b>נפתחו</div><div><b>${k.done}</b>בוצעו</div><div><b>${k.open}</b>פתוחות כעת</div><div><b>${k.over}</b>באיחור כעת</div><div><b>${k.onTime === null ? '–' : k.onTime + '%'}</b>בוצעו בזמן</div><div><b>${dur(k.resp)}</b>זמן תגובה ממוצע</div><div><b>${dur(k.work)}</b>זמן טיפול ממוצע</div><div><b>${dur(k.wait)}</b>זמן המתנה ממוצע</div><div><b>${dur(k.total)}</b>מפתיחה עד ביצוע</div><div><b>${nis(k.cost)}</b>עלות תקלות</div></div><p class="mut" style="margin-top:8px">הזמנים בשעות עבודה, בלי תקלות סכנה.</p>`
+      + repList(R)
       + sec('תקלות שחוזרות', '3 פעמים או יותר באותו מקום בשנה האחרונה. לשקול החלפה במקום עוד תיקון.', tb(['מקום', 'סוג', 'פעמים', 'עלות'], R.repeat.map(x => [esc(x.loc), esc(x.type), x.n, nis(x.cost)]), 'אין תקלות חוזרות.'))
       + sec('עומס לפי שבוע', 'לפזר עבודות ולתגבר לפני אירועים.', `<div class="card"><div class="weeks">${W.map((w, i) => `<div title="${dShort(w.w)}: ${w.fault} תקלות, ${w.rec} קבועות, ${w.event} אירועים">${['event', 'rec', 'fault'].map(c => (w[c] ? `<i class="k${c[0]}" style="height:${88 * w[c] / mx}%"></i>` : '')).join('')}<span>${i % Math.ceil(W.length / 6) === 0 ? dShort(w.w).split('.').slice(0, 2).join('.') : '&nbsp;'}</span></div>`).join('')}</div><p class="mut key" style="margin-top:8px"><i class="kf"></i>תקלות &nbsp; <i class="kr"></i>קבועות &nbsp; <i class="ke"></i>אירועים</p></div>`)
       + sec('זמן המתנה לפי סיבה', 'איפה התקלות נתקעות: מלאי חלקים, איש מקצוע או אישורים.', tb(['סיבה', 'קריאות', 'המתנה ממוצעת'], R.waits.map(x => [esc(x.reason), x.n, dur(x.avg)]), 'לא היו המתנות בתקופה.'))
@@ -575,6 +576,68 @@ const ADMIN = {
 const monthOpts = (t, cur) => (t === 'h' ? HORD.map(m => opt(m, HM[m], cur)) : GM.map((x, i) => opt(i + 1, x, cur))).join('');
 async function loadCals() { try { V.cals = await call('gcalList'); } catch (e) { V.cals = []; toast(e.message, true); } if (V.admin === 'gcal') render(); }
 async function loadLog() { try { V.log = await call('admin', {}); if (V.admin === 'log') render(); } catch (e) { toast(e.message, true); } }
+/* ===================== סינון תקלות וייצוא לאקסל ===================== */
+const RF = [['type', 'סוג', 'כל הסוגים'], ['place', 'מקום', 'כל המקומות'], ['status', 'סטטוס', 'כל הסטטוסים'], ['who', 'מטפל', 'כל המטפלים'], ['urg', 'דחיפות', 'כל הדחיפויות']];
+const repMatch = x => RF.every(([k]) => { const v = V.f[k]; return !v || (k === 'status' && v === '*open' ? x.open : k === 'status' && v === '*over' ? x.over : x[k] === v); });
+function repList(R) {
+  const all = R.list || [], L = all.filter(repMatch);
+  const selects = RF.map(([k, label, any]) => {
+    const vals = [...new Set(all.map(x => x[k]).filter(Boolean).concat(V.f[k] && V.f[k][0] !== '*' ? [V.f[k]] : []))].sort((a, b) => a.localeCompare(b, 'he'));
+    return `<div><label for="rf_${k}">${label}</label><select id="rf_${k}" data-ch="repF" data-k="${k}">${opt('', any, V.f[k] || '')}${k === 'status' ? opt('*open', 'פתוחות (הכול)', V.f[k]) + opt('*over', 'באיחור', V.f[k]) : ''}${vals.map(v => opt(v, v, V.f[k])).join('')}</select></div>`;
+  }).join('');
+  return `<section><div class="sec"><h2>סינון תקלות</h2></div><p class="mut" style="margin:-4px 0 8px">מה שנפתח בתקופה, ומה שעדיין פתוח מלפניה.</p><div class="g2">${selects}</div>
+  <p style="margin:12px 0"><b>${L.length}</b> תקלות: ${L.filter(x => x.open).length} פתוחות, ${L.filter(x => x.over).length} באיחור${Object.values(V.f).some(Boolean) ? ' · <button type="button" class="link" data-do="repClear">ניקוי הסינון</button>' : ''}</p>
+  <button type="button" class="btn full" data-do="repXlsx"${L.length ? '' : ' disabled'}>ייצוא לאקסל</button>
+  <div class="list" style="margin-top:12px">${L.slice(0, V.repN || 10).map(x => `<button class="item" data-do="open" data-id="${x.id}"><span class="top"><b>#${x.id} ${esc(x.type)}</b><span class="tag${x.over ? ' t-red' : ''}">${x.over ? 'באיחור' : esc(x.status)}</span></span><span class="mut">${esc([x.place, x.who, dShort(x.opened)].filter(Boolean).join(' · '))}</span>${x.desc ? `<br><span>${esc(x.desc.slice(0, 90))}</span>` : ''}</button>`).join('')}</div>
+  ${L.length > (V.repN || 10) ? `<button type="button" class="btn alt full" data-do="repMore" style="margin-top:10px">עוד ${L.length - (V.repN || 10)}</button>` : ''}</section>`;
+}
+/* קובץ xlsx אמיתי בלי ספרייה: כמה קובצי XML בתוך zip לא דחוס */
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = [];
+  const rec = (...f) => { const b = []; f.forEach(([v, n]) => { for (let i = 0; i < n; i++) b.push((v >>> (8 * i)) & 255); }); return new Uint8Array(b); };
+  let off = 0;
+  files.forEach(([name, text]) => {
+    const nm = enc.encode(name), data = enc.encode(text);
+    let c = 0xffffffff; data.forEach(x => { c = CRC[(c ^ x) & 255] ^ (c >>> 8); }); c = (c ^ 0xffffffff) >>> 0;
+    const meta = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [c, 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
+    const head = rec([0x04034b50, 4], ...meta);
+    parts.push(head, nm, data);
+    dir.push(rec([0x02014b50, 4], [20, 2], ...meta, [0, 2], [0, 2], [0, 2], [0, 4], [off, 4]), nm);
+    off += head.length + nm.length + data.length;
+  });
+  const size = dir.reduce((s, x) => s + x.length, 0);
+  return new Blob([...parts, ...dir, rec([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [off, 4], [0, 2])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xlsx(rows) {
+  const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = i => String.fromCharCode(65 + i);
+  // תאריך נשמר כמספר של אקסל, כדי שאפשר יהיה למיין ולסנן לפיו
+  const cell = (v, r, i) => { const ref = col(i) + (r + 1);
+    if (v && v.date) { const s = v.date; return `<c r="${ref}" s="2"><v>${Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) || 0, +s.slice(14, 16) || 0) / 864e5 + 25569}</v></c>`; }
+    if (typeof v === 'number') return `<c r="${ref}"${r ? '' : ' s="1"'}><v>${v}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${r ? '' : ' s="1"'}><is><t xml:space="preserve">${x(v ?? '')}</t></is></c>`; };
+  const widths = [8, 17, 16, 20, 40, 12, 18, 16, 16, 17, 24, 17, 17, 10, 24];
+  const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const last = col(rows[0].length - 1) + rows.length;
+  return zip([
+    ['[Content_Types].xml', top + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', top + `<workbook ${ns} xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets><sheet name="תקלות" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'תקלות'!$A$1:$${col(rows[0].length - 1)}$${rows.length}</definedName></definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', top + `<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', top + `<worksheet ${ns}><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((v, i) => cell(v, r, i)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`],
+  ]);
+}
+function repXlsx() {
+  const d = s => (s ? { date: s } : ''), L = V.rep.list.filter(repMatch);
+  const rows = [['מספר', 'נפתח', 'סוג', 'מקום', 'תיאור', 'דחיפות', 'סטטוס', 'מטפל', 'דיווח', 'יעד סיום', 'מה יש בתאריך', 'בוצע', 'נסגר', 'עלות בש״ח', 'סיבת ביטול']]
+    .concat(L.map(x => [x.id, d(x.opened), x.type, x.place, x.desc, x.urg, x.status, x.who, x.reporter, d(x.due), x.why, d(x.done), d(x.closed), x.cost || 0, x.cancel]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(rows)); a.download = 'תקלות ' + today() + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('הקובץ ירד לתיקיית ההורדות.');
+}
+
 async function loadRep() { try { V.rep = await call('reports', { from: dstr(dnum(today()) - V.days), to: today() }); if (V.tab === 'reports') render(); } catch (e) { toast(e.message, true); } }
 function after() { if (V.tab === 'reports' && !V.rep && !V.repL) { V.repL = 1; loadRep().finally(() => { V.repL = 0; }); } }
 const ruleRead = f => { const v = vals(f), w = { t: v.t }, r = V.sheet.r; if (v.t === 'int') Object.assign(w, { n: +v.n || 1, u: v.u || 'w', start: v.start || today() }); else if (v.t === 'rel') Object.assign(w, { a: v.a || 'vacStart', off: (v.dir === 'a' ? 1 : -1) * (+v.off || 0) || 0 }); else Object.assign(w, { d: +v.d || 1, m: +v.m || 1 }); return Object.assign(r, { title: v.title, desc: v.desc, locId: v.locId, check: v.check.split('\n').map(x => x.trim()).filter(Boolean), shift: v.shift, lead: +v.lead || 0, grace: +v.grace || 0, needPhoto: v.needPhoto, needCert: v.needCert, active: v.active, when: w }); };
@@ -591,6 +654,7 @@ const DO = {
   tab(b) { micStop(); V.tab = b.dataset.k; V.admin = ''; V.rep = null; scrollTo(0, 0); render(); },
   refresh: b => act(b, async () => { V.rep = V.log = null; await call('boot'); render(); }),
   account: () => openSheet({ k: 'account' }), logout, close: () => { const back = V.sheet && V.sheet.back; if (back) openSheet(back); else closeSheet(); },
+  repClear() { V.f = {}; render(); }, repMore() { V.repN = (V.repN || 10) + 30; render(); }, repXlsx() { repXlsx(); },
   kind(b) { V.kind = b.dataset.k; render(); }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
   adminGo(b) { V.tab = 'admin'; V.admin = b.dataset.k; V.log = V.cals = null; scrollTo(0, 0); render(); },
   open: b => openTask(b.dataset.id),
@@ -661,6 +725,7 @@ const FORM = {
 };
 const evShow = () => { const d = $('#i_date').value; $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
 const CH = {
+  repF(e) { V.f[e.dataset.k] = e.value; V.repN = 10; render(); },
   bld(e) { V.bld = e.value; render(); },
   lb(e) { const B = [...new Set(S.locs.filter(l => !l.archived).map(l => l.building))]; V.draft.b = e.value === '' ? undefined : B[e.value]; delete V.draft.fl; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
   lf(e) { const F = [...new Set(S.locs.filter(l => !l.archived && l.building === V.draft.b).map(l => l.floor))]; V.draft.fl = e.value === '' ? undefined : F[e.value]; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
