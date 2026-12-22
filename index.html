@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17426f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תקלות ואירועים">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>דיווח תקלות ויומן אירועים – תלמוד תורה מעלה אפרים</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* ====== שתי השורות היחידות שצריך למלא ====== */
+const CONFIG = {
+  API_URL: 'כאן מדביקים את כתובת ה-Web app',
+  CLIENT_ID: '924339979661-613cgvg37qvvr56tue2ji68ns1u80b4b.apps.googleusercontent.com',
+};
+</script>
+<style>
+:root{color-scheme:light;--ink:#16202b;--soft:#54606d;--line:#d6dce3;--bg:#f6f7f9;--card:#fff;--brand:#17426f;--brand2:#2a639c;--tint:#e7eff7;--gold:#d8902a;
+--red:#b3261e;--redbg:#fbe6e3;--org:#99520a;--orgbg:#fdeed8;--blue:#285a86;--bluebg:#e4eef7;--grn:#23683c;--grnbg:#e1f1e5;--gry:#56625f;--grybg:#e8ecea}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,"Open Sans",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #d8902a;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h2{font-size:20px;line-height:1.3}
+h3{font-size:16px}
+header{background:#fff;color:var(--brand);position:sticky;top:0;z-index:5;padding:env(safe-area-inset-top) 0 0;border-bottom:3px solid var(--gold)}
+.hin img{height:46px;width:auto;display:block}.hin h1 small{display:block;font-size:13px;font-weight:400;color:var(--soft);line-height:1.3}
+.hin{max-width:900px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 16px}
+.hin h1{font-size:17px;line-height:1.2;flex:1;padding-inline-start:4px}
+.hbtn{background:none;border:0;color:var(--brand);min-width:44px;min-height:44px;border-radius:8px;display:grid;place-items:center}
+.hbtn svg{width:22px;height:22px}
+#bar{height:3px;background:transparent;overflow:hidden}
+#bar.on::after{content:"";display:block;height:100%;width:35%;background:#d8902a;animation:run 1s linear infinite}
+@keyframes run{from{transform:translateX(300%)}to{transform:translateX(-120%)}}
+main{max-width:900px;margin:auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:900px;margin:auto;display:flex}
+nav button{flex:1;background:none;border:0;padding:8px 2px 7px;font-size:13px;color:var(--soft);display:grid;justify-items:center;gap:2px;position:relative;min-height:58px}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--brand);font-weight:700}
+nav button[aria-current=page]::before{content:"";position:absolute;top:-1px;width:44px;height:3px;background:var(--brand)}
+nav i{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);background:var(--red);color:#fff;font-style:normal;font-size:12px;font-weight:700;min-width:19px;line-height:19px;border-radius:10px;padding:0 5px}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--soft);font-size:14px}
+.stack{display:grid;gap:12px}
+.stack>*{min-width:0}
+.sec{margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}
+.sec:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.list{display:grid;gap:8px}
+.item{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.item:hover{border-color:var(--brand2)}
+.item b{font-size:17px}
+.item .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.item .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:5px;background:var(--grybg);color:var(--gry);white-space:nowrap}
+.t-danger{background:var(--red);color:#fff}.t-red{background:var(--redbg);color:var(--red)}.t-org,.t-urgent{background:var(--orgbg);color:var(--org)}
+.t-blue,.t-regular{background:var(--bluebg);color:var(--blue)}.t-grn{background:var(--grnbg);color:var(--grn)}
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;min-height:46px;padding:8px 18px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--brand2)}
+.btn.alt{background:#fff;color:var(--brand)}.btn.alt:hover{background:var(--tint)}
+.btn.red{background:var(--red);border-color:var(--red)}.btn.redalt{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.sm{min-height:40px;padding:4px 12px;font-size:15px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--brand2);text-decoration:underline;padding:8px 4px;min-height:40px}
+label,.lab{display:block;font-weight:600;margin-bottom:4px}
+.f{display:block}
+.hint{font-weight:400;color:var(--soft);font-size:14px}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;min-height:46px;border:1px solid #9caaa5;border-radius:8px;background:#fff;padding:8px 10px}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);flex:none;margin:0}
+.ck{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:0}
+.ck s{color:var(--soft)}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #9caaa5;background:#fff;border-radius:8px;min-height:44px;padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chip.d[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.scroll{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}.scroll>*{flex:none}
+.note{border-radius:8px;padding:12px 14px;background:var(--bluebg)}
+.note.red{background:var(--redbg);border:2px solid var(--red)}.note.org{background:var(--orgbg)}.note.grn{background:var(--grnbg)}
+.up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.up:focus-within{outline:3px solid #d8902a;outline-offset:2px}
+section>.sec:first-child{margin-top:26px}
+video{width:100%;max-height:60vh;background:#000;border-radius:8px;display:block}
+.rec{display:flex;align-items:center;justify-content:center;gap:14px}.rec b{font-size:26px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.mic{display:inline-flex;align-items:center;gap:6px}.mic svg{width:20px;height:20px}.mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.empty{text-align:center;padding:36px 16px;color:var(--soft)}
+.photo{width:100%;max-height:340px;object-fit:contain;background:#e8ecea;border-radius:8px;display:block}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.tl{list-style:none;margin:0;padding:0;border-inline-start:2px solid var(--line)}
+.tl li{padding:0 14px 12px;position:relative}
+.tl li::before{content:"";position:absolute;inset-inline-start:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--brand2)}
+.over{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:start;font-size:14px;color:var(--soft);font-weight:600}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpis div{background:#fff;padding:12px 14px}.kpis b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.pbar{height:8px;background:var(--grybg);border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--brand2)}
+.weeks{display:flex;gap:4px;align-items:flex-end;height:130px;overflow-x:auto}
+.weeks div{flex:1;min-width:0;white-space:nowrap;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;font-size:11px;text-align:center;color:var(--soft)}
+.weeks i{display:block;border-radius:2px}
+.kf{background:#d8902a}.kr{background:#5f93c4}.ke{background:#17426f}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-inline-end:5px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal>span{background:#fff;text-align:center;font-size:13px;color:var(--soft);padding:6px 0}
+.cal>button,.cal>i{background:#fff;border:0;min-height:72px;padding:4px;text-align:start;display:flex;flex-direction:column;gap:2px;overflow:hidden;justify-content:flex-start}
+.cal>i,.cal>.off{background:#e8ecea}.cal>button:hover{background:var(--tint)}
+.cal small{color:var(--soft);font-size:12px}.cal .now{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-weight:700}
+.cal .ms{background:var(--grybg);color:var(--ink)}.cal .ms.gate{background:var(--orgbg);color:var(--org)}.cal .ms.late{background:var(--redbg);color:var(--red)}.cal .ms.ok{text-decoration:line-through;color:var(--soft)}
+.cal em{font-style:normal;font-size:12px;line-height:1.35;background:var(--brand);color:#fff;border-radius:4px;padding:1px 3px;width:100%;overflow:hidden;white-space:nowrap}
+#sheet{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
+#sheet::backdrop{background:rgba(10,25,23,.5)}
+.sh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px 8px;z-index:2}
+.sh h2{flex:1;overflow-wrap:anywhere}
+.sh button{background:none;border:0;min-width:44px;min-height:44px;color:var(--ink)}.sh svg{width:24px;height:24px}
+.sb{padding:16px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px;max-width:760px;margin:auto}
+.sb>*{min-width:0}
+@media(min-width:800px){#sheet{height:auto;max-height:90vh;width:760px;margin:auto;border-radius:12px}}
+#toast{position:fixed;inset:auto 16px calc(80px + env(safe-area-inset-bottom));max-width:500px;margin:auto;background:#18211f;color:#fff;padding:12px 16px;border-radius:8px;z-index:9;border:0}
+#toast.bad{background:var(--red)}
+.login{max-width:420px;margin:5vh auto 0;text-align:center;display:grid;gap:18px;justify-items:center}
+.login .lg{width:min(300px,80%);height:auto}.login .ap{border-radius:20px;margin-top:6px}.login h2{font-size:30px;color:var(--brand)}
+.hills{position:fixed;inset:auto 0 0;width:100%;height:24vh;z-index:-1;stroke:none}
+.tl2{list-style:none;margin:0;padding:0}.tl2 li{display:grid;grid-template-columns:70px 22px minmax(0,1fr);column-gap:6px;align-items:start}
+.tl2 time{font-size:14px;color:var(--soft);padding-top:9px;line-height:1.3}.tl2 .dot{justify-self:center;width:2px;background:var(--line);height:100%;position:relative}
+.tl2 .dot::before{content:"";position:absolute;top:13px;inset-inline-start:-6px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--brand2)}
+.tl2 .ok .dot::before{background:#2f8a52;border-color:#2f8a52}.tl2 .late .dot::before{border-color:var(--red);background:var(--redbg)}
+.tl2 .gate .dot::before{border-radius:2px;transform:rotate(45deg);border-color:var(--gold);background:var(--orgbg)}.tl2 .gate.ok .dot::before{background:#2f8a52;border-color:#2f8a52}
+.tl2 .ev .dot::before{background:var(--brand);border-color:var(--brand)}.tl2 li>div{padding:2px 0 12px}.tl2 .ok .link{color:var(--soft)}
+.menu button{display:flex;width:100%;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 14px;text-align:start;min-height:56px}
+.menu button:last-child{border:0}.menu{padding:0;overflow:hidden}.menu button:hover{background:var(--tint)}
+.menu svg{width:18px;height:18px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
+</style>
+</head>
+<body>
+<header hidden><div class="hin"><img src="logo-small.png" alt="תלמוד תורה תורת חיים מעלה אפרים"><h1>דיווח תקלות ויומן אירועים<small id="ttl"></small></h1>
+<button class="hbtn" data-do="refresh" aria-label="רענון"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+<button class="hbtn" data-do="account" aria-label="החשבון שלי"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div><div id="bar"></div></header>
+<main id="main"></main>
+<nav hidden aria-label="ניווט ראשי"><div id="nav"></div></nav>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>
+'use strict';
+/* ===================== כלי עזר ===================== */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'tahzuka.', store = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} } };
+const pad = n => (n < 10 ? '0' : '') + n, dnum = s => Math.round(Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5), dstr = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const today = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()); return p.slice(0, 10); };
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const dow = s => ((dnum(s) + 4) % 7 + 7) % 7;
+const dShort = s => +s.slice(8, 10) + '.' + +s.slice(5, 7) + (s.slice(0, 4) !== today().slice(0, 4) ? '.' + s.slice(0, 4) : '');
+const dRel = s => { const d = dnum(s) - dnum(today()); return d === 0 ? 'היום' : d === 1 ? 'מחר' : d === -1 ? 'אתמול' : d > 1 && d < 7 ? 'יום ' + DAYS[dow(s)] : dShort(s); };
+const dTime = s => (s ? dRel(s) + (s.length > 10 && s.slice(11, 16) !== '23:59' ? ' ' + s.slice(11, 16) : '') : '');
+const nis = n => Number(n || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + '\u00a0₪';
+const dur = m => (m === null || m === undefined ? '–' : m < 60 ? m + ' דק׳' : (m < 600 ? Math.round(m / 6) / 10 : Math.round(m / 60)) + ' שע׳');
+const gem = n => { let s = ''; const L = [[30, 'ל'], [20, 'כ'], [10, 'י']]; if (n === 15) s = 'טו'; else if (n === 16) s = 'טז'; else { for (const [v, c] of L) while (n >= v) { s += c; n -= v; } if (n) s += 'אבגדהוזחט'[n - 1]; } return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳'; };
+const HM = { 1: 'תשרי', 2: 'חשוון', 3: 'כסלו', 4: 'טבת', 5: 'שבט', 13: 'אדר א׳', 6: 'אדר (ב׳)', 7: 'ניסן', 8: 'אייר', 9: 'סיוון', 10: 'תמוז', 11: 'אב', 12: 'אלול' }, HORD = [1, 2, 3, 4, 5, 13, 6, 7, 8, 9, 10, 11, 12];
+const GM = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const EN = { Tishri: 1, Heshvan: 2, Kislev: 3, Tevet: 4, Shevat: 5, 'Adar I': 13, Adar: 6, 'Adar II': 6, Nisan: 7, Iyar: 8, Sivan: 9, Tamuz: 10, Av: 11, Elul: 12 };
+let hf; try { hf = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (e) {}
+const heb = s => { if (!hf || !s) return null; const p = Object.fromEntries(hf.formatToParts(new Date(dnum(s) * 864e5)).map(x => [x.type, x.value])); return EN[p.month] ? { d: +p.day, m: EN[p.month] } : null; };
+const hebS = s => { const h = heb(s); return h ? gem(h.d) + ' ב' + HM[h.m].replace(' (ב׳)', '') : ''; };
+const fromHeb = (d, m) => { for (let n = dnum(today()), i = 0; i < 800; i++) { const h = heb(dstr(n + i)); if (h && h.d === d && h.m === m) return dstr(n + i); } return ''; };
+const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${esc(t)}</option>`;
+const ST = { new: ['חדש', 't-blue'], ack: ['התקבל', 't-blue'], work: ['בטיפול', 't-org'], wait: ['ממתין', ''], done: ['בוצע', 't-grn'], closed: ['סגור', ''], reopened: ['הוחזר לטיפול', 't-red'], cancelled: ['בוטל', ''] };
+const WAIT = { part: 'ממתין לחלק', pro: 'ממתין לאיש מקצוע', approval: 'ממתין לאישור מנהל', other: 'ממתין' };
+const FINAL = ['done', 'closed', 'cancelled'], isOpen = t => !FINAL.includes(t.status);
+const UO = { danger: 0, urgent: 1, regular: 3, low: 4 }, rank = t => (t.over ? -1 : 0) + (t.urgId ? UO[t.urgId] : 2), byWork = (a, b) => rank(a) - rank(b) || (a.due < b.due ? -1 : 1);
+const urgN = id => (S.urg.find(u => u.id === id) || {}).name || '';
+const locN = l => [l.building, l.floor, l.room].filter(Boolean).join(' · ');
+const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I = {
+  report: icon('<path d="M12 5v14M5 12h14"/><rect x="2.5" y="2.5" width="19" height="19" rx="4"/>'), mine: icon('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  work: icon('<path d="M14.5 6.5a4 4 0 0 0-5.3 5.2L3.5 17.4l3 3 5.7-5.7a4 4 0 0 0 5.2-5.3l-2.6 2.6-2.8-.2-.2-2.8z"/>'), events: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/>'),
+  reports: icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), admin: icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
+  mic: icon('<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>'), vid: icon('<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>'),
+  x: icon('<path d="M6 6l12 12M18 6 6 18"/>'), go: icon('<path d="M15 5l-7 7 7 7"/>'), tel: icon('<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),
+};
+
+/* ===================== הקלטה לטקסט וסרטון קצר ===================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, micOK = !!SR && navigator.standalone !== true, VSEC = 15;
+const micBtn = id => (micOK ? `<button type="button" class="btn sm alt mic" style="margin-top:6px" data-do="mic" data-k="${id}" aria-pressed="false">${I.mic}<span>להקליט במקום לכתוב</span></button>` : '<p class="hint" style="margin-top:4px">אפשר לדבר במקום לכתוב, עם כפתור המיקרופון שבמקלדת הטלפון.</p>');
+let rec = null, cam = null;
+function micStop() { if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) {} } $$('.mic[aria-pressed=true]').forEach(b => { b.setAttribute('aria-pressed', false); $('span', b).textContent = 'להקליט במקום לכתוב'; }); }
+function micStart(b) {
+  const id = b.dataset.k, r = new SR(), base = $('#' + id).value.trim(); let fin = '';
+  r.lang = 'he-IL'; r.continuous = true; r.interimResults = true; rec = r;
+  b.setAttribute('aria-pressed', true); $('span', b).textContent = 'מקשיב… לחיצה לסיום';
+  r.onresult = e => { fin = ''; let mid = ''; for (const x of e.results) { if (x.isFinal) fin += (fin && !/^\s/.test(x[0].transcript) ? ' ' : '') + x[0].transcript; else mid += x[0].transcript; } const t = $('#' + id); if (!t) return; t.value = [base, (fin + ' ' + mid).trim()].filter(Boolean).join(' '); t.dispatchEvent(new Event('input', { bubbles: true })); };
+  r.onerror = e => { if (e.error !== 'aborted') toast({ 'not-allowed': 'אין הרשאה למיקרופון. מאשרים בהגדרות הדפדפן, או מדברים דרך המיקרופון שבמקלדת.', 'no-speech': 'לא נשמע דיבור. נסו שוב.', network: 'ההקלטה לטקסט צריכה חיבור לאינטרנט.' }[e.error] || 'ההקלטה לא הצליחה. אפשר לדבר דרך המיקרופון שבמקלדת.', true); };
+  r.onend = () => { if (rec === r) micStop(); };
+  try { r.start(); } catch (e) { micStop(); }
+}
+function camStop() { if (!cam) return; const c = cam; cam = null; clearInterval(c.iv); try { if (c.mr && c.mr.state !== 'inactive') { c.drop = true; c.mr.stop(); } } catch (e) {} if (c.st) c.st.getTracks().forEach(t => t.stop()); }
+async function camStart(s) {
+  camStop(); const c = cam = {};
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw 0;
+    const o = { video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 24 } } };
+    try { c.st = await navigator.mediaDevices.getUserMedia({ ...o, audio: true }); } catch (e) { c.st = await navigator.mediaDevices.getUserMedia(o); }
+    if (cam !== c || V.sheet !== s) { c.st.getTracks().forEach(t => t.stop()); return; }
+    const v = $('#cam'); v.srcObject = c.st; v.play().catch(() => {}); $('#rb').disabled = false;
+  } catch (e) { if (cam === c) cam = null; if (V.sheet === s) $('#cambox').innerHTML = '<p class="note org">אין גישה למצלמה. צריך לאשר מצלמה ומיקרופון בהגדרות הדפדפן, או לצרף תמונה במקום.</p>'; }
+}
+function camGo() {
+  const c = cam, s = V.sheet; if (!c || !c.st) return;
+  if (c.mr) { if (c.mr.state === 'recording') c.mr.stop(); return; }
+  const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)), parts = [];
+  c.mr = new MediaRecorder(c.st, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 7e5, audioBitsPerSecond: 48e3 });
+  c.mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  c.mr.onstop = async () => {
+    if (c.drop) return; const mime = /mp4/.test(c.mr.mimeType || type) ? 'video/mp4' : 'video/webm', b = new Blob(parts, { type: mime }); camStop();
+    if (b.size > 5.5e6) { toast('הסרטון יצא גדול מדי. נסו סרטון קצר יותר.', true); return DO.close(); }
+    const d = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+    V.draft.video = d; V.draft.vsize = b.size; if (s.back) openSheet(s.back); else { closeSheet(); render(); }
+  };
+  c.mr.start(1000); let left = VSEC; $('#rt').textContent = left; $('#rb').textContent = 'עצירה'; $('#rb').className = 'btn red';
+  c.iv = setInterval(() => { left--; const t = $('#rt'); if (t) t.textContent = left; if (left <= 0) { clearInterval(c.iv); if (c.mr.state === 'recording') c.mr.stop(); } }, 1000);
+}
+const mb = n => (n / 1048576).toFixed(1) + ' MB';
+
+/* ===================== תקשורת ===================== */
+let S = null, busy = 0;
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); V.ip = e; });
+const V = { tab: '', kind: '', bld: '', admin: '', draft: {}, rep: null, days: 90, loaded: 0, evView: 'cal', month: '' };
+async function post(body) {
+  if (window.DEMO_API) return window.DEMO_API(body);
+  let r;
+  try { r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(body) }); } catch (e) { throw new Error('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.'); }
+  try { return await r.json(); } catch (e) { throw new Error('השרת לא החזיר תשובה תקינה. נסו שוב.'); }
+}
+async function call(a, p, quiet) {
+  if (!quiet) { busy++; $('#bar').className = 'on'; }
+  try {
+    const r = await post({ a, p, token: store.get('token') });
+    if (r.token) store.set('token', r.token);
+    if (!r.ok) { if (r.auth) logout(); throw new Error(r.error); }
+    if (r.state) { S = r.state; V.loaded = Date.now(); store.set('state', S); }
+    return r.data;
+  } finally { if (!quiet && !--busy) $('#bar').className = ''; }
+}
+let tt;
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; try { t.hidePopover(); } catch (e) {} try { t.showPopover(); } catch (e) {} clearTimeout(tt); tt = setTimeout(() => { try { t.hidePopover(); } catch (e) {} }, bad ? 6500 : 3500); }
+async function act(btn, fn) {
+  if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { if (btn) btn.disabled = false; }
+}
+function logout() { store.set('token', null); store.set('state', null); S = null; closeSheet(); render(); }
+
+/* ===================== מסך ראשי ===================== */
+function tabs() {
+  const m = S.me, t = [];
+  if (m.care || m.mgr) t.push(['work', 'עבודה']);
+  if (S.feat.faults) t.push(['report', 'דיווח']);
+  if (!m.care && !m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'שלי']);
+  if (S.feat.events && (m.org || m.care || S.events.length)) t.push(['events', 'אירועים']);
+  if (m.mgr) t.push(['reports', 'דוחות'], ['admin', 'ניהול']);
+  return t;
+}
+function render() {
+  const main = $('#main'), on = !!S;
+  $('header').hidden = $('nav').hidden = !on;
+  if (!on) return renderLogin(main);
+  const T = tabs();
+  if (!T.some(t => t[0] === V.tab)) V.tab = T[0][0];
+  const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault').length + (S.pending || []).length, mine: S.tasks.filter(t => (t.mine && t.status === 'done') || (t.todo && !S.me.care)).length };
+  $('#ttl').textContent = 'תלמוד תורה מעלה אפרים';
+  document.title = T.find(t => t[0] === V.tab)[1] + ' – דיווח תקלות ויומן אירועים';
+  $('#nav').innerHTML = T.map(([k, n]) => `<button data-do="tab" data-k="${k}"${k === V.tab ? ' aria-current="page"' : ''}>${I[k]}<span>${n}</span>${cnt[k] ? `<i aria-label="${cnt[k]} ממתינים">${cnt[k]}</i>` : ''}</button>`).join('');
+  main.innerHTML = (!isApp() && !window.DEMO_API && !store.get('noinst') && matchMedia('(pointer:coarse)').matches && V.tab !== 'admin' ? '<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">אפשר להתקין כאפליקציה במסך הבית.</span><button class="btn sm" data-do="inst">התקנה</button><button class="link" data-do="instNo">לא עכשיו</button></div></div>' : '') + SCREEN[V.tab]();
+  after();
+}
+function renderLogin(main) {
+  const ready = window.DEMO_API || /^https:/.test(CONFIG.API_URL) && /googleusercontent/.test(CONFIG.CLIENT_ID);
+  main.innerHTML = `<svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C50 20 90 10 140 55S230 95 270 45 350 5 400 50V120H0Z" fill="#fbf1df"/><path d="M0 70C50 20 90 10 140 55S230 95 270 45 350 5 400 50" fill="none" stroke="#e2a544" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M0 100C80 70 160 118 240 92S350 76 400 96V120H0Z" fill="#17426f"/></svg><div class="login"><img class="lg" src="logo.png" alt="תלמוד תורה תורת חיים מעלה אפרים"><img class="ap" src="icon-192.png" width="112" height="112" alt=""><h2>דיווח תקלות ויומן אירועים</h2>${ready ? (store.get('token') ? '<p class="mut">טוען…</p>' : '<p>נכנסים עם חשבון Google שרשום אצל המנהל.</p><div id="g"></div>') : '<p class="note org">האפליקציה עוד לא הוגדרה. צריך למלא את שתי השורות בראש הקובץ index.html לפי הוראות ההתקנה.</p>'}</div>`;
+  if (ready && !store.get('token') && !window.DEMO_API) gButton();
+}
+function gButton() {
+  if (!window.google || !google.accounts) {
+    if (!$('#gsi')) { const s = document.createElement('script'); s.id = 'gsi'; s.src = 'https://accounts.google.com/gsi/client'; s.onload = gButton; s.onerror = () => { $('#g').textContent = 'לא הצלחנו לטעון את הכניסה של Google. בדקו את החיבור ורעננו.'; }; document.head.append(s); }
+    return;
+  }
+  if (!$('#g')) return;
+  google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: async r => { try { $('#g').textContent = 'נכנסים…'; await call('login', { idToken: r.credential }); start(); } catch (e) { toast(e.message, true); renderLogin($('#main')); } } });
+  google.accounts.id.renderButton($('#g'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'he' });
+}
+
+/* ---------- כרטיס קריאה ---------- */
+function tags(t) {
+  const u = t.urgId && t.urgId !== 'regular' && isOpen(t) ? `<span class="tag t-${t.urgId}">${esc(urgN(t.urgId))}</span>` : '';
+  const k = t.kind === 'rec' ? '<span class="tag">קבועה</span>' : t.kind === 'event' ? `<span class="tag">אירוע${S.events.find(e => e.id === t.eventId) ? ': ' + esc(S.events.find(e => e.id === t.eventId).name) : ''}</span>` : '';
+  const s = t.status === 'wait' ? WAIT[t.waitReason] : ST[t.status][0];
+  return (t.over ? '<span class="tag t-red">באיחור</span>' : '') + (t.gate ? '<span class="tag t-org">נקודת בקרה</span>' : '') + u + k + `<span class="tag ${ST[t.status][1]}">${s}</span>`;
+}
+function item(t) {
+  return `<button class="item" data-do="open" data-id="${t.id}"><span class="top"><b>${esc(t.title)}</b><span class="mut">#${t.id}</span></span>
+  ${t.locText ? `<span class="mut">${esc(t.locText)}</span>` : ''}${t.desc ? `<span class="desc">${esc(t.desc)}</span>` : ''}
+  <span class="meta">${tags(t)}<span class="sp"></span><span class="mut">${t.kind === 'event' && !t.todo ? esc(t.who) + ', ' : ''}${isOpen(t) ? (t.due ? 'עד ' + dTime(t.due) : '') : dTime(t.doneAt || t.closedAt)}</span></span></button>`;
+}
+const group = (title, l, more) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span>${more || ''}</div><div class="list">${l.map(item).join('')}</div>` : '');
+const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls || ''}" data-do="${act}" data-k="${esc(k)}" aria-pressed="${String(k) === String(cur)}">${esc(txt)}</button>`;
+
+const SCREEN = {
+  work() {
+    const all = S.tasks.filter(t => S.me.mgr || t.kind !== 'event' || t.todo), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
+    const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))];
+    const L = all.filter(t => (!V.kind || t.kind === V.kind) && (!V.bld || t.locText.split(' · ')[0] === V.bld)).sort(byWork), open = L.filter(isOpen);
+    const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
+    return setup + pendingBox() + `<div class="stack"><div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>${blds.length > 1 ? `<select data-ch="bld" aria-label="סינון לפי מבנה">${opt('', 'כל המבנים', V.bld)}${blds.map(x => opt(x, x, V.bld)).join('')}</select>` : ''}</div><div style="height:18px"></div>`
+      + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${V.kind || V.bld ? ' בסינון הזה' : ''}.</div>`)
+      + group('לטיפול', open.filter(t => t.status !== 'wait')) + group('ממתין', open.filter(t => t.status === 'wait')) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
+      + (b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
+  },
+  report() {
+    const d = V.draft, L = S.locs.filter(l => !l.archived);
+    if (!L.length) return `<div class="empty"><p>הדיווח ייפתח אחרי שהמנהל יוסיף את רשימת החדרים.</p>${S.me.mgr ? '<p style="margin-top:14px"><button class="btn" data-do="adminGo" data-k="locs">הוספת מיקומים</button></p>' : ''}</div>`;
+    return faultForm(d) + '';
+  },
+  mine() {
+    const L = S.tasks.filter(t => t.mine || (t.todo && !S.me.care)), wait = L.filter(t => t.mine && t.status === 'done'), todo = L.filter(t => t.todo && !wait.includes(t) && !S.me.care).sort(byWork), rest = L.filter(t => !wait.includes(t) && !todo.includes(t));
+    return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('משימות שלי', todo) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
+  },
+  events() {
+    const A = S.events.filter(e => e.status === 'active').sort((a, b) => (a.date < b.date ? -1 : 1)), P = S.events.filter(e => e.status !== 'active' && (e.total || e.status === 'done' && e.owner || e.status === 'cancelled' && !e.gId)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const ev = e => { const n = dnum(e.date) - dnum(today()), late = S.tasks.filter(t => t.eventId === e.id && t.over).length; return `<button class="item" data-do="ev" data-id="${e.id}"><span class="top"><b>${esc(e.name)}</b>${e.status === 'active' ? `<span class="tag ${n <= 3 ? 't-org' : 't-blue'}">${n > 1 ? 'עוד ' + n + ' ימים' : n === 1 ? 'מחר' : n === 0 ? 'היום' : 'התקיים'}</span>` : `<span class="tag">${e.status === 'done' ? 'הסתיים' : 'בוטל'}</span>`}</span><span class="mut">יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.start ? ', ' + esc(e.start) : ''}${e.place ? ' · ' + esc(e.place) : ''}</span>${e.gGone ? '<br><span class="tag t-red">נמחק ביומן Google</span>' : ''}${e.status === 'active' && !e.owner ? '<br><span class="tag">מיומן Google, עוד בלי מארגן</span>' : ''}${e.status === 'active' && e.total ? `<span class="pbar" style="display:block;margin-top:10px"><i style="width:${e.total ? 100 * e.done / e.total : 0}%"></i></span><span class="meta"><span class="mut">${e.done} מתוך ${e.total} משימות בוצעו</span><span class="sp"></span>${late ? `<span class="tag t-red">${late} באיחור</span>` : ''}</span>` : ''}</button>`; };
+    const top = (S.me.org ? '<button class="btn full" data-do="evNew">אירוע חדש</button><div style="height:14px"></div>' : '') + `<div class="chips" style="margin-bottom:14px">${chip('evView', 'cal', V.evView, 'יומן')}${chip('evView', 'list', V.evView, 'רשימה')}</div>`;
+    if (V.evView === 'cal') return top + gBar() + monthView();
+    return top + gBar() + (A.length ? `<div class="list">${A.map(ev).join('')}</div>` : '<div class="empty">אין אירועים קרובים.</div>') + (P.length ? `<div class="sec"><h2>אירועים קודמים</h2></div><div class="list">${P.slice(0, 30).map(ev).join('')}</div>` : '');
+  },
+  reports() {
+    const R = V.rep, head = `<div class="chips scroll">${[[30, '30 יום'], [90, '3 חודשים'], [365, 'שנה']].map(x => chip('repDays', x[0], V.days, x[1])).join('')}</div>`;
+    if (!R) return head + '<div class="empty">טוען דוחות…</div>';
+    const k = R.kpi, tb = (h, rows, none) => (rows.length ? `<div class="card over"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${none}</p>`);
+    const sec = (t, why, body) => `<section><div class="sec"><h2>${t}</h2></div><p class="mut" style="margin:-4px 0 8px">${why}</p>${body}</section>`;
+    const mx = Math.max(1, ...R.weeks.map(w => w.fault + w.rec + w.event)), W = R.weeks.slice(-26);
+    return head + `<div style="height:14px"></div><div class="kpis"><div><b>${k.opened}</b>נפתחו</div><div><b>${k.done}</b>בוצעו</div><div><b>${k.open}</b>פתוחות כעת</div><div><b>${k.over}</b>באיחור כעת</div><div><b>${k.onTime === null ? '–' : k.onTime + '%'}</b>בוצעו בזמן</div><div><b>${dur(k.resp)}</b>זמן תגובה ממוצע</div><div><b>${dur(k.work)}</b>זמן טיפול ממוצע</div><div><b>${dur(k.wait)}</b>זמן המתנה ממוצע</div><div><b>${dur(k.total)}</b>מפתיחה עד ביצוע</div><div><b>${nis(k.cost)}</b>עלות תקלות</div></div><p class="mut" style="margin-top:8px">הזמנים בשעות עבודה, בלי תקלות סכנה.</p>`
+      + sec('תקלות שחוזרות', '3 פעמים או יותר באותו מקום בשנה האחרונה. לשקול החלפה במקום עוד תיקון.', tb(['מקום', 'סוג', 'פעמים', 'עלות'], R.repeat.map(x => [esc(x.loc), esc(x.type), x.n, nis(x.cost)]), 'אין תקלות חוזרות.'))
+      + sec('עומס לפי שבוע', 'לפזר עבודות ולתגבר לפני אירועים.', `<div class="card"><div class="weeks">${W.map((w, i) => `<div title="${dShort(w.w)}: ${w.fault} תקלות, ${w.rec} קבועות, ${w.event} אירועים">${['event', 'rec', 'fault'].map(c => (w[c] ? `<i class="k${c[0]}" style="height:${88 * w[c] / mx}%"></i>` : '')).join('')}<span>${i % Math.ceil(W.length / 6) === 0 ? dShort(w.w).split('.').slice(0, 2).join('.') : '&nbsp;'}</span></div>`).join('')}</div><p class="mut key" style="margin-top:8px"><i class="kf"></i>תקלות &nbsp; <i class="kr"></i>קבועות &nbsp; <i class="ke"></i>אירועים</p></div>`)
+      + sec('זמן המתנה לפי סיבה', 'איפה התקלות נתקעות: מלאי חלקים, איש מקצוע או אישורים.', tb(['סיבה', 'קריאות', 'המתנה ממוצעת'], R.waits.map(x => [esc(x.reason), x.n, dur(x.avg)]), 'לא היו המתנות בתקופה.'))
+      + sec('לפי מקום', 'החדרים עם הכי הרבה תקלות בתקופה.', tb(['מקום', 'תקלות', 'עלות'], R.places.map(x => [esc(x.loc), x.n, nis(x.cost)]), 'אין תקלות בתקופה.'))
+      + sec('לפי סוג', 'כמה תקלות נפתחו מכל סוג וכמה זמן לקח עד הביצוע.', tb(['סוג', 'תקלות', 'זמן ממוצע'], R.types.map(x => [esc(x.type), x.n, dur(x.total)]), 'אין תקלות בתקופה.'))
+      + sec('עונתיות', 'סוג תקלה שחוזר באותו חודש. כדאי להוסיף משימה קבועה לפניו.', tb(['סוג', 'חודש', 'תקלות'], R.season.map(x => [esc(x.type), x.month, x.n]), 'עוד אין מספיק נתונים.'))
+      + sec('איכות התיקון', 'תקלות שהמדווח החזיר לטיפול.', `<p>${k.reopened === null ? 'אין נתונים בתקופה.' : `${k.reopenedN} מתוך ${k.done} (${k.reopened}%)`}</p>`)
+      + sec('משימות קבועות', 'האם המניעה מתבצעת בפועל.', R.rec.total ? `<p>${R.rec.onTime} מתוך ${R.rec.total} בוצעו בזמן.</p>` + (R.rec.late.length ? tb(['באיחור', 'פעמים'], R.rec.late.map(x => [esc(x.title), x.n]), '') : '') : '<p class="mut">אין משימות קבועות שהגיע זמנן.</p>')
+      + sec('משימות אירוע', 'אם אותה משימה תמיד מאחרת, להקדים אותה בתבנית.', tb(['תבנית', 'משימות', 'באיחור', 'מה איחר'], R.ev.map(x => [esc(x.tpl), x.n, x.late, esc(x.top.join(', '))]), 'אין משימות אירוע בתקופה.'))
+      + sec('הוצאות לפי חודש', `תקרה חודשית בלי אישור: ${nis(R.capMonth)}.`, tb(['חודש', 'בלי אישור', 'באישור'], R.months.map(x => [GM[x.m.slice(5) - 1] + ' ' + x.m.slice(0, 4), nis(x.auto), nis(x.approved)]), 'אין הוצאות בתקופה.'))
+      + (R.certs.length ? sec('תוקף אישורי בדיקה', 'מהקרוב לרחוק.', tb(['בדיקה', 'בתוקף עד'], R.certs.map(x => [esc(x.title), (x.exp < today() ? '<span class="tag t-red">פג</span> ' : '') + dShort(x.exp)]), '')) : '');
+  },
+  admin() { return V.admin ? `<button class="link" data-do="adminGo" data-k="">חזרה לניהול</button><div class="sec"><h2>${ADMIN[V.admin][0]}</h2></div>` + ADMIN[V.admin][2]() : `<div class="card menu">${Object.entries(ADMIN).map(([k, a]) => `<button data-do="adminGo" data-k="${k}"><span class="sp"><b>${a[0]}</b><br><span class="mut">${a[1]}</span></span>${I.go}</button>`).join('')}</div>`; },
+};
+const evOn = d => S.events.filter(e => e.status !== 'cancelled' && e.date <= d && (e.until || e.date) >= d), msIs = t => t.kind !== 'fault' && t.status !== 'cancelled', msOn = d => S.tasks.filter(t => msIs(t) && t.due.slice(0, 10) === d).sort((a, b) => b.gate - a.gate);
+const evNm = t => (S.events.find(e => e.id === t.eventId) || {}).name;
+const msLi = (t, ev, ed) => `<li class="${isOpen(t) ? '' : 'ok '}${t.over ? 'late ' : ''}${t.gate ? 'gate' : ''}"><time>${dRel(t.due)}${dRel(t.due) !== dShort(t.due) ? `<br>${dShort(t.due)}` : ''}</time><span class="dot"></span><div><button class="link" style="padding:6px 0;text-align:start;min-height:0" data-do="open" data-id="${t.id}">${t.gate ? 'נקודת בקרה: ' : ''}${esc(t.title)}</button><br><span class="mut">${ev && t.eventId ? esc(evNm(t) || '') + ' · ' : ''}${esc(t.who)}${isOpen(t) ? '' : ', בוצע'}</span> ${t.over ? '<span class="tag t-red">באיחור</span>' : ''}${ed && isOpen(t) ? ` <button class="link" style="min-height:0;padding:2px 6px" data-do="etEdit" data-id="${t.id}">עריכה</button>` : ''}</div></li>`;
+function gBar() {
+  const g = S.gcal, er = g.err ? g.err.split('|') : null;
+  if (!g.on) return S.me.mgr ? '<div class="note" style="margin-bottom:14px"><div class="row"><span class="sp">האירועים עוד לא מחוברים ליומן Google של המוסד.</span><button class="btn sm alt" data-do="adminGo" data-k="gcal">חיבור</button></div></div>' : '';
+  return `<div class="row" style="margin-bottom:10px"><span class="mut sp">${er ? '' : `מסונכרן עם יומן Google${g.last ? ', ' + dTime(g.last) : ''}`}</span><button class="link" data-do="gsync">סנכרון עכשיו</button></div>${er ? `<p class="note org" style="margin-bottom:14px">הסנכרון עם יומן Google לא הצליח: ${esc(er[1])}</p>` : ''}`;
+}
+function monthView() {
+  const m = V.month || (V.month = today().slice(0, 7)), n0 = dnum(m + '-01'), len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), h1 = heb(m + '-01'), h2 = heb(dstr(n0 + len - 1)), hn = h => (h ? HM[h.m].replace(' (ב׳)', '') : '');
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><span class="${d === today() ? 'now' : ''}">${i + 1}</span> <small>${h ? gem(h.d) : ''}</small></span>${E.slice(0, 2).map(e => `<em>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - Math.min(2, E.length))).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length + M.length > 3 ? `<small>ועוד ${E.length + M.length - Math.min(2, E.length) - Math.min(M.length, 3 - Math.min(2, E.length))}</small>` : ''}</button>`; }).join('');
+  const lim = dstr(dnum(today()) + 14), near = S.tasks.filter(t => msIs(t) && isOpen(t) && t.due.slice(0, 10) <= lim).sort((a, b) => (a.due < b.due ? -1 : 1)), soon = near.length ? `<div class="sec"><h2>אבני דרך בשבועיים הקרובים</h2><span class="mut">${near.length}</span></div><div class="card"><ul class="tl2">${near.map(t => msLi(t, true)).join('')}</ul></div>` : '';
+  return `<div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-do="month" data-k="-1">הקודם</button><h2 class="sp" style="text-align:center">${GM[m.slice(5) - 1]} ${m.slice(0, 4)}<br><span class="mut" style="font-weight:400">${hn(h1)}${hn(h1) !== hn(h2) ? '–' + hn(h2) : ''}</span></h2><button class="btn sm alt" data-do="month" data-k="1">הבא</button></div><div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(m + '-01'))}${cells}${'<i></i>'.repeat(6 - dow(dstr(n0 + len - 1)))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:var(--brand)"></i>אירוע &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
+}
+function pendingBox() {
+  if (!S.pending || !S.pending.length) return '';
+  return `<div class="sec"><h2>לאישורך</h2><span class="mut">${S.pending.length}</span></div><div class="list" style="margin-bottom:18px">${S.pending.map(x => { const t = S.tasks.find(y => y.id === x.taskId), e = S.events.find(y => y.id === x.eventId); return `<div class="card"><div class="row"><b class="sp" style="font-size:19px">${nis(x.amount)}</b><span class="mut">${esc(x.byName)}</span></div><p>${esc(x.desc)}</p><p class="mut">${esc(x.note)}${t ? ` · #${t.id} ${esc(t.title)}` : e ? ' · ' + esc(e.name) : ''}</p><div class="row" style="margin-top:10px"><button class="btn sm" data-do="expOk" data-id="${x.id}">אישור</button><button class="btn sm redalt" data-do="expNo" data-id="${x.id}">דחייה</button>${t ? `<button class="btn sm alt" data-do="open" data-id="${t.id}">לקריאה</button>` : ''}</div></div>`; }).join('')}</div>`;
+}
+
+/* ---------- טופס תקלה ---------- */
+function locPick(d, all) {
+  const L = S.locs.filter(l => !l.archived), un = a => [...new Set(a)], B = un(L.map(l => l.building));
+  if (B.length === 1) d.b = B[0];
+  const inB = L.filter(l => l.building === d.b), F = un(inB.map(l => l.floor));
+  if (d.b !== undefined && F.length === 1) d.fl = F[0];
+  const R = inB.filter(l => l.floor === d.fl);
+  if (d.b !== undefined && d.fl !== undefined && R.length === 1) d.locId = R[0].id;
+  const idx = (arr, v) => (v === undefined ? '' : arr.indexOf(v));
+  return `<div class="g2">${B.length > 1 ? `<div><label for="lb">מבנה</label><select id="lb" data-ch="lb"><option value="">בחירה</option>${B.map((b, i) => opt(i, b || 'ללא מבנה', idx(B, d.b))).join('')}</select></div>` : ''}
+  ${d.b !== undefined && F.length > 1 ? `<div><label for="lf">קומה</label><select id="lf" data-ch="lf"><option value="">בחירה</option>${F.map((b, i) => opt(i, b || 'ללא קומה', idx(F, d.fl))).join('')}</select></div>` : ''}
+  ${d.b !== undefined && d.fl !== undefined && (R.length > 1 || R[0]?.room) ? `<div><label for="lr">חדר</label><select id="lr" data-ch="lr"><option value="">בחירה</option>${R.map(l => opt(l.id, l.room || 'כללי', d.locId)).join('')}</select></div>` : ''}</div>`;
+}
+function faultForm(d) {
+  const ready = d.locId && d.typeId && (d.danger === true || (d.danger === false && d.usable !== undefined));
+  return `<form class="stack" id="ff" style="gap:22px"><section><h2 style="margin-bottom:8px">איפה?</h2>${locPick(d)}</section>
+  <section><h2 style="margin-bottom:8px">מה הבעיה?</h2><div class="chips">${S.types.filter(t => !t.archived).map(t => chip('fType', t.id, d.typeId, t.name)).join('')}</div></section>
+  ${d.similar && d.similar.length ? `<section class="note org"><h3>כבר דווח כאן על אותו סוג תקלה</h3>${d.similar.map(t => `<div class="row" style="margin-top:8px"><span class="sp">#${t.id} ${esc(t.desc || t.title)} <span class="mut">(${dTime(t.openedAt)}, ${ST[t.status][0]})</span></span><button type="button" class="btn sm alt" data-do="join" data-id="${t.id}">זו אותה תקלה</button></div>`).join('')}<p class="mut" style="margin-top:8px">אם זו תקלה אחרת, ממשיכים בטופס.</p></section>` : ''}
+  <section class="stack"><div><label for="ds">תיאור קצר</label><textarea id="ds" data-in="desc" maxlength="1500" placeholder="למשל: המזגן מטפטף ליד החלון">${esc(d.desc || '')}</textarea>${micBtn('ds')}</div>
+  <div><label for="ph">תמונה</label><p class="hint" style="margin-bottom:6px">נא לצלם רק את התקלה, בלי ילדים בתמונה.</p>${d.photo ? `<img class="photo" src="${d.photo}" alt="תמונת התקלה"><button type="button" class="link" data-do="fNoPhoto">הסרת התמונה</button>` : `<span class="btn alt up">צילום או בחירת תמונה<input type="file" id="ph" accept="image/*" data-ch="fPhoto"></span>`}</div>
+  <div><p class="lab">סרטון קצר</p>${d.video ? `<video src="${d.video}" controls playsinline></video><div class="row"><span class="mut">${mb(d.vsize)}</span><button type="button" class="link" data-do="fNoVideo">הסרת הסרטון</button></div>` : `<p class="hint" style="margin-bottom:6px">עד ${VSEC} שניות, כשקשה להראות את התקלה בתמונה, למשל רעש או נזילה.</p><button type="button" class="btn alt" data-do="fVideo"><span style="width:22px;height:22px">${I.vid}</span>צילום סרטון</button>`}</div></section>
+  <section class="stack"><div><h3 style="margin-bottom:8px">יש סכנה?</h3><div class="chips">${chip('fDanger', 'true', d.danger, 'כן, יש סכנה', 'd')}${chip('fDanger', 'false', d.danger, 'לא')}</div></div>
+  ${d.danger === true ? `<div class="note red"><h3>קודם מרחיקים את הילדים ומתקשרים</h3><p>ואז שולחים את הדיווח.</p>${S.care.phone ? `<p style="margin-top:10px"><a class="btn red full" href="tel:${esc(S.care.phone)}">${I.tel.replace('<svg', '<svg width="20"')}חיוג אל ${esc(S.care.name)}</a></p>` : '<p><b>לא רשום טלפון לאב הבית. יש לפנות למנהל.</b></p>'}</div>` : ''}
+  ${d.danger === false ? `<div><h3 style="margin-bottom:8px">אפשר להשתמש בחדר?</h3><div class="chips">${chip('fUse', 'true', d.usable, 'כן')}${chip('fUse', 'false', d.usable, 'לא')}</div></div>` : ''}</section>
+  <button type="button" class="btn full ${d.danger ? 'red' : ''}" data-do="send"${ready ? '' : ' disabled'}>שליחת הדיווח</button>${ready ? '' : '<p class="mut" style="margin-top:-14px;text-align:center">צריך לבחור מיקום, סוג ודחיפות.</p>'}</form>`;
+}
+const redraft = () => (V.sheet && V.sheet.k === 'defect' ? drawSheet() : render());
+async function similar() { const d = V.draft; d.similar = null; if (!d.locId || !d.typeId) return; const key = d.locId + d.typeId; try { const r = await call('similar', { locId: d.locId, typeId: d.typeId }, true); if (V.draft.locId + V.draft.typeId === key && r.length) { d.similar = r; redraft(); } } catch (e) {} }
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .72)); };
+    im.onerror = () => no(new Error('לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת.'));
+    im.src = u;
+  });
+}
+
+/* ===================== חלוניות ===================== */
+const sheet = $('#sheet');
+function openSheet(o) { micStop(); if (o.k !== 'rec') camStop(); V.sheet = o; drawSheet(); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; }
+function closeSheet() { micStop(); camStop(); V.sheet = null; if (sheet.open) sheet.close(); if (/^#t\d/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+sheet.addEventListener('close', () => { if (!sheet.open) { micStop(); camStop(); V.sheet = null; } });
+function drawSheet() {
+  const s = V.sheet; if (!s) return;
+  const [title, body] = SHEET[s.k](s), y = sheet.scrollTop;
+  sheet.innerHTML = `<div class="sh"><button data-do="close" aria-label="סגירה">${I.x}</button><h2>${title}</h2></div><div class="sb">${body}</div>`;
+  sheet.scrollTop = y;
+  if (s.k === 'task') photos(s);
+}
+const frm = (id, body, btn, cls) => `<form id="${id}" class="stack" data-form="${id}">${body}<button class="btn full ${cls || ''}">${btn}</button></form>`;
+const inp = (n, l, v, a) => `<div class="f"><label for="i_${n}">${l}</label><input id="i_${n}" name="${n}" value="${esc(v ?? '')}" ${a || ''}></div>`;
+const sel = (n, l, opts, a) => `<div class="f"><label for="i_${n}">${l}</label><select id="i_${n}" name="${n}" ${a || ''}>${opts}</select></div>`;
+const area = (n, l, v, a) => `<div class="f"><label for="i_${n}">${l}</label><textarea id="i_${n}" name="${n}" ${a || ''}>${esc(v || '')}</textarea>${n === 'note' ? micBtn('i_' + n) : ''}</div>`;
+const chk = (n, l, v) => `<label class="ck"><input type="checkbox" name="${n}"${v ? ' checked' : ''}><span>${l}</span></label>`;
+const vals = f => { const o = {}; [...f.elements].forEach(e => { if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); return o; };
+const locSel = (n, l, cur) => sel(n, l, opt('', 'ללא מיקום קבוע', cur) + S.locs.filter(x => !x.archived || x.id === cur).map(x => opt(x.id, locN(x), cur)).join(''));
+
+const SHEET = {
+  rec: () => ['סרטון קצר', `<div id="cambox" class="stack"><p class="mut">בלי ילדים בסרטון. הצילום נעצר לבד אחרי ${VSEC} שניות.</p><video id="cam" muted playsinline autoplay></video><div class="rec"><b id="rt">${VSEC}</b><button class="btn" id="rb" data-do="camGo" disabled>התחלת צילום</button></div></div>`],
+  loading: () => ['טוען…', '<div class="empty">טוען…</div>'],
+  task(s) {
+    const t = s.d.task, o = isOpen(t), A = [], appr = t.status === 'wait' && t.waitReason === 'approval', pend = s.d.expenses.some(x => x.status === 'pending');
+    if (t.can && o) {
+      if (['new', 'reopened'].includes(t.status)) A.push(`<button class="btn" data-do="mv" data-to="ack">קיבלתי</button>`);
+      if (t.status !== 'work' && !(appr && (pend || !S.me.mgr))) A.push(`<button class="btn ${t.status === 'ack' || t.status === 'wait' ? '' : 'alt'}" data-do="mv" data-to="work">${appr ? 'אישור והמשך טיפול' : t.status === 'wait' ? 'חזרה לטיפול' : 'התחלתי'}</button>`);
+      if (!appr) A.push(`<button class="btn ${t.status === 'work' ? '' : 'alt'}" data-do="ask" data-k="done">בוצע</button>`);
+      if (t.status !== 'wait') A.push(`<button class="btn alt" data-do="ask" data-k="wait">ממתין</button>`);
+    }
+    const left = (t.check || []).filter(c => !c.d).length;
+    return [`#${t.id} ${esc(t.title)}`, `<div class="row">${tags(t)}</div>
+    ${t.mine && t.status === 'done' ? `<div class="note grn"><h3>התקלה תוקנה?</h3><div class="row" style="margin-top:10px"><button class="btn" data-do="fixed">כן, תוקן</button><button class="btn redalt" data-do="ask" data-k="notfixed">לא תוקן</button></div></div>` : ''}
+    ${S.me.mgr && !t.mine && t.status === 'done' ? `<div class="row"><button class="btn alt sm" data-do="fixed">סגירה בשם המדווח</button><button class="btn redalt sm" data-do="ask" data-k="notfixed">החזרה לטיפול</button></div>` : ''}
+    ${A.length ? `<div class="row">${A.join('')}</div>` : ''}${appr && t.can && !S.me.mgr ? '<p class="note org">מחכה להחלטת המנהל.</p>' : ''}
+    ${t.waitNote ? `<p class="note org">${esc(t.waitNote)}</p>` : ''}${t.cancelReason ? `<p class="note">סיבת הביטול: ${esc(t.cancelReason)}</p>` : ''}
+    ${t.desc ? `<p style="white-space:pre-wrap;font-size:17px">${esc(t.desc)}</p>` : ''}
+    ${t.hasPhoto ? `<div><p class="lab">תמונת התקלה</p><div data-ph="open">${s.p?.open ? `<img class="photo" src="${s.p.open}" alt="תמונת התקלה">` : '<p class="mut">טוען תמונה…</p>'}</div></div>` : ''}
+    ${t.hasVideo ? `<div><p class="lab">סרטון</p>${s.v ? `<video src="${s.v}" controls playsinline></video>` : `<button class="btn alt" data-do="vPlay"><span style="width:22px;height:22px">${I.vid}</span>הצגת הסרטון</button>`}</div>` : ''}
+    ${t.hasDone ? `<div><p class="lab">תמונת הביצוע</p><div data-ph="done">${s.p?.done ? `<img class="photo" src="${s.p.done}" alt="תמונת הביצוע">` : '<p class="mut">טוען תמונה…</p>'}</div></div>` : ''}
+    ${t.check?.length ? `<div class="card"><div class="row"><h3 class="sp">רשימת בדיקה</h3><span class="mut">${left ? 'נשארו ' + left : 'הכול מסומן'}</span></div>${t.check.map((c, i) => `<label class="ck"><input type="checkbox" data-ch="ck" data-i="${i}"${c.d ? ' checked' : ''}${t.can && o ? '' : ' disabled'}><span>${esc(c.t)}${c.by ? ` <span class="mut">${esc(c.by)}</span>` : ''}</span></label>`).join('')}</div>` : ''}
+    ${t.kind !== 'fault' && t.can && o && S.feat.faults ? '<button class="btn alt" data-do="defect">נמצא ליקוי, לפתוח תקלה</button>' : ''}
+    <dl class="card">${t.locText ? `<dt>מיקום</dt><dd>${esc(t.locText)}</dd>` : ''}${t.urgId ? `<dt>דחיפות</dt><dd>${esc(urgN(t.urgId))}</dd>` : ''}${t.due ? `<dt>יעד סיום</dt><dd>${dTime(t.due)}</dd>` : ''}<dt>אחראי</dt><dd>${esc(t.who)}</dd>${t.kind === 'fault' ? `<dt>דיווח</dt><dd>${esc(t.reporterName)}, ${dTime(t.openedAt)}</dd>` : ''}${t.certExp ? `<dt>תוקף האישור</dt><dd>${dShort(t.certExp)}</dd>` : ''}</dl>
+    ${expBox(s.d.expenses, t.can && t.status !== 'cancelled')}
+    ${s.d.log.length ? `<div><h3 style="margin-bottom:10px">מה קרה עד עכשיו</h3><ul class="tl">${s.d.log.slice().reverse().map(l => `<li>${esc(l.action === 'סטטוס' ? l.to : l.action + (l.to ? ': ' + l.to : ''))}${l.note ? `<br>${esc(l.note)}` : ''}<br><span class="mut">${esc(l.by)}, ${dTime(l.at)}</span></li>`).join('')}</ul></div>` : ''}
+    ${(S.me.mgr || S.me.care) && t.kind === 'fault' ? `<button class="btn alt" data-do="ask" data-k="fix">תיקון פרטים${S.me.mgr && o ? ' או דחיפות' : ''}</button>` : ''}
+    ${(S.me.mgr || (t.kind === 'event' && S.events.some(e => e.id === t.eventId && e.own))) && !['closed', 'cancelled'].includes(t.status) ? '<button class="btn redalt" data-do="ask" data-k="cancel">ביטול הקריאה</button>' : ''}`];
+  },
+  done(s) { const t = s.t, must = t.kind === 'fault' ? S.donePhoto : t.needPhoto || t.needCert; return ['סימון שבוצע', frm('fDone', `<div><label for="dp">${t.needCert ? 'תמונה של אישור הבודק' : 'תמונה אחרי הביצוע'}${must ? '' : ' (לא חובה)'}</label><span class="btn alt up">צילום או בחירת תמונה<input type="file" id="dp" accept="image/*" data-ch="dPhoto"></span><div id="dpv" style="margin-top:8px">${s.photo ? `<img class="photo" src="${s.photo}" alt="">` : ''}</div></div>${t.needCert ? inp('certExp', 'האישור בתוקף עד', '', 'type="date" required') : ''}${area('note', 'הערה (לא חובה)', '')}`, 'בוצע')]; },
+  wait: () => ['למה ממתינים?', frm('fWait', sel('reason', 'סיבה', [['part', 'חלק חילוף'], ['pro', 'איש מקצוע'], ['approval', 'אישור מנהל'], ['other', 'אחר']].map(x => opt(...x)).join('')) + area('note', 'פירוט', '', 'placeholder="מה חסר ומתי צפוי להגיע"'), 'העברה לממתין')],
+  notfixed: () => ['מה עדיין לא תקין?', frm('fNot', area('note', 'פירוט', '', 'required'), 'החזרה לטיפול', 'red')],
+  cancel: () => ['ביטול הקריאה', frm('fCancel', '<p>הקריאה תיסגר ולא תיספר בדוחות.</p>' + area('note', 'סיבה', '', 'required'), 'ביטול הקריאה', 'red')],
+  fix(s) { const t = s.t; return ['תיקון פרטים', frm('fFix', sel('locId', 'מיקום', S.locs.filter(x => !x.archived || x.id === t.locId).map(x => opt(x.id, locN(x), t.locId)).join('')) + sel('typeId', 'סוג', S.types.filter(x => !x.archived || x.id === t.typeId).map(x => opt(x.id, x.name, t.typeId)).join('')) + (S.me.mgr && isOpen(t) ? sel('urgId', 'דחיפות', S.urg.map(x => opt(x.id, x.name, t.urgId)).join('')) : ''), 'שמירה')]; },
+  exp: s => ['הוספת הוצאה', frm('fExp', inp('amount', 'סכום בש״ח', '', 'type="number" step="0.01" min="0.01" inputmode="decimal" required') + inp('desc', 'על מה', '', 'required') + (S.budget && !S.me.mgr ? `<p class="mut">בלי אישור: עד ${nis(S.budget.capCall)} לקריאה, ועוד ${nis(Math.max(0, S.budget.capMonth - S.budget.month))} החודש. מעל זה ההוצאה עוברת לאישור המנהל, ורק אחריו קונים.</p>` : ''), 'שמירה')],
+  defect: () => ['תקלה שנמצאה בבדיקה', faultForm(V.draft)],
+  expNo: s => ['דחיית ההוצאה', frm('fExpNo', area('note', 'סיבה', '', 'required'), 'דחייה', 'red')],
+  day(s) { const E = evOn(s.date), M = msOn(s.date); return [`יום ${DAYS[dow(s.date)]}, ${hebS(s.date)}, ${dShort(s.date)}`, (E.length ? `<div class="list">${E.map(e => `<button class="item" data-do="ev" data-id="${e.id}"><b>${esc(e.name)}</b><br><span class="mut">${[e.start, e.place, e.ownerName].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')}</div>` : M.length ? '' : '<div class="empty">אין אירועים ביום הזה.</div>') + (M.length ? `<div><h3 style="margin-bottom:6px">אבני דרך</h3><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div></div>` : '') + (S.me.org && s.date >= today() ? `<button class="btn full" data-do="evNew" data-k="${s.date}">אירוע חדש ביום הזה</button>` : '')]; },
+  inst: () => ['התקנה בטלפון', /iPhone|iPad/.test(navigator.userAgent) ? '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על כפתור השיתוף, ריבוע עם חץ למעלה.</li><li>בוחרים "הוספה למסך הבית".</li></ol>' : '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות שבפינה.</li><li>בוחרים "התקנת האפליקציה" או "הוספה למסך הבית".</li></ol>'],
+  account: () => ['החשבון שלי', `<p><b>${esc(S.me.name)}</b><br><span class="mut" dir="ltr">${esc(S.me.email)}</span></p><p>${S.me.mgr ? 'מנהל' : S.me.care ? 'אב בית' : S.me.org ? 'צוות, מארגן אירועים' : 'צוות'}</p>${isApp() ? '' : '<button class="btn alt" data-do="inst">התקנה כאפליקציה בטלפון</button>'}<button class="btn redalt" data-do="logout">יציאה</button>`],
+  evForm(s) {
+    const e = s.e || { date: s.date || '' }, h = heb(e.date || today());
+    return [s.e ? 'עריכת אירוע' : 'אירוע חדש', frm('fEv', (s.e ? '' : sel('tplId', 'תבנית', opt('', 'ללא תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name + ' (' + (t.tasks || []).length + ' אבני דרך)')).join(''), 'data-ch="evTpl"')) + inp('name', 'שם האירוע', e.name, 'required maxlength="120"')
+      + `<div>${inp('date', 'תאריך', e.date, `type="date" required data-ch="evDate"`)}<p class="mut" id="evh">${e.date ? hebS(e.date) + ', יום ' + DAYS[dow(e.date)] : ''}</p>${hf ? `<details><summary class="link">בחירה לפי תאריך עברי</summary><div class="g2"><select id="hd" data-ch="evHeb" aria-label="יום בחודש העברי">${Array.from({ length: 30 }, (_, i) => opt(i + 1, gem(i + 1), h?.d)).join('')}</select><select id="hm" data-ch="evHeb" aria-label="חודש עברי">${HORD.map(m => opt(m, HM[m], h?.m)).join('')}</select></div></details>` : ''}</div>`
+      + `<div class="g2">${inp('start', 'שעת התחלה', e.start, 'type="time"')}${inp('end', 'שעת סיום', e.end, 'type="time"')}</div>` + locSel('locId', 'מיקום', e.locId) + inp('place', 'מקום אחר <span class="hint">(אם לא ברשימה)</span>', e.locId ? '' : e.place) + inp('count', 'מספר משתתפים', e.count || '', 'type="number" min="0"')
+      + (S.me.mgr ? sel('owner', 'מארגן', S.people.filter(p => p.org).map(p => opt(p.email, p.name, e.owner || S.me.email)).join('')) + inp('budget', 'תקציב בש״ח <span class="hint">(מעליו כל הוצאה עוברת לאישורך)</span>', e.budget || '', 'type="number" min="0"') : '<p class="mut">את התקציב קובע המנהל. עד אז כל הוצאה עוברת לאישורו.</p>'), s.e ? 'שמירה' : 'פתיחת האירוע')];
+  },
+  ev(s) {
+    const e = S.events.find(x => x.id === s.id); if (!e) return ['האירוע לא נמצא', ''];
+    const T = S.tasks.filter(t => t.eventId === e.id && t.status !== 'cancelled').sort((a, b) => a.offset - b.offset || a.id - b.id), on = e.status === 'active', miss = (e.equip || []).filter(q => q.have < q.need).length, ed = e.own || S.me.care || S.me.mgr;
+    const li = T.map(t => [t.offset > 0 ? 2 : 0, msLi(t, false, on && e.own)]), evLi = `<li class="ev"><time>${dRel(e.date)}${dRel(e.date) !== dShort(e.date) ? '<br>' + dShort(e.date) : ''}</time><span class="dot"></span><div style="padding-top:6px"><b>האירוע</b>${e.start ? ', ' + esc(e.start) : ''}</div></li>`;
+    return [esc(e.name), `${e.gGone ? `<div class="note org"><h3>האירוע נמחק ביומן Google</h3><p>כאן הוא עוד פעיל, כי יש לו משימות פתוחות.</p>${e.own ? '<div class="row" style="margin-top:10px"><button class="btn sm" data-do="evBack">להחזיר ליומן</button><button class="btn sm redalt" data-do="evCancel">לבטל גם כאן</button></div>' : ''}</div>` : ''}
+    ${on && S.me.org && !e.total && (!e.owner || e.own) ? `<div class="note"><h3>${e.owner ? 'לאירוע עוד אין אבני דרך' : 'האירוע נפתח ביומן Google'}</h3><p>${e.owner ? 'אפשר להוסיף אותן מתבנית.' : 'כדי לנהל אותו כאן, לוקחים אחריות ובוחרים תבנית של אבני דרך.'}</p><div class="row" style="margin-top:10px"><select id="tk" aria-label="תבנית" style="flex:1">${opt('', 'בלי תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name)).join('')}</select><button class="btn" data-do="evTake">${e.owner ? 'הוספה' : 'אני המארגן'}</button></div></div>` : ''}
+    ${s.w?.length ? `<div class="note org"><h3>שימו לב</h3>${s.w.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    <dl class="card"><dt>מתי</dt><dd>יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.until ? ' עד ' + dShort(e.until) : ''}${e.start ? `, ${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.count ? `<dt>משתתפים</dt><dd>${e.count}</dd>` : ''}<dt>מארגן</dt><dd>${esc(e.ownerName || 'עוד לא נקבע')}</dd>${e.own ? `<dt>תקציב</dt><dd>הוצאו ${nis(e.spent)} מתוך ${nis(e.budget)}</dd>` : ''}<dt>התקדמות</dt><dd>${e.done} מתוך ${e.total} משימות</dd></dl>
+    ${e.summary ? `<div class="note"><h3>${e.status === 'done' ? 'סיכום' : 'סיבת הביטול'}</h3><p style="white-space:pre-wrap">${esc(e.summary)}</p></div>` : ''}
+    <div><div class="row"><h3 class="sp">אבני דרך לקראת האירוע</h3>${on && e.own ? '<button class="btn sm alt" data-do="etNew">הוספת אבן דרך</button>' : ''}</div><div class="card" style="margin-top:8px">${e.total && !T.length ? '<p class="mut">אבני הדרך גלויות למארגן ולמנהל.</p>' : `<ul class="tl2">${li.filter(x => !x[0]).map(x => x[1]).join('')}${evLi}${li.filter(x => x[0]).map(x => x[1]).join('')}</ul>`}</div></div>
+    <div><div class="row"><h3 class="sp">ציוד${miss ? ` <span class="tag t-org">חסרים ${miss} פריטים</span>` : ''}</h3>${on && ed ? '<button class="btn sm alt" data-do="eqEdit">עריכה</button>' : ''}</div>${e.equip?.length ? `<div class="card over" style="margin-top:8px"><table><tr><th>פריט</th><th>צריך</th><th>יש</th><th>חסר</th></tr>${e.equip.map(q => `<tr><td>${esc(q.name)}</td><td>${q.need}</td><td>${q.have}</td><td>${q.need > q.have ? `<b>${q.need - q.have}</b>` : '–'}</td></tr>`).join('')}</table></div>` : '<p class="mut">אין ציוד ברשימה.</p>'}</div>
+    ${e.own ? expBox(e.expenses, on) : ''}
+    ${on && e.own ? '<div class="row"><button class="btn alt" data-do="evEdit">עריכת פרטים</button><button class="btn" data-do="evEnd">סיום האירוע</button><button class="btn redalt" data-do="evCancel">ביטול האירוע</button></div>' : ''}`];
+  },
+  evTask(s) { const t = s.t || {}, off = t.offset || 0; return [s.t ? 'עריכת אבן דרך' : 'אבן דרך חדשה', frm('fEt', inp('title', 'מה צריך לעשות', t.title, 'required placeholder="למשל: ההזמנות נשלחו להורים"') + `<div class="g2">${inp('off', 'כמה ימים', Math.abs(off), 'type="number" min="0" max="365"')}${sel('dir', 'מתי', opt('b', 'לפני האירוע או ביום האירוע', off > 0 ? 'a' : 'b') + opt('a', 'אחרי האירוע', off > 0 ? 'a' : 'b'))}</div>` + sel('who', 'אחראי', opt('@owner', 'מארגן האירוע', t.assignee) + opt('@care', 'אב הבית', t.assignee || '@care') + S.people.map(p => opt(p.email, p.name, t.assignee)).join('')) + chk('gate', 'נקודת בקרה <span class="hint">(באותו יום נשלחת תמונת מצב, ואי אפשר לסמן אותה כל עוד משהו לפניה פתוח בלי לכתוב למה)</span>', t.gate), 'שמירה')]; },
+  equip: s => ['ציוד לאירוע', frm('fEq', `<div class="over"><table><tr><th>פריט</th><th style="width:84px">צריך</th><th style="width:84px">יש</th></tr>${s.q.map((q, i) => `<tr><td><input aria-label="פריט" name="n${i}" value="${esc(q.name)}"></td><td><input aria-label="צריך" type="number" min="0" name="a${i}" value="${q.need || ''}"></td><td><input aria-label="יש" type="number" min="0" name="b${i}" value="${q.have || ''}"></td></tr>`).join('')}</table></div><button type="button" class="link" data-do="eqAdd">עוד שורה</button><p class="mut">כדי להסיר פריט מוחקים את שמו.</p>`, 'שמירה')],
+  evEnd: s => [s.cancel ? 'ביטול האירוע' : 'סיום האירוע', frm('fEnd', s.cancel ? '<p>כל המשימות הפתוחות יבוטלו והאחראים יקבלו מייל.</p>' + area('note', 'סיבה', '', 'required') : area('note', 'סיכום: מה חסר ומה לשפר בפעם הבאה', '') + chk('toTpl', 'לשמור את המשימות והציוד כתבנית לשנה הבאה', false), s.cancel ? 'ביטול האירוע' : 'סיום', s.cancel ? 'red' : '')],
+  loc: s => ['מיקום', frm('fLoc', inp('building', 'מבנה', s.r.building) + inp('floor', 'קומה', s.r.floor) + inp('room', 'חדר או אזור', s.r.room), 'שמירה')],
+  locPaste: () => ['הדבקת רשימת חדרים', frm('fLocs', '<p>כל חדר בשורה: מבנה, קומה, חדר. אפשר להעתיק ישר משלוש עמודות בגיליון. חדר שכבר קיים לא יתווסף שוב.</p>' + area('text', 'הרשימה', '', 'required rows="10" placeholder="מבנה ראשי, קומה 1, כיתה א\nמבנה ראשי, קומה 1, כיתה ב\nחצר, , מגרש משחקים"'), 'הוספה')],
+  type: s => ['סוג תקלה', frm('fType', inp('name', 'שם', s.r.name, 'required') + inp('order', 'מקום ברשימה', s.r.order, 'type="number" min="0"'), 'שמירה')],
+  urg(s) { const r = s.r, U = [['clock', 'דקות בשעון רציף'], ['hours', 'שעות עבודה'], ['days', 'ימי עבודה'], ['today', 'עד סוף אותו יום'], ['vacation', 'עד סוף החופשה הקרובה']], u = c => U.map(x => opt(x[0], x[1], c)).join(''); return ['דחיפות: ' + esc(r.name), frm('fUrg', inp('name', 'שם', r.name, 'required') + `<fieldset class="card g2"><legend class="lab">זמן תגובה</legend>${inp('respVal', 'כמה', r.respVal, 'type="number" min="0" step="any"')}${sel('respUnit', 'יחידה', u(r.respUnit))}</fieldset><fieldset class="card g2"><legend class="lab">זמן תיקון</legend>${inp('fixVal', 'כמה', r.fixVal, 'type="number" min="0" step="any"')}${sel('fixUnit', 'יחידה', u(r.fixUnit))}</fieldset><p class="mut">השינוי יחול על קריאות חדשות בלבד.</p>`, 'שמירה')]; },
+  cal: s => ['תאריך בלוח השנה', frm('fCal', inp('name', 'שם', s.r.name, 'required placeholder="למשל: בין הזמנים אב"') + `<div class="g2">${inp('from', 'מתאריך', s.r.from, 'type="date" required')}${inp('to', 'עד תאריך', s.r.to, 'type="date" required')}</div>` + sel('kind', 'סוג', opt('vacation', 'חופשה', s.r.kind) + opt('rest', 'יום בלי עבודה ובלי מיילים', s.r.kind) + opt('work', 'יום עבודה מיוחד', s.r.kind)), 'שמירה')],
+  staffOne: s => [s.r.email ? esc(s.r.name) : 'איש צוות חדש', frm('fStaff', inp('name', 'שם', s.r.name, 'required') + inp('email', 'חשבון Google', s.r.email, `type="email" dir="ltr" required${s.r.email ? ' readonly' : ''}`) + inp('phone', 'טלפון <span class="hint">(חובה לאב הבית, לחיוג בסכנה)</span>', s.r.phone, 'type="tel" dir="ltr"') + sel('role', 'תפקיד', opt('staff', 'צוות', s.r.role) + opt('caretaker', 'אב בית', s.r.role) + opt('manager', 'מנהל', s.r.role)) + chk('organizer', 'מורשה לפתוח אירועים <span class="hint">(למשל מזכירה בכירה או מנהל חינוכי)</span>', s.r.organizer) + chk('active', 'פעיל', s.r.active !== false), 'שמירה')],
+  mails: () => ['מעבר למייל ארגוני', frm('fMails', '<p>שורה לכל אחד: הכתובת הקיימת ואחריה הכתובת החדשה. הדיווחים, האירועים וההרשאות עוברים לכתובת החדשה. בתקופת המעבר אפשר להיכנס בשתיהן.</p>' + area('text', 'כתובות', S.staff.filter(s => s.active && !s.alt).map(s => s.email + ', ').join('\n'), 'dir="ltr" rows="10" required') + '<p class="mut">שורה שלא רוצים להחליף מוחקים. אם שורה אחת לא תקינה, לא מוחלף דבר.</p>', 'החלפה')],
+  staffPaste: () => ['הדבקת רשימת צוות', frm('fStaffs', '<p>כל איש צוות בשורה: שם, כתובת חשבון Google. כולם נכנסים בתפקיד צוות, ואפשר לשנות אחר כך.</p>' + area('text', 'הרשימה', '', 'required rows="10" placeholder="משה כהן, moshe@gmail.com"'), 'הוספה')],
+  tpl(s) { const r = s.r; return [r.id ? 'עריכת תבנית' : 'תבנית חדשה', frm('fTpl', inp('name', 'שם התבנית', r.name, 'required') + `<div><h3>אבני דרך</h3><p class="mut">ימים: ‎-7 הוא שבוע לפני, 0 הוא יום האירוע, 2 הוא יומיים אחרי.</p><div class="over"><table><tr><th style="width:78px">ימים</th><th>אבן דרך</th><th style="width:112px">אחראי</th><th>בקרה</th></tr>${r.tasks.map((t, i) => `<tr><td><input aria-label="ימים" type="number" name="o${i}" value="${t.off ?? ''}" dir="ltr"></td><td style="min-width:150px"><input aria-label="אבן דרך" name="t${i}" value="${esc(t.title)}"></td><td><select aria-label="אחראי" name="w${i}">${opt('@care', 'אב הבית', t.who)}${opt('@owner', 'מארגן', t.who)}</select></td><td><input type="checkbox" aria-label="נקודת בקרה" name="g${i}"${t.gate ? ' checked' : ''}></td></tr>`).join('')}</table></div><button type="button" class="link" data-do="tplT">עוד אבן דרך</button></div><div><h3>ציוד</h3><div class="over"><table><tr><th>פריט</th><th style="width:90px">כמות</th></tr>${r.equip.map((q, i) => `<tr><td><input aria-label="פריט" name="q${i}" value="${esc(q.name)}"></td><td><input aria-label="כמות" type="number" min="0" name="c${i}" value="${q.need || ''}"></td></tr>`).join('')}</table></div><button type="button" class="link" data-do="tplQ">עוד פריט</button></div><p class="mut">כדי להסיר שורה מוחקים את השם שלה.</p>`, 'שמירה')]; },
+  rule(s) {
+    const r = s.r, w = r.when, A = [['vacStart', 'תחילת כל חופשה'], ['vacEnd', 'סוף כל חופשה'], ['school', 'תחילת שנת הלימודים'], ['rosh', 'ראש השנה'], ['kippur', 'יום כיפור'], ['sukkot', 'סוכות'], ['chanuka', 'חנוכה'], ['shvat', 'ט״ו בשבט'], ['purim', 'פורים'], ['pesach', 'פסח'], ['lag', 'ל״ג בעומר'], ['shavuot', 'שבועות']];
+    const W = { int: () => `<div class="g2">${inp('n', 'כל כמה', w.n || 1, 'type="number" min="1" data-ch="ruleW"')}${sel('u', 'יחידה', opt('d', 'ימים', w.u) + opt('w', 'שבועות', w.u) + opt('m', 'חודשים', w.u), 'data-ch="ruleW"')}${inp('start', 'החל מ', w.start || today(), 'type="date" data-ch="ruleW"')}</div>`, g: () => `<div class="g2">${inp('d', 'יום', w.d || 1, 'type="number" min="1" max="31" data-ch="ruleW"')}${sel('m', 'חודש', GM.map((x, i) => opt(i + 1, x, w.m)).join(''), 'data-ch="ruleW"')}</div>`, h: () => `<div class="g2">${sel('d', 'יום', Array.from({ length: 30 }, (_, i) => opt(i + 1, gem(i + 1), w.d)).join(''), 'data-ch="ruleW"')}${sel('m', 'חודש', HORD.map(m => opt(m, HM[m], w.m)).join(''), 'data-ch="ruleW"')}</div>`, rel: () => `<div class="g2">${inp('off', 'כמה ימים', Math.abs(w.off || 0), 'type="number" min="0" max="200" data-ch="ruleW"')}${sel('dir', 'מתי', opt('b', 'לפני, או באותו יום', (w.off || 0) > 0 ? 'a' : 'b') + opt('a', 'אחרי', (w.off || 0) > 0 ? 'a' : 'b'), 'data-ch="ruleW"')}${sel('a', 'ביחס אל', A.map(x => opt(x[0], x[1], w.a)).join(''), 'data-ch="ruleW"')}</div>` };
+    return [r.id ? 'עריכת משימה קבועה' : 'משימה קבועה חדשה', frm('fRule', inp('title', 'שם המשימה', r.title, 'required') + area('desc', 'הוראות', r.desc) + locSel('locId', 'מיקום', r.locId) + area('check', 'רשימת בדיקה <span class="hint">(שורה לכל סעיף, למשל שורה לכל מזגן)</span>', (r.check || []).join('\n'), 'rows="5"')
+      + `<div class="card stack"><h3>מתי</h3>${sel('t', 'סוג המועד', opt('int', 'חוזר כל כמה זמן', w.t) + opt('h', 'פעם בשנה, תאריך עברי', w.t) + opt('g', 'פעם בשנה, תאריך לועזי', w.t) + opt('rel', 'ביחס לחג או לחופשה', w.t), 'data-ch="ruleT"')}${W[w.t]()}${sel('shift', 'אם נופל בשבת, בחג או בחופשה', opt('before', 'להקדים ליום העבודה שלפני', r.shift) + opt('after', 'לדחות ליום העבודה שאחרי', r.shift) + opt('keep', 'להשאיר', r.shift), 'data-ch="ruleW"')}<div id="pv" class="note"><p class="mut">מחשב מועדים…</p></div></div>`
+      + `<div class="g2">${inp('lead', 'לפתוח כמה ימים מראש', r.lead || 0, 'type="number" min="0" data-ch="ruleW"')}${inp('grace', 'ימים לסיום אחרי המועד', r.grace || 0, 'type="number" min="0"')}</div>` + chk('needPhoto', 'חובה לצרף תמונה בסיום', r.needPhoto) + chk('needCert', 'חובה לצרף אישור בודק עם תוקף', r.needCert) + chk('active', 'פעילה', r.active), 'שמירה')];
+  },
+  year: s => ['המועדים בשנה הקרובה', s.d ? (s.d.length ? Object.entries(s.d.reduce((m, x) => { (m[x.date.slice(0, 7)] = m[x.date.slice(0, 7)] || []).push(x); return m; }, {})).map(([k, l]) => `<div><h3>${GM[k.slice(5) - 1]} ${k.slice(0, 4)}</h3><div class="card over" style="margin-top:6px"><table>${l.map(x => `<tr><td style="width:44%">${dShort(x.date)} <span class="mut">${hebS(x.date)}</span></td><td>${esc(x.title)}</td></tr>`).join('')}</table></div></div>`).join('') : '<div class="empty">אין משימות קבועות פעילות.</div>') : '<div class="empty">טוען…</div>'],
+};
+function expBox(l, can) {
+  const st = { auto: '', approved: '<span class="tag t-grn">אושרה</span>', pending: '<span class="tag t-org">מחכה לאישור</span>', rejected: '<span class="tag t-red">נדחתה</span>', cancelled: '<span class="tag">בוטלה</span>' };
+  if (!l.length && !can) return '';
+  return `<div><div class="row"><h3 class="sp">הוצאות</h3>${can ? '<button class="btn sm alt" data-do="expNew">הוספת הוצאה</button>' : ''}</div>${l.length ? `<div class="card over" style="margin-top:8px"><table>${l.map(x => `<tr><td><b>${nis(x.amount)}</b> ${st[x.status]}<br>${esc(x.desc)}<br><span class="mut">${esc(x.byName)}, ${dTime(x.at)}${x.note ? ' · ' + esc(x.note) : ''}</span></td><td>${x.status === 'pending' ? (S.me.mgr ? `<button class="btn sm" data-do="expOk" data-id="${x.id}">אישור</button> <button class="btn sm redalt" data-do="expNo" data-id="${x.id}">דחייה</button>` : x.by === S.me.email ? `<button class="link" data-do="expCancel" data-id="${x.id}">ביטול</button>` : '') : ''}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+}
+async function photos(s) {
+  for (const w of ['open', 'done']) {
+    const el = $(`[data-ph="${w}"]`, sheet);
+    if (!el || (s.p && s.p[w])) continue;
+    try { const r = await call('photo', { id: s.d.task.id, which: w }, true); s.p = s.p || {}; s.p[w] = r.data; const e2 = $(`[data-ph="${w}"]`, sheet); if (V.sheet === s && e2) e2.innerHTML = `<img class="photo" src="${r.data}" alt="${w === 'open' ? 'תמונת התקלה' : 'תמונת הביצוע'}">`; } catch (e) { el.innerHTML = '<p class="mut">התמונה לא נטענה.</p>'; }
+  }
+}
+async function openTask(id, keep) {
+  const back = V.sheet && V.sheet.k === 'ev' ? V.sheet : V.sheet?.back;
+  if (!keep) openSheet({ k: 'loading' });
+  try { const old = keep && V.sheet?.p, d = await call('task', { id: +id }), s = { k: 'task', d, back, p: old && !(d.task.hasDone && !old.done) ? old : undefined }; openSheet(s); } catch (e) { closeSheet(); toast(e.message, true); }
+}
+
+/* ===================== מסכי ניהול ===================== */
+const edRow = (k, id, main, sub, arch) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="sp"${arch ? ' style="opacity:.55"' : ''}><b>${main}</b>${sub ? `<br><span class="mut">${sub}</span>` : ''}</span>${arch ? '' : `<button class="link" data-do="ed" data-k="${k}" data-id="${esc(id)}">עריכה</button>`}${k === 'urg' || k === 'staffOne' ? '' : `<button class="link" data-do="arch" data-k="${{ loc: 'locs', type: 'types', cal: 'cal', rule: 'rules', tpl: 'templates' }[k]}" data-id="${esc(id)}" data-v="${arch ? '' : 1}">${arch ? 'החזרה' : 'לארכיון'}</button>`}</div>`;
+const edList = (k, l, f, none) => { const on = l.filter(x => !x.archived), off = l.filter(x => x.archived); return (on.length ? `<div class="card" style="padding:4px 14px">${on.map(x => edRow(k, x.id, ...f(x), false)).join('')}</div>` : `<div class="empty">${none}</div>`) + (off.length ? `<details style="margin-top:12px"><summary class="link">בארכיון (${off.length})</summary><div class="card" style="padding:4px 14px">${off.map(x => edRow(k, x.id, ...f(x), true)).join('')}</div></details>` : ''); };
+const whenS = w => w.t === 'int' ? (w.n === 1 ? { d: 'כל יום', w: 'כל שבוע', m: 'כל חודש' }[w.u] : `כל ${w.n} ${{ d: 'ימים', w: 'שבועות', m: 'חודשים' }[w.u]}`) : w.t === 'g' ? `כל שנה, ${w.d} ב${GM[w.m - 1]}` : w.t === 'h' ? `כל שנה, ${gem(w.d)} ב${HM[w.m]}` : `${w.off ? Math.abs(w.off) + ' ימים ' + (w.off < 0 ? 'לפני ' : 'אחרי ') : 'ב'}${{ vacStart: 'תחילת כל חופשה', vacEnd: 'סוף כל חופשה', school: 'תחילת שנת הלימודים', rosh: 'ראש השנה', kippur: 'יום כיפור', sukkot: 'סוכות', chanuka: 'חנוכה', shvat: 'ט״ו בשבט', purim: 'פורים', pesach: 'פסח', lag: 'ל״ג בעומר', shavuot: 'שבועות' }[w.a]}`;
+const unitS = (v, u) => (u === 'today' ? 'עד סוף היום' : u === 'vacation' ? 'עד סוף החופשה הקרובה' : v + ' ' + { clock: 'דקות', hours: 'שעות עבודה', days: 'ימי עבודה' }[u]);
+const ADMIN = {
+  features: ['חלקים פעילים', 'מה פתוח לצוות ולאב הבית', () => frm('fFeat', `<div class="card">${[['faults', 'דיווח תקלות'], ['recurring', 'משימות קבועות'], ['events', 'אירועים']].map(x => chk(x[0], x[1], S.on[x[0]])).join('')}</div><p class="mut">חלק סגור נראה רק לך. כשפותחים את המשימות הקבועות, הן מתחילות להיפתח לבד לפי המועדים מהיום והלאה.</p>`, 'שמירה')],
+  locs: ['מיקומים', 'מבנים, קומות וחדרים', () => `<div class="row" style="margin-bottom:12px"><button class="btn" data-do="ed" data-k="locPaste">הדבקת רשימה</button><button class="btn alt" data-do="ed" data-k="loc">מיקום אחד</button></div>` + edList('loc', S.locs, l => [esc(l.room || l.building), esc([l.room ? l.building : '', l.floor].filter(Boolean).join(' · '))], 'עוד אין מיקומים. הדרך המהירה היא להדביק רשימה.')],
+  staff: ['צוות והרשאות', 'מי נכנס, מי אב הבית ומי פותח אירועים', () => `<div class="row" style="margin-bottom:12px"><button class="btn" data-do="ed" data-k="staffPaste">הדבקת רשימה</button><button class="btn alt" data-do="ed" data-k="staffOne">איש צוות אחד</button><button class="btn alt" data-do="ed" data-k="mails">מעבר למייל ארגוני</button></div>${S.staff.some(s => s.alt) ? `<div class="note" style="margin-bottom:12px"><h3>תקופת מעבר בין כתובות</h3><p>${S.staff.filter(s => s.alt).length} אנשי צוות יכולים להיכנס גם בכתובת הקודמת. המיילים נשלחים לחדשה.</p><button class="btn sm alt" style="margin-top:8px" data-do="dropOld">סיום תקופת המעבר</button></div>` : ''}${S.staff.some(s => s.active && s.role === 'caretaker') ? '' : '<p class="note org" style="margin-bottom:12px">עוד לא נקבע אב בית. עד אז הכול מגיע למנהל.</p>'}<div class="card" style="padding:4px 14px">${S.staff.slice().sort((a, b) => b.active - a.active || a.name.localeCompare(b.name, 'he')).map(s => edRow('staffOne', s.email, esc(s.name) + ({ manager: ' <span class="tag t-blue">מנהל</span>', caretaker: ' <span class="tag t-org">אב בית</span>' }[s.role] || '') + (s.organizer && s.role !== 'manager' ? ' <span class="tag">מארגן</span>' : '') + (s.active ? '' : ' <span class="tag t-red">לא פעיל</span>'), `<span dir="ltr">${esc(s.email)}</span>`)).join('')}</div>`],
+  types: ['סוגי תקלות', 'הרשימה שהצוות בוחר ממנה', () => '<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="type">סוג חדש</button>' + edList('type', S.types, t => [esc(t.name), ''], 'אין סוגים.')],
+  urg: ['דחיפויות וזמני יעד', 'תוך כמה זמן מגיבים ומתקנים', () => `<div class="card" style="padding:4px 14px">${S.urg.map(u => edRow('urg', u.id, esc(u.name), `תגובה: ${unitS(u.respVal, u.respUnit)}<br>תיקון: ${unitS(u.fixVal, u.fixUnit)}`)).join('')}</div>`],
+  rules: ['משימות קבועות', 'בדיקות וניקיונות לפי לוח השנה', () => `<div class="row" style="margin-bottom:12px"><button class="btn" data-do="ed" data-k="rule">משימה חדשה</button><button class="btn alt" data-do="year">תצוגת שנה</button></div>${S.on.recurring ? '' : '<p class="note org" style="margin-bottom:12px">המשימות הקבועות סגורות כרגע ולא נפתחות לבד. פותחים ב"חלקים פעילים".</p>'}` + edList('rule', S.rules, r => [esc(r.title) + (r.active ? '' : ' <span class="tag">מושהית</span>'), whenS(r.when) + (r.next ? ', הבא: ' + dShort(r.next) : '')], 'אין משימות קבועות.') + '<p class="mut" style="margin-top:12px">את התדירות של בדיקות הבטיחות המחייבות קובע יועץ הבטיחות. הרשימה שמגיעה עם המערכת היא נקודת התחלה.</p>'],
+  templates: ['תבניות אירועים', 'משימות וציוד שחוזרים בכל אירוע', () => '<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="tpl">תבנית חדשה</button>' + edList('tpl', S.templates, t => [esc(t.name), `${(t.tasks || []).length} אבני דרך, ${(t.equip || []).length} פריטי ציוד`], 'אין תבניות.')],
+  cal: ['לוח שנה ושעות עבודה', 'חופשות, ימים מיוחדים ושעות', () => `<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="cal">הוספת חופשה או יום מיוחד</button>` + edList('cal', S.cal.slice().sort((a, b) => (a.from < b.from ? 1 : -1)), c => [esc(c.name), `${dShort(c.from)} עד ${dShort(c.to)}, ${{ vacation: 'חופשה', rest: 'בלי עבודה', work: 'יום עבודה מיוחד' }[c.kind]}`], 'עוד לא הוזנו חופשות.') + `<p class="mut" style="margin:10px 0 20px">שבתות, חגים וחול המועד מחושבים לבד. בערב חג חלות שעות יום שישי.</p>` + frm('fHours', `<div class="card"><h3>שעות עבודה</h3><table>${DAYS.slice(0, 6).map((d, i) => { const h = S.settings.hours[i]; return `<tr><td>${d}</td><td><input type="time" aria-label="${d}, מ" name="a${i}" value="${h ? h[0] : ''}"></td><td><input type="time" aria-label="${d}, עד" name="b${i}" value="${h ? h[1] : ''}"></td></tr>`; }).join('')}</table><p class="mut">יום בלי שעות הוא יום חופשי.</p></div><div class="card stack"><h3>תחילת שנת הלימודים</h3><div class="g2">${sel('st', 'לוח', opt('g', 'לועזי', S.settings.school.t) + opt('h', 'עברי', S.settings.school.t), 'data-ch="schoolT"')}${inp('sd', 'יום', S.settings.school.d, 'type="number" min="1" max="31"')}${sel('sm', 'חודש', monthOpts(S.settings.school.t, S.settings.school.m))}</div></div>`, 'שמירה')],
+  gcal: ['יומן Google', 'סנכרון דו-כיווני של אירועים ואבני דרך', () => {
+    const g = S.settings.gcal;
+    if (!V.cals) { loadCals(); return '<div class="empty">טוען יומנים…</div>'; }
+    return gBar() + frm('fGcal', `<div class="card stack">${sel('id', 'היומן של המוסד', opt('', 'לא מחובר', g.id) + V.cals.map(c => opt(c.id, c.name + (c.own ? '' : ' (משותף)'), g.id)).join(''))}<p class="mut">מה שנפתח ביומן הזה יופיע באפליקציה אצל אב הבית וכל מי שמורשה לפתוח אירועים, ולכן לא בוחרים יומן אישי.</p></div><div class="card">${chk('milestones', 'להציג ביומן Google גם אבני דרך ונקודות בקרה', g.milestones)}${chk('rec', 'להציג גם את המשימות הקבועות של אב הבית', g.rec)}<p class="mut">אלה נכנסות ליומן נפרד בשם "אבני דרך ומשימות תחזוקה", כדי לא להעמיס על יומן המוסד. משתפים אותו עם אב הבית ועם המארגנים מתוך יומן Google.</p></div>`, 'שמירה');
+  }],
+  money: ['הוצאות וסגירת קריאות', 'תקרות בלי אישור וסגירה אוטומטית', () => frm('fMoney', `<div class="card stack">${inp('capCall', 'תקרה לקריאה בלי אישור, בש״ח', S.settings.capCall, 'type="number" min="0"')}${inp('capMonth', 'תקרה לחודש לועזי בלי אישור, בש״ח', S.settings.capMonth, 'type="number" min="0"')}${inp('autoClose', 'סגירה אוטומטית אחרי כמה ימי עבודה', S.settings.autoClose, 'type="number" min="1"')}${chk('donePhoto', 'חובה לצרף תמונה כשמסמנים שתקלה בוצעה', S.settings.donePhoto)}</div>`, 'שמירה')],
+  absence: ['היעדרות אב הבית', 'למי עוברות ההתראות והמשימות', () => { const a = S.settings.absence; return frm('fAbs', `<div class="card stack"><div class="g2">${inp('from', 'מתאריך', a.from, 'type="date"')}${inp('to', 'עד תאריך', a.to, 'type="date"')}</div>${sel('sub', 'מי מחליף', opt('', 'המנהל', a.sub) + S.staff.filter(s => s.active && s.role === 'staff').map(s => opt(s.email, s.name, a.sub)).join(''))}</div><p class="mut">כדי לבטל היעדרות מוחקים את התאריכים. כפתור החיוג בתקלת סכנה עובר גם הוא למחליף, ולכן כדאי שיהיה רשום לו טלפון.</p>`, 'שמירה'); }],
+  mail: ['מיילים', 'מי מקבל עדכון ומתי', () => { const m = S.settings.mail; return frm('fMail', `<div class="card">${[['received', 'למדווח: הדיווח התקבל'], ['waiting', 'למדווח: ממתין, עם הסיבה'], ['done', 'למדווח: בוצע, לאשר שתוקן'], ['reopened', 'לאב הבית: לא תוקן, הוחזר לטיפול'], ['overdue', 'חריגה מזמן היעד'], ['daily', 'לאב הבית: סיכום בוקר'], ['weekly', 'למנהל: סיכום שבועי'], ['events', 'משימות ותזכורות של אירועים']].map(x => chk(x[0], x[1], m[x[0]])).join('')}</div><div class="card stack">${sel('mailNew', 'תקלה חדשה נשלחת לאב הבית מיד', opt('urgent', 'רק אם היא דחופה, והשאר בסיכום הבוקר', S.settings.mailNew) + opt('all', 'תמיד', S.settings.mailNew))}<div class="g2">${inp('summaryHour', 'שעת סיכום הבוקר', S.settings.summaryHour, 'type="number" min="5" max="20"')}${sel('weeklyDay', 'יום הסיכום השבועי', DAYS.slice(0, 6).map((d, i) => opt(i, d, S.settings.weeklyDay)).join(''))}</div></div><p class="mut">תקלת סכנה ובקשה לאישור הוצאה נשלחות תמיד.</p>`, 'שמירה'); }],
+  log: ['יומן שינויים', 'מי שינה הגדרות ומתי', () => { if (!V.log) { loadLog(); return '<div class="empty">טוען…</div>'; } const F = V.log.mailFail.split('|'); return `${F[0] ? `<p class="note org" style="margin-bottom:12px">${dTime(F[0])}: ${esc(F[1])} מיילים לא נשלחו, כנראה בגלל מכסת השליחה היומית של Google.</p>` : ''}<p class="mut" style="margin-bottom:12px">ריצה אוטומטית אחרונה: ${V.log.trigger ? dTime(V.log.trigger) : 'עוד לא רצה'}</p><ul class="tl">${V.log.log.map(l => `<li>${esc(l.action)}${l.note ? ': ' + esc(l.note) : ''}${l.from || l.to ? `<br><span class="mut" style="overflow-wrap:anywhere">${l.from ? 'היה: ' + esc(l.from) + '<br>' : ''}${l.to ? 'נהיה: ' + esc(l.to) : ''}</span>` : ''}<br><span class="mut">${esc(l.by)}, ${dTime(l.at)}</span></li>`).join('')}</ul>`; }],
+};
+const monthOpts = (t, cur) => (t === 'h' ? HORD.map(m => opt(m, HM[m], cur)) : GM.map((x, i) => opt(i + 1, x, cur))).join('');
+async function loadCals() { try { V.cals = await call('gcalList'); } catch (e) { V.cals = []; toast(e.message, true); } if (V.admin === 'gcal') render(); }
+async function loadLog() { try { V.log = await call('admin', {}); if (V.admin === 'log') render(); } catch (e) { toast(e.message, true); } }
+async function loadRep() { try { V.rep = await call('reports', { from: dstr(dnum(today()) - V.days), to: today() }); if (V.tab === 'reports') render(); } catch (e) { toast(e.message, true); } }
+function after() { if (V.tab === 'reports' && !V.rep && !V.repL) { V.repL = 1; loadRep().finally(() => { V.repL = 0; }); } }
+const ruleRead = f => { const v = vals(f), w = { t: v.t }, r = V.sheet.r; if (v.t === 'int') Object.assign(w, { n: +v.n || 1, u: v.u || 'w', start: v.start || today() }); else if (v.t === 'rel') Object.assign(w, { a: v.a || 'vacStart', off: (v.dir === 'a' ? 1 : -1) * (+v.off || 0) || 0 }); else Object.assign(w, { d: +v.d || 1, m: +v.m || 1 }); return Object.assign(r, { title: v.title, desc: v.desc, locId: v.locId, check: v.check.split('\n').map(x => x.trim()).filter(Boolean), shift: v.shift, lead: +v.lead || 0, grace: +v.grace || 0, needPhoto: v.needPhoto, needCert: v.needCert, active: v.active, when: w }); };
+let pvT;
+function rulePv() { clearTimeout(pvT); pvT = setTimeout(async () => { const f = $('#fRule'); if (!f) return; let h; try { const r = await call('preview', { row: ruleRead(f) }, true); h = r.length ? '<h3>המועדים הבאים</h3>' + r.map(x => `<div>יום ${DAYS[dow(x.date)]}, ${dShort(x.date)}, ${hebS(x.date)}${x.raw !== x.date ? ' <span class="mut">(הוזז מ-' + dShort(x.raw) + ')</span>' : ''}</div>`).join('') : '<p>לא נמצאו מועדים. אם זה תלוי בחופשה, צריך להזין אותה בלוח השנה.</p>'; } catch (e) { h = `<p>${esc(e.message)}</p>`; } if ($('#pv')) $('#pv').innerHTML = h; }, 250); }
+const eqRead = f => V.sheet.q.map((_, i) => ({ name: f['n' + i].value.trim(), need: +f['a' + i].value || 0, have: +f['b' + i].value || 0 }));
+const tplRead = f => { const r = V.sheet.r; r.name = f.elements.name.value.trim(); r.tasks = r.tasks.map((_, i) => ({ off: +f['o' + i].value || 0, title: f['t' + i].value.trim(), who: f['w' + i].value, gate: f['g' + i].checked })); r.equip = r.equip.map((_, i) => ({ name: f['q' + i].value.trim(), need: +f['c' + i].value || 0 })); return r; };
+
+/* ===================== לחיצות ===================== */
+const done = async (msg) => { closeSheet(); render(); if (msg) toast(msg); };
+const again = async (id, msg) => { render(); if (msg) toast(msg); await openTask(id, true); };
+const tid = () => (V.sheet.d ? V.sheet.d.task.id : V.sheet.t.id);
+const DO = {
+  tab(b) { micStop(); V.tab = b.dataset.k; V.admin = ''; V.rep = null; scrollTo(0, 0); render(); },
+  refresh: b => act(b, async () => { V.rep = V.log = null; await call('boot'); render(); }),
+  account: () => openSheet({ k: 'account' }), logout, close: () => { const back = V.sheet && V.sheet.back; if (back) openSheet(back); else closeSheet(); },
+  kind(b) { V.kind = b.dataset.k; render(); }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
+  adminGo(b) { V.tab = 'admin'; V.admin = b.dataset.k; V.log = V.cals = null; scrollTo(0, 0); render(); },
+  open: b => openTask(b.dataset.id),
+  fType(b) { V.draft.typeId = b.dataset.k; redraft(); similar(); }, fDanger(b) { V.draft.danger = b.dataset.k === 'true'; if (V.draft.danger) delete V.draft.usable; redraft(); }, fUse(b) { V.draft.usable = b.dataset.k === 'true'; redraft(); }, fNoPhoto() { delete V.draft.photo; redraft(); }, fNoVideo() { delete V.draft.video; redraft(); },
+  fVideo() { micStop(); const s = { k: 'rec', back: V.sheet }; openSheet(s); camStart(s); }, camGo, vPlay: b => act(b, async () => { const s = V.sheet, r = await call('photo', { id: tid(), which: 'video' }); s.v = r.data; if (V.sheet === s) drawSheet(); }),
+  mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; micStop(); if (!on) micStart(b); },
+  join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
+  send: b => act(b, async () => {
+    const d = V.draft, src = V.sheet && V.sheet.src; d.reqId = d.reqId || Math.random().toString(36).slice(2) + Date.now();
+    const f = { reqId: d.reqId, locId: d.locId, typeId: d.typeId, desc: d.desc, photo: d.photo, video: d.video, danger: d.danger, usable: d.usable };
+    const r = src ? await call('defect', { id: src, fault: f }) : await call('report', f);
+    V.draft = {};
+    if (src) return again(src, 'נפתחה תקלה #' + r.id);
+    V.tab = tabs().some(t => t[0] === 'mine') ? 'mine' : 'work'; scrollTo(0, 0); render(); toast('הדיווח נשלח. מספר הקריאה: ' + r.id);
+  }),
+  mv: b => act(b, async () => { const id = tid(); await call('move', { id, to: b.dataset.to }); await again(id); }),
+  ask(b) { const s = V.sheet; openSheet({ k: b.dataset.k, t: s.d.task, back: s }); },
+  fixed: b => act(b, async () => { await call('confirm', { id: tid(), ok: true }); done('תודה. הקריאה נסגרה.'); }),
+  defect() { const s = V.sheet, l = S.locs.find(x => x.id === s.d.task.locId && !x.archived); V.draft = l ? { b: l.building, fl: l.floor, locId: l.id } : {}; openSheet({ k: 'defect', src: s.d.task.id, back: s }); },
+  expNew() { const s = V.sheet; openSheet({ k: 'exp', back: s, p: s.k === 'task' ? { taskId: s.d.task.id } : { eventId: s.id } }); },
+  expOk: b => act(b, async () => { const s = V.sheet; await call('expDecide', { id: b.dataset.id, what: 'approve' }); render(); if (s?.k === 'task') await openTask(s.d.task.id, true); else if (s) drawSheet(); toast('ההוצאה אושרה.'); }),
+  expNo(b) { openSheet({ k: 'expNo', id: b.dataset.id, back: V.sheet }); },
+  expCancel: b => act(b, async () => { const s = V.sheet; await call('expDecide', { id: b.dataset.id, what: 'cancel' }); render(); if (s.k === 'task') await openTask(s.d.task.id, true); else drawSheet(); }),
+  ev: b => openSheet({ k: 'ev', id: b.dataset.id, back: V.sheet?.k === 'day' ? V.sheet : null }), evNew: b => openSheet({ k: 'evForm', date: b.dataset.k, back: V.sheet?.k === 'day' ? V.sheet : null }), day: b => openSheet({ k: 'day', date: b.dataset.k }),
+  evView(b) { V.evView = b.dataset.k; render(); }, month(b) { const y = +V.month.slice(0, 4), m = +V.month.slice(5) - 1 + +b.dataset.k; V.month = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); render(); }, evEdit() { const s = V.sheet; openSheet({ k: 'evForm', e: S.events.find(e => e.id === s.id), back: s }); },
+  etNew() { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, back: s }); }, etEdit(b) { const s = V.sheet; openSheet({ k: 'evTask', ev: s.id, t: S.tasks.find(t => t.id === +b.dataset.id), back: s }); },
+  eqEdit() { const s = V.sheet, e = S.events.find(x => x.id === s.id); openSheet({ k: 'equip', id: s.id, back: s, q: (e.equip || []).map(x => ({ ...x })).concat([{ name: '' }, { name: '' }]) }); }, eqAdd() { V.sheet.q = eqRead($('#fEq').elements).concat({ name: '' }); drawSheet(); },
+  evEnd() { const s = V.sheet; openSheet({ k: 'evEnd', id: s.id, back: s }); }, evCancel() { const s = V.sheet; openSheet({ k: 'evEnd', id: s.id, cancel: true, back: s }); },
+  ed(b) {
+    const k = b.dataset.k, id = b.dataset.id, src = { loc: S.locs, type: S.types, urg: S.urg, cal: S.cal, tpl: S.templates, rule: S.rules }[k];
+    let r = k === 'staffOne' ? S.staff.find(s => s.email === id) : src && src.find(x => x.id === id);
+    r = JSON.parse(JSON.stringify(r || (k === 'tpl' ? { name: '', tasks: [{ off: -7, title: '', who: '@care' }, { off: -1, title: '', who: '@care' }, { off: 0, title: '', who: '@care' }], equip: [{ name: '' }] } : k === 'rule' ? { when: { t: 'int', n: 1, u: 'w', start: today() }, shift: 'after', active: true } : {})));
+    if (k === 'tpl') { r.tasks = r.tasks || []; r.equip = r.equip || []; }
+    openSheet({ k, r }); if (k === 'rule') rulePv();
+  },
+  arch: b => act(b, async () => { await call('save', { table: b.dataset.k, row: { id: b.dataset.id, archive: !!b.dataset.v } }); render(); toast(b.dataset.v ? 'הועבר לארכיון. ההיסטוריה נשמרת.' : 'הוחזר לרשימה.'); }),
+  gsync: b => act(b, async () => { await call('sync'); render(); toast('היומן סונכרן.'); }),
+  evTake: b => act(b, async () => { await call('eventTake', { id: V.sheet.id, tplId: $('#tk').value }); render(); drawSheet(); }), evBack: b => act(b, async () => { await call('eventRestore', { id: V.sheet.id }); render(); drawSheet(); toast('האירוע חזר ליומן Google.'); }),
+  dropOld: b => act(b, async () => { const r = await call('dropOldMails'); render(); toast('הסתיים המעבר של ' + r.changed + ' כתובות.'); }),
+  inst: b => act(b, async () => { if (V.ip) { V.ip.prompt(); await V.ip.userChoice; V.ip = null; closeSheet(); render(); } else openSheet({ k: 'inst', back: V.sheet }); }), instNo() { store.set('noinst', 1); render(); },
+  year: b => act(b, async () => { openSheet({ k: 'year' }); const d = await call('year'); if (V.sheet?.k === 'year') { V.sheet.d = d; drawSheet(); } }),
+  tplT() { const r = tplRead($('#fTpl')); r.tasks.push({ off: 0, title: '', who: '@care' }); drawSheet(); }, tplQ() { const r = tplRead($('#fTpl')); r.equip.push({ name: '' }); drawSheet(); },
+};
+const saveT = (table, row, msg) => call('save', { table, row }).then(() => done(msg || 'נשמר.')), setP = patch => call('settings', { patch }).then(() => { render(); toast('נשמר.'); });
+const FORM = {
+  async fDone(v) { const s = V.sheet, id = tid(); await call('move', { id, to: 'done', photo: s.photo, note: v.note, certExp: v.certExp }); if (s.back?.back) { render(); openSheet(s.back.back); toast('סומן כבוצע.'); } else done('סומן כבוצע.'); },
+  async fWait(v) { const id = tid(); await call('move', { id, to: 'wait', reason: v.reason, note: v.note }); await again(id); },
+  async fNot(v) { await call('confirm', { id: tid(), ok: false, note: v.note }); done('הקריאה הוחזרה לטיפול.'); },
+  async fCancel(v) { await call('cancel', { id: tid(), note: v.note }); done('הקריאה בוטלה.'); },
+  async fFix(v) { const id = tid(); await call('fix', { id, ...v }); await again(id, 'נשמר.'); },
+  async fExp(v) { const s = V.sheet, r = await call('expense', { ...s.p, ...v }); render(); if (s.p.taskId) await openTask(s.p.taskId, true); else openSheet(s.back); toast(r.pending ? r.why + '. נשלח לאישור המנהל.' : 'ההוצאה נרשמה.'); },
+  async fExpNo(v) { const s = V.sheet; await call('expDecide', { id: s.id, what: 'reject', note: v.note }); done('ההוצאה נדחתה.'); },
+  async fEv(v) { const s = V.sheet, r = await call('eventSave', { ...v, id: s.e?.id }); V.tab = 'events'; render(); openSheet({ k: 'ev', id: r.id, w: r.warnings }); toast(s.e ? 'נשמר.' : 'האירוע נפתח.'); },
+  async fEt(v) { const s = V.sheet; await call('eventTask', { eventId: s.ev, id: s.t?.id, title: v.title, gate: v.gate, off: (v.dir === 'a' ? 1 : -1) * (+v.off || 0), who: v.who }); render(); openSheet(s.back); },
+  async fEq(v, f) { const s = V.sheet; await call('eventEquip', { id: s.id, equip: eqRead(f.elements) }); render(); openSheet(s.back); },
+  async fEnd(v) { const s = V.sheet; await call('eventEnd', { id: s.id, cancel: !!s.cancel, note: v.note, toTpl: v.toTpl }); done(s.cancel ? 'האירוע בוטל.' : 'האירוע הסתיים.'); },
+  fLoc: v => saveT('locs', { id: V.sheet.r.id, ...v }), fType: v => saveT('types', { id: V.sheet.r.id, ...v }), fUrg: v => saveT('urg', { id: V.sheet.r.id, ...v }), fCal: v => saveT('cal', { id: V.sheet.r.id, ...v }),
+  fStaff: v => saveT('staff', { old: V.sheet.r.email, ...v }), fTpl: (v, f) => saveT('templates', tplRead(f)), fRule: (v, f) => saveT('rules', ruleRead(f)),
+  async fGcal(v) { await call('gcalSet', v); render(); toast(v.id ? 'היומן מחובר ומסונכרן.' : 'היומן נותק.'); },
+  async fMails(v) { const r = await call('swapMails', { text: v.text.split('\n').filter(l => (l.match(/@/g) || []).length > 1).join('\n') }); done('הוחלפו ' + r.changed + ' כתובות.'); },
+  async fLocs(v) { const r = await call('pasteLocs', v); done('נוספו ' + r.added + ' מיקומים.'); },
+  async fStaffs(v) { const r = await call('pasteStaff', v); done('נוספו ' + r.added + ' אנשי צוות.' + (r.bad.length ? ' שורות שלא נקראו: ' + r.bad.slice(0, 3).join(' | ') : '')); },
+  fFeat: v => setP({ features: { ...v, reports: true } }), fMoney: v => setP({ capCall: +v.capCall, capMonth: +v.capMonth, autoClose: +v.autoClose, donePhoto: v.donePhoto }), fAbs: v => setP({ absence: v }),
+  fMail(v) { const { mailNew, summaryHour, weeklyDay, ...mail } = v; return setP({ mail, mailNew, summaryHour: +summaryHour, weeklyDay: +weeklyDay }); },
+  fHours(v) { const h = { 6: null }; for (let i = 0; i < 6; i++) h[i] = v['a' + i] || v['b' + i] ? [v['a' + i], v['b' + i]] : null; return setP({ hours: h, school: { t: v.st, d: +v.sd, m: +v.sm } }); },
+};
+const evShow = () => { const d = $('#i_date').value; $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
+const CH = {
+  bld(e) { V.bld = e.value; render(); },
+  lb(e) { const B = [...new Set(S.locs.filter(l => !l.archived).map(l => l.building))]; V.draft.b = e.value === '' ? undefined : B[e.value]; delete V.draft.fl; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
+  lf(e) { const F = [...new Set(S.locs.filter(l => !l.archived && l.building === V.draft.b).map(l => l.floor))]; V.draft.fl = e.value === '' ? undefined : F[e.value]; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
+  lr(e) { V.draft.locId = e.value; V.draft.similar = null; redraft(); similar(); },
+  async fPhoto(e) { if (!e.files[0]) return; try { V.draft.photo = await shrink(e.files[0]); redraft(); } catch (x) { toast(x.message, true); } },
+  async dPhoto(e) { if (!e.files[0]) return; try { V.sheet.photo = await shrink(e.files[0]); $('#dpv').innerHTML = `<img class="photo" src="${V.sheet.photo}" alt="">`; } catch (x) { toast(x.message, true); } },
+  async ck(e) { const s = V.sheet, i = +e.dataset.i, on = e.checked; try { await call('check', { id: tid(), i, d: on }); s.d.task = { ...s.d.task, ...S.tasks.find(t => t.id === s.d.task.id) }; if (V.sheet === s) drawSheet(); } catch (x) { e.checked = !on; toast(x.message, true); } },
+  evTpl(e) { const t = S.templates.find(x => x.id === e.value), n = $('#i_name'); if (t && !n.value) n.value = t.name; }, evDate: evShow,
+  evHeb() { const d = fromHeb(+$('#hd').value, +$('#hm').value); if (d) { $('#i_date').value = d; evShow(); } else toast('אין תאריך כזה בשנתיים הקרובות.', true); },
+  ruleT(e) { const f = $('#fRule'); ruleRead(f); V.sheet.r.when = { t: e.value, n: 1, u: 'w', start: today(), a: 'vacStart', off: 0, d: 1, m: e.value === 'h' ? 7 : 1 }; drawSheet(); rulePv(); }, ruleW: rulePv,
+  schoolT(e) { $('#i_sm').innerHTML = monthOpts(e.value, 1); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { e.preventDefault(); DO[b.dataset.do](b); } });
+document.addEventListener('change', e => { const f = CH[e.target.dataset.ch]; if (f) f(e.target); });
+document.addEventListener('input', e => { if (e.target.dataset.in) V.draft[e.target.dataset.in] = e.target.value; });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (FORM[f.id]) act($('button.btn.full', f), () => FORM[f.id](vals(f), f)); });
+sheet.addEventListener('cancel', e => { if (V.sheet?.back) { e.preventDefault(); DO.close(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !V.sheet && !['report', 'admin'].includes(V.tab) && Date.now() - V.loaded > 6e4) call('boot', {}, true).then(() => { if (!V.sheet) render(); }).catch(() => {}); });
+function byHash() { const m = /^#t(\d+)$/.exec(location.hash); if (m && S) openTask(m[1]); }
+addEventListener('hashchange', byHash);
+function start() { render(); byHash(); }
+(async () => {
+  if (store.get('token')) {
+    S = store.get('state'); try { render(); } catch (e) { S = null; }
+    try { await call('boot'); start(); } catch (e) { if (!S) renderLogin($('#main')); toast(e.message, true); }
+  } else render();
+  if ('serviceWorker' in navigator && !window.DEMO_API && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
