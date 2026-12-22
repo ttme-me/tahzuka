@@ -670,7 +670,7 @@ const CH = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { e.preventDefault(); DO[b.dataset.do](b); } });
 document.addEventListener('change', e => { const f = CH[e.target.dataset.ch]; if (f) f(e.target); });
 document.addEventListener('input', e => { if (e.target.dataset.in) V.draft[e.target.dataset.in] = e.target.value; });
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (FORM[f.id]) act($('button.btn.full', f), () => FORM[f.id](vals(f), f)); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, k = f.getAttribute('id'); if (FORM[k]) act($('button.btn.full', f), () => FORM[k](vals(f), f)); });
 sheet.addEventListener('cancel', e => { if (V.sheet?.back) { e.preventDefault(); DO.close(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !V.sheet && !['report', 'admin'].includes(V.tab) && Date.now() - V.loaded > 6e4) call('boot', {}, true).then(() => { if (!V.sheet) render(); }).catch(() => {}); });
 function byHash() { const m = /^#t(\d+)$/.exec(location.hash); if (m && S) openTask(m[1]); }
