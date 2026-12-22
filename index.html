@@ -395,6 +395,7 @@ function locPick(d, all) {
   if (d.b !== undefined && F.length === 1) d.fl = F[0];
   const R = inB.filter(l => l.floor === d.fl);
   if (d.b !== undefined && d.fl !== undefined && R.length === 1) d.locId = R[0].id;
+  if (L.length === 1) return `<p>${esc(locN(L[0]))}</p>`;
   const idx = (arr, v) => (v === undefined ? '' : arr.indexOf(v));
   return `<div class="g2">${B.length > 1 ? `<div><label for="lb">מבנה</label><select id="lb" data-ch="lb"><option value="">בחירה</option>${B.map((b, i) => opt(i, b || 'ללא מבנה', idx(B, d.b))).join('')}</select></div>` : ''}
   ${d.b !== undefined && F.length > 1 ? `<div><label for="lf">קומה</label><select id="lf" data-ch="lf"><option value="">בחירה</option>${F.map((b, i) => opt(i, b || 'ללא קומה', idx(F, d.fl))).join('')}</select></div>` : ''}
