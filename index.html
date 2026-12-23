@@ -166,6 +166,10 @@ tr:last-child td{border-bottom:0}
 .bell.end{background:rgba(91,107,122,.09)}
 .bell.brk{background:rgba(217,144,43,.14)}
 .tg-ev{z-index:1}
+.audrow{display:flex;flex-wrap:wrap;gap:0 16px;border-top:1px solid #e5e7eb}
+.rprev{overflow:auto;background:#fff;color:#000;border:1px solid #d1d5db;border-radius:8px;padding:10px}.rpage h1{font-size:19px;margin:0 0 4px}.rpage table{width:100%;border-collapse:collapse;font-size:13px}.rpage th,.rpage td{border:1px solid #999!important;padding:4px 6px;text-align:start;vertical-align:top}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing{background:#fff}body.printing #printArea{display:block;color:#000}.rpage{break-after:page}.rpage:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -376,9 +380,9 @@ const SCREEN = {
     return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
   },
   events() {
-    const A = S.events.filter(e => e.status === 'active').sort((a, b) => (a.date < b.date ? -1 : 1)), P = S.events.filter(e => e.status !== 'active' && (e.total || e.status === 'done' && e.owner || e.status === 'cancelled' && !e.gId)).sort((a, b) => (a.date < b.date ? 1 : -1));
-    const ev = e => { const n = dnum(e.date) - dnum(today()), late = S.tasks.filter(t => t.eventId === e.id && t.over).length; return `<button class="item${whoCls(e)}" data-do="ev" data-id="${e.id}"><span class="top"><b>${esc(e.name)}</b>${whoTags(e)}${e.status === 'active' ? `<span class="tag ${n <= 3 ? 't-org' : 't-blue'}">${n > 1 ? 'עוד ' + n + ' ימים' : n === 1 ? 'מחר' : n === 0 ? 'היום' : 'התקיים'}</span>` : `<span class="tag">${e.status === 'done' ? 'הסתיים' : 'בוטל'}</span>`}</span><span class="mut">יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.start ? ', ' + esc(e.start) : ''}${e.place ? ' · ' + esc(e.place) : ''}</span>${e.gGone ? '<br><span class="tag t-red">נמחק ביומן Google</span>' : ''}${e.status === 'active' && !e.owner ? '<br><span class="tag">מיומן Google, עוד בלי מארגן</span>' : ''}${e.status === 'active' && e.total ? `<span class="pbar" style="display:block;margin-top:10px"><i style="width:${e.total ? 100 * e.done / e.total : 0}%"></i></span><span class="meta"><span class="mut">${e.done} מתוך ${e.total} משימות בוצעו</span><span class="sp"></span>${late ? `<span class="tag t-red">${late} באיחור</span>` : ''}</span>` : ''}</button>`; };
-    const top = (S.me.org ? '<div class="row" style="margin-bottom:14px"><button class="btn sp" data-do="evNew">אירוע חדש</button><button class="btn alt" data-do="evPaste">הדבקת רשימה</button></div>' + copyBar() : '') + `<div class="chips" style="margin-bottom:14px">${chip('evView', 'day', V.evView, 'יום')}${chip('evView', 'week', V.evView, 'שבוע')}${chip('evView', 'cal', V.evView, 'חודש')}${chip('evView', 'year', V.evView, 'שנה')}${chip('evView', 'list', V.evView, 'רשימה')}</div><div class="chips" style="margin-bottom:14px">${chip('evKind', '', evKind(), 'כל האירועים')}${chip('evKind', 'ops', evKind(), 'של דן', 'c-ops')}${chip('evKind', 'office', evKind(), 'של בתאל', 'c-off')}${chip('evKind', 'gen', evKind(), 'בלי הכנות')}</div>`;
+    const A = S.events.filter(e => e.status === 'active' && evFit(e)).sort((a, b) => (a.date < b.date ? -1 : 1)), P = S.events.filter(e => e.status !== 'active' && evFit(e) && (e.total || e.status === 'done' && e.owner || e.status === 'cancelled' && !e.gId)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const ev = e => { const n = dnum(e.date) - dnum(today()), late = S.tasks.filter(t => t.eventId === e.id && t.over).length; return `<button class="item${whoCls(e)}" data-do="ev" data-id="${e.id}"><span class="top"><b>${esc(e.name)}</b>${whoTags(e)}${e.status === 'active' ? `<span class="tag ${n <= 3 ? 't-org' : 't-blue'}">${n > 1 ? 'עוד ' + n + ' ימים' : n === 1 ? 'מחר' : n === 0 ? 'היום' : 'התקיים'}</span>` : `<span class="tag">${e.status === 'done' ? 'הסתיים' : 'בוטל'}</span>`}</span><span class="mut">יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.start ? ', ' + esc(e.start) : ''}${e.place ? ' · ' + esc(e.place) : ''}${e.aud ? ' · ' + esc(audText(e)) : ''}</span>${e.gGone ? '<br><span class="tag t-red">נמחק ביומן Google</span>' : ''}${e.status === 'active' && !e.owner ? '<br><span class="tag">מיומן Google, עוד בלי מארגן</span>' : ''}${e.status === 'active' && e.total ? `<span class="pbar" style="display:block;margin-top:10px"><i style="width:${e.total ? 100 * e.done / e.total : 0}%"></i></span><span class="meta"><span class="mut">${e.done} מתוך ${e.total} משימות בוצעו</span><span class="sp"></span>${late ? `<span class="tag t-red">${late} באיחור</span>` : ''}</span>` : ''}</button>`; };
+    const top = (S.me.org ? '<div class="row" style="margin-bottom:14px"><button class="btn sp" data-do="evNew">אירוע חדש</button><button class="btn alt" data-do="evPaste">הדבקת רשימה</button></div>' + copyBar() : '') + `<div class="chips" style="margin-bottom:14px">${chip('evView', 'day', V.evView, 'יום')}${chip('evView', 'week', V.evView, 'שבוע')}${chip('evView', 'cal', V.evView, 'חודש')}${chip('evView', 'year', V.evView, 'שנה')}${chip('evView', 'list', V.evView, 'רשימה')}</div><div class="chips" style="margin-bottom:14px">${chip('evKind', '', evKind(), 'כל האירועים')}${chip('evKind', 'ops', evKind(), 'של דן', 'c-ops')}${chip('evKind', 'office', evKind(), 'של בתאל', 'c-off')}${chip('evKind', 'gen', evKind(), 'בלי הכנות')}</div>` + `<div class="row" style="margin-bottom:14px"><select class="sp" data-ch="audF" aria-label="סינון לפי כיתה">${opt('', 'כל הכיתות', V.aud)}${audOpts().map(t => opt(t, audName(t), V.aud)).join('')}</select><button class="btn alt" data-do="audRep">דוח לפי כיתה</button></div>`;
     const cv = { day: dayView, week: weekView, cal: monthView, year: yearView }[V.evView];
     if (cv) return top + gBar() + cv();
     return top + gBar() + (A.length ? `<div class="list">${A.map(ev).join('')}</div>` : '<div class="empty">אין אירועים קרובים.</div>') + (P.length ? `<div class="sec"><h2>אירועים קודמים</h2></div><div class="list">${P.slice(0, 30).map(ev).join('')}</div>` : '');
@@ -406,6 +410,53 @@ const SCREEN = {
   admin() { if (!S.me.mgr) return (S.me.org ? ['templates', 'locs'] : ['locs']).map(k => `<div class="sec"><h2>${ADMIN[k][0]}</h2></div>` + ADMIN[k][2]()).join(''); return V.admin ? `<button class="link" data-do="adminGo" data-k="">חזרה לניהול</button><div class="sec"><h2>${ADMIN[V.admin][0]}</h2></div>` + ADMIN[V.admin][2]() : `<div class="card menu">${Object.entries(ADMIN).map(([k, a]) => `<button data-do="adminGo" data-k="${k}"><span class="sp"><b>${a[0]}</b><br><span class="mut">${a[1]}</span></span>${I.go}</button>`).join('')}</div>`; },
 };
 // אירוע שהועתק ועוד לא אושר, או שהוחלט שלא השנה, לא מופיע ביומן
+// למי האירוע נוגע. all = כל בית הספר, elem = א׳–ו׳, mid = ז׳–ח׳, g3 = שכבה ג׳, g3-1 = כיתה ג׳1
+const GR = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ז׳', 'ח׳'];
+const nCls = g => (S.classes || [])[g - 1] || 0;
+const audName = t => { if (t === 'all') return 'כל בית הספר'; if (t === 'elem') return 'יסודי'; if (t === 'mid') return 'חטיבה'; const [g, c] = t.slice(1).split('-'); return c ? 'כיתה ' + GR[g - 1] + c : 'שכבה ' + GR[g - 1]; };
+const audList = v => String(v || '').split(',').filter(Boolean);
+const audText = e => audList(e.aud).map(audName).join(', ');
+const audOpts = () => ['elem', 'mid'].concat(...GR.map((x, i) => ['g' + (i + 1)].concat(Array.from({ length: nCls(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`))));
+// שכבה כוללת את כל הכיתות שלה: משווים לפי כיתות בודדות
+const audSet = t => { if (t === 'all') return audSet('elem').concat(audSet('mid')); if (t === 'elem' || t === 'mid') return (t === 'elem' ? [1, 2, 3, 4, 5, 6] : [7, 8]).flatMap(g => audSet('g' + g)); const [g, c] = t.slice(1).split('-'); return c ? [g + '-' + c] : Array.from({ length: Math.max(1, nCls(+g)) }, (_, i) => g + '-' + (i + 1)); };
+const audHit = (e, f) => { const s = new Set(audSet(f)); return audList(e.aud).some(t => audSet(t).some(x => s.has(x))); };
+function audPick(v, pre = 'au_') {
+  const has = audList(v), box = t => chk(pre + t, audName(t), has.includes(t));
+  return `<fieldset class="card stack"><legend class="lab">למי האירוע נוגע?</legend>${box('all')}${box('elem')}${box('mid')}<details${has.some(t => t[0] === 'g') ? ' open' : ''}><summary class="link">בחירת שכבה או כיתה</summary>${GR.map((x, i) => `<div class="audrow">${box('g' + (i + 1))}${Array.from({ length: nCls(i + 1) }, (_, c) => box(`g${i + 1}-${c + 1}`)).join('')}</div>`).join('')}</details></fieldset>`;
+}
+const audRead = (v, pre = 'au_') => Object.keys(v).filter(k => k.startsWith(pre) && v[k]).map(k => k.slice(pre.length)).join(',');
+// ניחוש מתוך שם האירוע, לאישור לפני ההוספה
+function audGuess(name) {
+  const m = name.match(/(?:כיתה|כיתות|שכבה|שכבת|שכבות)\s+([א-ח])(?![א-ת])['׳]?(?:\s*[-–]\s*([א-ח])(?![א-ת])['׳]?|\s*([1-8]))?/);
+  if (!m) return /יסודי/.test(name) ? 'elem' : /חטיב/.test(name) ? 'mid' : '';
+  const n = x => 'אבגדהוזח'.indexOf(x) + 1, a = n(m[1]);
+  if (m[2] && n(m[2]) > a) return Array.from({ length: n(m[2]) - a + 1 }, (_, i) => 'g' + (a + i)).join(',');
+  return 'g' + a + (m[3] ? '-' + m[3] : '');
+}
+// האירועים של כיתה או שכבה בטווח תאריכים, כולל אירועי כל בית הספר
+const audEvents = (f, from, to) => S.events.filter(e => evShown(e) && e.date <= to && (e.until || e.date) >= from && (f === 'all' ? audList(e.aud).includes('all') : audHit(e, f))).sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
+const repWhen = e => `${hebS(e.date)}<br>${dShort(e.date)}`;
+function repPage(f, from, to) {
+  const L = audEvents(f, from, to);
+  return `<section class="rpage"><h1>לוח אירועים: ${esc(f === 'all' ? 'כל בית הספר' : audName(f))}</h1><p>תלמוד תורה מעלה אפרים · ${hebS(from)} (${dShort(from)}) עד ${hebS(to)} (${dShort(to)})</p>${L.length ? `<table><tr><th>תאריך</th><th>יום</th><th>שעה</th><th>אירוע</th><th>למי</th><th>מקום</th></tr>${L.map(e => `<tr><td>${repWhen(e)}</td><td>${DAYS[dow(e.date)]}</td><td>${esc(e.start || '')}${e.end ? '–' + esc(e.end) : ''}</td><td>${esc(e.name)}</td><td>${esc(audText(e))}</td><td>${esc(e.place || '')}</td></tr>`).join('')}</table>` : '<p>אין אירועים בתקופה.</p>'}</section>`;
+}
+const repTargets = f => (f === '*g' ? GR.map((x, i) => 'g' + (i + 1)) : f === '*c' ? GR.flatMap((x, i) => (nCls(i + 1) ? Array.from({ length: nCls(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`) : ['g' + (i + 1)])) : [f]);
+function repRead() { const s = V.sheet; s.f = $('#rpf').value; s.from = $('#rpa').value || today(); s.to = $('#rpb').value || s.from; return s; }
+function repPrint() {
+  const s = repRead();
+  let box = $('#printArea');
+  if (!box) { box = document.createElement('div'); box.id = 'printArea'; document.body.appendChild(box); }
+  box.innerHTML = repTargets(s.f).map(f => repPage(f, s.from, s.to)).join('');
+  document.body.classList.add('printing');
+  window.print();
+}
+function repCsv() {
+  const s = repRead(), q = x => '"' + String(x ?? '').replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""') + '"';
+  const rows = [['כיתה', 'תאריך עברי', 'תאריך', 'יום', 'שעה', 'אירוע', 'למי', 'מקום']].concat(repTargets(s.f).flatMap(f => audEvents(f, s.from, s.to).map(e => [f === 'all' ? 'כל בית הספר' : audName(f), hebS(e.date), dShort(e.date), DAYS[dow(e.date)], e.start ? e.start + (e.end ? '-' + e.end : '') : '', e.name, audText(e), e.place || ''])));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = 'לוח אירועים לפי כיתות.csv'; a.click();
+}
 const evShown = e => !['cancelled', 'pending', 'dropped'].includes(e.status);
 const evWaiting = () => S.events.filter(e => e.status === 'pending').sort((a, b) => (a.date < b.date ? -1 : 1));
 // אירועים שעברו ועוד לא הועתקו
@@ -419,9 +470,9 @@ function copyBar() {
   return `<div class="row" style="margin-bottom:14px">${n || seen ? `<button class="btn sp${n ? '' : ' alt'}" data-do="evPend">${n ? 'ממתינים לאישור: ' + n : 'מצב ההעתקה'}</button>` : ''}<button class="btn alt${n || seen ? '' : ' sp'}" data-do="evCopy">העתקה משנה שעברה</button></div>`;
 }
 // סינון אירועים: הכל, דורשים לוגיסטיקה, כלליים. לאב הבית ברירת המחדל היא לוגיסטיקה
-const evKind = () => V.evKind ?? (S.me.care ? 'ops' : ''), evFit = e => !evKind() || (evKind() === 'ops' ? !!e.ops : evKind() === 'office' ? !!e.office : !e.ops && !e.office);
+const evKind = () => V.evKind ?? (S.me.care ? 'ops' : ''), kindFit = e => !evKind() || (evKind() === 'ops' ? !!e.ops : evKind() === 'office' ? !!e.office : !e.ops && !e.office), evFit = e => kindFit(e) && (!V.aud || audHit(e, V.aud));
 const whoCls = e => (e.ops ? ' ops' : '') + (e.office ? ' who-b' : ''), whoTags = e => (e.ops ? ' <span class="tag t-ops">דן</span>' : '') + (e.office ? ' <span class="tag t-off">בתאל</span>' : '');
-const msFit = t => { const e = S.events.find(x => x.id === t.eventId); return e ? evFit(e) : evKind() !== 'gen'; };
+const msFit = t => { const e = S.events.find(x => x.id === t.eventId); return e ? evFit(e) : evKind() !== 'gen' && !V.aud; };
 const evOn = d => S.events.filter(e => evShown(e) && evFit(e) && e.date <= d && (e.until || e.date) >= d), msIs = t => t.kind !== 'fault' && t.status !== 'cancelled', msOn = d => S.tasks.filter(t => msIs(t) && msFit(t) && t.due.slice(0, 10) === d).sort((a, b) => b.gate - a.gate);
 const evNm = t => (S.events.find(e => e.id === t.eventId) || {}).name;
 const msLi = (t, ev, ed) => `<li class="${isOpen(t) ? '' : 'ok '}${t.over ? 'late ' : ''}${t.gate ? 'gate' : ''}"><time>${dRel(t.due)}${dRel(t.due) !== dShort(t.due) ? `<br>${dShort(t.due)}` : ''}</time><span class="dot"></span><div><button class="link" style="padding:6px 0;text-align:start;min-height:0" data-do="open" data-id="${t.id}">${t.gate ? 'נקודת בקרה: ' : ''}${esc(t.title)}</button><br><span class="mut">${ev && t.eventId ? esc(evNm(t) || '') + ' · ' : ''}${esc(t.who)}${isOpen(t) ? '' : ', בוצע'}</span> ${t.over ? '<span class="tag t-red">באיחור</span>' : ''}${ed && isOpen(t) ? ` <button class="link" style="min-height:0;padding:2px 6px" data-do="etEdit" data-id="${t.id}">עריכה</button>` : ''}</div></li>`;
@@ -570,10 +621,15 @@ const locSel = (n, l, cur) => sel(n, l, opt('', 'ללא מיקום קבוע', cu
 
 const SHEET = {
   move(s) { const e = S.events.find(x => x.id === s.id), f = d => `יום ${DAYS[dow(d)]}, ${hebS(d)}, ${dShort(d)}`, same = s.date === e.date; return [same ? 'באיזו שעה?' : 'להזיז את האירוע?', `<p><b>${esc(e.name)}</b></p>` + (same ? `<p class="mut">${f(e.date)}</p>` : `<p class="mut">מ: ${f(e.date)}</p><p><b>אל: ${f(s.date)}</b></p>${e.total > e.done ? '<p class="mut">אבני הדרך הפתוחות יזוזו איתו.</p>' : ''}`) + frm('fMove', bellPick(s.date) + `<div class="g2">${inp('start', 'משעה', s.start ?? e.start, 'type="time"')}${inp('end', 'עד שעה', s.end ?? e.end, 'type="time"')}</div><p class="mut">בלי שעה, האירוע מופיע ב"כל היום".</p>`, 'שמירה') + '<button class="btn alt full" style="margin-top:8px" data-do="close">ביטול</button>']; },
+  audRep(s) {
+    const L = repTargets(s.f), none = S.events.filter(e => evShown(e) && !e.aud && e.date >= s.from && e.date <= s.to).length;
+    return ['דוח אירועים לפי כיתה', `<div class="stack"><div class="f"><label for="rpf">לאיזו כיתה</label><select id="rpf" data-ch="rep">${opt('*c', 'כל הכיתות, דף לכל אחת', s.f)}${opt('*g', 'כל השכבות, דף לכל אחת', s.f)}${opt('all', 'רק אירועי כל בית הספר', s.f)}${audOpts().map(t => opt(t, audName(t), s.f)).join('')}</select></div><div class="g2"><div class="f"><label for="rpa">מתאריך</label><input id="rpa" type="date" data-ch="rep" value="${s.from}"></div><div class="f"><label for="rpb">עד תאריך</label><input id="rpb" type="date" data-ch="rep" value="${s.to}"></div></div><div class="row"><button class="btn sp" data-do="repPrint">הדפסה</button><button class="btn alt" data-do="repCsv">הורדה לקובץ (Excel)</button></div>${none ? `<p class="note org">${none} אירועים בתקופה עוד לא סומנו למי הם נוגעים, ולכן לא יופיעו בדוח.</p>` : ''}${L.length > 1 ? `<p class="mut">יודפסו ${L.length} דפים. דוגמה:</p>` : ''}<div class="rprev">${repPage(L[0], s.from, s.to)}</div></div>`];
+  },
+  audEdit(s) { const e = S.events.find(x => x.id === s.id); return ['למי האירוע נוגע', frm('fAud', audPick(e.aud), 'שמירה')]; },
   evPaste(s) {
     const R = s.rows, ok = R ? R.filter(r => r.date && r.name && !r.dup).length : 0;
     return ['הדבקת רשימת אירועים', frm('fEvPaste', '<p class="mut">שורה לכל אירוע: תאריך ואחריו שם. אפשר תאריך עברי (ז׳ טבת) או לועזי (22.12).</p>' + area('text', 'הרשימה', s.text, 'rows="7" required placeholder="ז׳ טבת טיול כיתה ג׳"'), R ? 'בדיקה מחדש' : 'בדיקה לפני הוספה', R ? 'alt' : '')
-      + (R ? frm('fEvImport', (ok ? chk('pend', 'להוסיף כממתינים לאישור <span class="hint">(רשימה משנה שעברה)</span>', false) : '') + R.map((r, i) => r.date && r.name && !r.dup ? `<div class="card">${chk('on' + i, `<b>${esc(r.name)}</b><br><span class="mut">יום ${DAYS[dow(r.date)]}, ${hebS(r.date)}, ${dShort(r.date)}</span>`, true)}${chk('ops' + i, 'של דן (אב בית)', r.ops)}${chk('off' + i, 'של בתאל (משרד)', r.office)}</div>` : `<div class="note org"><b>${esc(r.line)}</b><br>${r.dup ? 'כבר קיים ביומן.' : !r.date ? 'לא זוהה תאריך, או שהוא כבר עבר.' : 'חסר שם לאירוע.'}</div>`).join(''), 'הוספת האירועים המסומנים') : '') + (R && !ok ? '<p class="mut">אין שורות להוספה.</p>' : '')];
+      + (R ? frm('fEvImport', (ok ? chk('pend', 'להוסיף כממתינים לאישור <span class="hint">(רשימה משנה שעברה)</span>', false) : '') + R.map((r, i) => r.date && r.name && !r.dup ? `<div class="card">${chk('on' + i, `<b>${esc(r.name)}</b><br><span class="mut">יום ${DAYS[dow(r.date)]}, ${hebS(r.date)}, ${dShort(r.date)}</span>`, true)}${chk('ops' + i, 'של דן (אב בית)', r.ops)}${chk('off' + i, 'של בתאל (משרד)', r.office)}<div class="f"><label for="i_a${i}">למי נוגע</label><select id="i_a${i}" name="a${i}">${opt('', 'לא מסומן', '')}${[...new Set((audGuess(r.name) ? [audGuess(r.name)] : []).concat('all', audOpts()))].map(t => opt(t, audList(t).map(audName).join(', '), audGuess(r.name))).join('')}</select></div></div>` : `<div class="note org"><b>${esc(r.line)}</b><br>${r.dup ? 'כבר קיים ביומן.' : !r.date ? 'לא זוהה תאריך, או שהוא כבר עבר.' : 'חסר שם לאירוע.'}</div>`).join(''), 'הוספת האירועים המסומנים') : '') + (R && !ok ? '<p class="mut">אין שורות להוספה.</p>' : '')];
   },
   copy() {
     const L = copySrc();
@@ -629,7 +685,7 @@ const SHEET = {
   evForm(s) {
     const e = s.e || { date: s.date || '' }, h = heb(e.date || today());
     return [s.e ? 'עריכת אירוע' : 'אירוע חדש', frm('fEv', (s.e ? '' : sel('tplId', 'תבנית', opt('', 'ללא תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name + ' (' + (t.tasks || []).length + ' אבני דרך)')).join(''), 'data-ch="evTpl"')) + inp('name', 'שם האירוע', e.name, 'required maxlength="120"')
-      + `<fieldset class="card stack"><legend class="lab">מי צריך להיערך?</legend>${chk('dan', 'דן: מקום, ציוד ולוגיסטיקה', e.ops)}${chk('batel', 'בתאל: הדפסות, הודעות ותיאומים', e.office)}</fieldset>`
+      + audPick(e.aud) + `<fieldset class="card stack"><legend class="lab">מי צריך להיערך?</legend>${chk('dan', 'דן: מקום, ציוד ולוגיסטיקה', e.ops)}${chk('batel', 'בתאל: הדפסות, הודעות ותיאומים', e.office)}</fieldset>`
       + `<div>${inp('date', 'תאריך', e.date, `type="date" required data-ch="evDate"`)}<p class="mut" id="evh">${e.date ? hebS(e.date) + ', יום ' + DAYS[dow(e.date)] : ''}</p>${hf ? `<details><summary class="link">בחירה לפי תאריך עברי</summary><div class="g2"><select id="hd" data-ch="evHeb" aria-label="יום בחודש העברי">${Array.from({ length: 30 }, (_, i) => opt(i + 1, gem(i + 1), h?.d)).join('')}</select><select id="hm" data-ch="evHeb" aria-label="חודש עברי">${HORD.map(m => opt(m, HM[m], h?.m)).join('')}</select></div></details>` : ''}</div>`
       + `<div id="bellbox">${bellPick(e.date)}</div>` + `<div class="g2">${inp('start', 'שעת התחלה', e.start, 'type="time"')}${inp('end', 'שעת סיום', e.end, 'type="time"')}</div>` + locSel('locId', 'מיקום', e.locId) + inp('place', 'מקום אחר <span class="hint">(אם לא ברשימה)</span>', e.locId ? '' : e.place) + inp('count', 'מספר משתתפים', e.count || '', 'type="number" min="0"')
       + (S.me.mgr ? sel('owner', 'מארגן', S.people.filter(p => p.org).map(p => opt(p.email, p.name, e.owner || S.me.email)).join('')) + inp('budget', 'תקציב בש״ח <span class="hint">(מעליו כל הוצאה עוברת לאישורך)</span>', e.budget || '', 'type="number" min="0"') : '<p class="mut">את התקציב קובע המנהל. עד אז כל הוצאה עוברת לאישורו.</p>'), s.e ? 'שמירה' : 'פתיחת האירוע')];
@@ -641,6 +697,7 @@ const SHEET = {
     return [esc(e.name), `${e.gGone ? `<div class="note org"><h3>האירוע נמחק ביומן Google</h3><p>כאן הוא עוד פעיל, כי יש לו משימות פתוחות.</p>${e.own ? '<div class="row" style="margin-top:10px"><button class="btn sm" data-do="evBack">להחזיר ליומן</button><button class="btn sm redalt" data-do="evCancel">לבטל גם כאן</button></div>' : ''}</div>` : ''}
     ${on && S.me.org && !e.total && (!e.owner || e.own) ? `<div class="note"><h3>${e.owner ? 'לאירוע עוד אין אבני דרך' : 'האירוע נפתח ביומן Google'}</h3><p>${e.owner ? 'אפשר להוסיף אותן מתבנית.' : 'כדי לנהל אותו כאן, לוקחים אחריות ובוחרים תבנית של אבני דרך.'}</p><div class="row" style="margin-top:10px"><select id="tk" aria-label="תבנית" style="flex:1">${opt('', 'בלי תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name)).join('')}</select><button class="btn" data-do="evTake">${e.owner ? 'הוספה' : 'אני המארגן'}</button></div></div>` : ''}
     ${s.w?.length ? `<div class="note org"><h3>שימו לב</h3>${s.w.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    ${e.own || S.me.mgr || (!e.owner && S.me.org) ? `<p>למי נוגע: <b>${esc(audText(e) || 'לא סומן')}</b> <button type="button" class="link" data-do="audEdit">שינוי</button></p>` : e.aud ? `<p>למי נוגע: ${esc(audText(e))}</p>` : ''}
     ${e.own || S.me.mgr || (!e.owner && S.me.org) ? `<div><div class="mut" style="margin-bottom:4px">מי צריך להיערך?</div><div class="chips">${chip('evOps', 'ops', e.ops ? 'ops' : '', 'דן', 'c-ops')}${chip('evOps', 'office', e.office ? 'office' : '', 'בתאל', 'c-off')}</div></div>` : whoTags(e) ? `<p>${whoTags(e)}</p>` : ''}
     ${canMove(e) ? '<button class="btn alt full" data-do="evTime">קביעת שעה</button>' : ''}
     <dl class="card"><dt>מתי</dt><dd>יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.until ? ' עד ' + dShort(e.until) : ''}${e.start ? `, ${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}` : ''}${bellName(e) ? `<br><span class="mut">${bellName(e)}</span>` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.count ? `<dt>משתתפים</dt><dd>${e.count}</dd>` : ''}<dt>מארגן</dt><dd>${esc(e.ownerName || 'עוד לא נקבע')}</dd>${e.own ? `<dt>תקציב</dt><dd>הוצאו ${nis(e.spent)} מתוך ${nis(e.budget)}</dd>` : ''}<dt>התקדמות</dt><dd>${e.done} מתוך ${e.total} משימות</dd></dl>
@@ -702,6 +759,7 @@ const ADMIN = {
   urg: ['דחיפויות וזמני יעד', 'תוך כמה זמן מגיבים ומתקנים', () => `<div class="card" style="padding:4px 14px">${S.urg.map(u => edRow('urg', u.id, esc(u.name), `תגובה: ${unitS(u.respVal, u.respUnit)}<br>תיקון: ${unitS(u.fixVal, u.fixUnit)}`)).join('')}</div>`],
   rules: ['משימות קבועות', 'בדיקות וניקיונות לפי לוח השנה', () => `<div class="row" style="margin-bottom:12px"><button class="btn" data-do="ed" data-k="rule">משימה חדשה</button><button class="btn alt" data-do="year">תצוגת שנה</button></div>${S.on.recurring ? '' : '<p class="note org" style="margin-bottom:12px">המשימות הקבועות סגורות כרגע ולא נפתחות לבד. פותחים ב"חלקים פעילים".</p>'}` + edList('rule', S.rules, r => [esc(r.title) + (r.active ? '' : ' <span class="tag">מושהית</span>'), whenS(r.when) + (r.next ? ', הבא: ' + dShort(r.next) : '')], 'אין משימות קבועות.') + '<p class="mut" style="margin-top:12px">את התדירות של בדיקות הבטיחות המחייבות קובע יועץ הבטיחות. הרשימה שמגיעה עם המערכת היא נקודת התחלה.</p>'],
   templates: ['תבניות אירועים', 'משימות וציוד שחוזרים בכל אירוע', () => '<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="tpl">תבנית חדשה</button>' + edList('tpl', S.templates, t => [esc(t.name), `${(t.tasks || []).length} אבני דרך, ${(t.equip || []).length} פריטי ציוד`], 'אין תבניות.')],
+  classes: ['כיתות', 'כמה כיתות מקבילות בכל שכבה', () => frm('fCls', `<div class="card"><table>${GR.map((x, i) => `<tr><td>כיתות ${x}</td><td><input type="number" min="0" max="8" name="c${i}" aria-label="כמה כיתות בשכבה ${x}" value="${nCls(i + 1)}"></td></tr>`).join('')}</table></div><p class="mut">0 פירושו שמסמנים רק את השכבה.</p>`, 'שמירה')],
   cal: ['לוח שנה ושעות עבודה', 'חופשות, ימים מיוחדים ושעות', () => `<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="cal">הוספת חופשה או יום מיוחד</button>` + edList('cal', S.cal.slice().sort((a, b) => (a.from < b.from ? 1 : -1)), c => [esc(c.name), `${dShort(c.from)} עד ${dShort(c.to)}, ${{ vacation: 'חופשה', rest: 'בלי עבודה', work: 'יום עבודה מיוחד' }[c.kind]}`], 'עוד לא הוזנו חופשות.') + `<p class="mut" style="margin:10px 0 20px">שבתות, חגים וחול המועד מחושבים לבד. בערב חג חלות שעות יום שישי.</p>` + frm('fHours', `<div class="card"><h3>שעות עבודה</h3><table>${DAYS.slice(0, 6).map((d, i) => { const h = S.settings.hours[i]; return `<tr><td>${d}</td><td><input type="time" aria-label="${d}, מ" name="a${i}" value="${h ? h[0] : ''}"></td><td><input type="time" aria-label="${d}, עד" name="b${i}" value="${h ? h[1] : ''}"></td></tr>`; }).join('')}</table><p class="mut">יום בלי שעות הוא יום חופשי.</p></div><div class="card stack"><h3>תחילת שנת הלימודים</h3><div class="g2">${sel('st', 'לוח', opt('g', 'לועזי', S.settings.school.t) + opt('h', 'עברי', S.settings.school.t), 'data-ch="schoolT"')}${inp('sd', 'יום', S.settings.school.d, 'type="number" min="1" max="31"')}${sel('sm', 'חודש', monthOpts(S.settings.school.t, S.settings.school.m))}</div></div>`, 'שמירה')],
   gcal: ['יומן Google', 'סנכרון דו-כיווני של אירועים ואבני דרך', () => {
     const g = S.settings.gcal;
@@ -826,6 +884,8 @@ const DO = {
   ev: b => openSheet({ k: 'ev', id: b.dataset.id, back: V.sheet?.k === 'day' ? V.sheet : null }), evNew: b => openSheet({ k: 'evForm', date: b.dataset.k, back: V.sheet?.k === 'day' ? V.sheet : null }), day: b => openSheet({ k: 'day', date: b.dataset.k }),
   evView(b) { const k = b.dataset.k; if ((k === 'day' || k === 'week') && V.evView === 'cal' && V.month) V.day = today() >= V.month && today() < dstr(dnum(V.month) + hLen(V.month)) ? today() : V.month; if (k === 'cal' && V.day && V.evView !== 'cal') V.month = hStart(V.day); V.evView = k; render(); },
   cstep(b) { const n = +b.dataset.k, d = curDay(); if (V.evView === 'year') { let s = hStart(d); for (let i = 0; i < 13 && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1)); V.day = dstr(dnum(s) + (n > 0 ? 390 : -20)); } else V.day = dstr(dnum(d) + n * (V.evView === 'week' ? 7 : 1)); render(); },
+  audRep: () => openSheet({ k: 'audRep', f: V.aud || '*c', from: today(), to: dstr(dnum(today()) + 60) }), repPrint, repCsv,
+  audEdit: () => openSheet({ k: 'audEdit', id: V.sheet.id, back: V.sheet }),
   goToday() { V.day = today(); V.month = hStart(today()); render(); },
   toMonth(b) { V.month = V.day = b.dataset.k; V.evView = 'cal'; render(); },
   evPaste: () => openSheet({ k: 'evPaste' }),
@@ -864,9 +924,11 @@ const FORM = {
   async fFix(v) { const id = tid(); await call('fix', { id, ...v }); await again(id, 'נשמר.'); },
   async fExp(v) { const s = V.sheet, r = await call('expense', { ...s.p, ...v }); render(); if (s.p.taskId) await openTask(s.p.taskId, true); else openSheet(s.back); toast(r.pending ? r.why + '. נשלח לאישור המנהל.' : 'ההוצאה נרשמה.'); },
   async fExpNo(v) { const s = V.sheet; await call('expDecide', { id: s.id, what: 'reject', note: v.note }); done('ההוצאה נדחתה.'); },
+  async fAud(v) { const s = V.sheet; await call('eventOps', { id: s.id, aud: audRead(v) }); render(); openSheet(s.back); toast('נשמר.'); },
+  async fCls(v) { await call('settings', { patch: { classes: GR.map((x, i) => +v['c' + i] || 0) } }); render(); toast('נשמר.'); },
   async fEvPaste(v) { const s = V.sheet; s.text = v.text; s.rows = parseEvents(v.text); drawSheet(); },
   async fEvImport(v) {
-    const rows = V.sheet.rows.map((r, i) => ({ name: r.name, date: r.date, ops: !!v['ops' + i], office: !!v['off' + i], on: !!v['on' + i] })).filter(r => r.on);
+    const rows = V.sheet.rows.map((r, i) => ({ name: r.name, date: r.date, ops: !!v['ops' + i], office: !!v['off' + i], aud: v['a' + i] || '', on: !!v['on' + i] })).filter(r => r.on);
     if (!rows.length) return toast('לא נבחרו אירועים.', true);
     const r = await call('eventImport', { rows, pending: !!v.pend }); closeSheet(); render(); toast((v.pend ? `נוספו לרשימת ההמתנה ${r.added} אירועים.` : `נוספו ${r.added} אירועים.`) + (r.skipped ? ` ${r.skipped} דולגו.` : ''));
     call('sync', {}, true).catch(() => {});
@@ -877,7 +939,7 @@ const FORM = {
     const r = await call('eventCopy', { rows }); render(); openSheet({ k: 'pend' }); toast(`הועתקו ${r.added} אירועים. הם ממתינים לאישור.`);
   },
   async fMove(v) { const s = V.sheet, r = await call('eventMove', { id: s.id, date: s.date, start: v.start, end: v.end }); closeSheet(); render(); toast(r.warnings?.length ? 'נשמר. שימו לב: ' + r.warnings.join(' ') : 'נשמר.'); call('sync', {}, true).catch(() => {}); },
-  async fEv(v) { const s = V.sheet, r = await call('eventSave', { ...v, ops: v.dan ? 'yes' : 'no', office: v.batel ? 'yes' : 'no', id: s.e?.id }); V.tab = 'events'; render(); openSheet(s.e?.status === 'pending' ? { k: 'pend' } : { k: 'ev', id: r.id, w: r.warnings }); toast(s.e ? 'נשמר.' : 'האירוע נפתח.'); },
+  async fEv(v) { const s = V.sheet, r = await call('eventSave', { ...v, ops: v.dan ? 'yes' : 'no', office: v.batel ? 'yes' : 'no', aud: audRead(v), id: s.e?.id }); V.tab = 'events'; render(); openSheet(s.e?.status === 'pending' ? { k: 'pend' } : { k: 'ev', id: r.id, w: r.warnings }); toast(s.e ? 'נשמר.' : 'האירוע נפתח.'); },
   async fEt(v) { const s = V.sheet; await call('eventTask', { eventId: s.ev, id: s.t?.id, title: v.title, gate: v.gate, off: (v.dir === 'a' ? 1 : -1) * (+v.off || 0), who: v.who }); render(); openSheet(s.back); },
   async fEq(v, f) { const s = V.sheet; await call('eventEquip', { id: s.id, equip: eqRead(f.elements) }); render(); openSheet(s.back); },
   async fEnd(v) { const s = V.sheet; await call('eventEnd', { id: s.id, cancel: !!s.cancel, note: v.note, toTpl: v.toTpl }); done(s.cancel ? 'האירוע בוטל.' : 'האירוע הסתיים.'); },
@@ -894,6 +956,7 @@ const FORM = {
 };
 const evShow = () => { const d = $('#i_date').value; $('#bellbox').innerHTML = bellPick(d); $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
 const CH = {
+  audF(t) { V.aud = t.value; render(); }, rep() { repRead(); drawSheet(); },
   repF(e) { V.f[e.dataset.k] = e.value; V.repN = 10; render(); },
   wf(e) { V[e.dataset.k] = e.value; render(); },
   lb(e) { const B = [...new Set(S.locs.filter(l => !l.archived).map(l => l.building))]; V.draft.b = e.value === '' ? undefined : B[e.value]; delete V.draft.fl; delete V.draft.locId; V.draft.similar = null; redraft(); similar(); },
