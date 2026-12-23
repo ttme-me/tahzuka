@@ -15,8 +15,8 @@
 <script>
 /* ====== שתי השורות היחידות שצריך למלא ====== */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbwyYGvT33-E9KVYhr4GoIDY7QEDH8AxozAoTYJ9zWVAoqcFq7Gx5kyacNCxxZ3SXgVXMw/exec',
-  CLIENT_ID: '924339979661-613cgvg37qvvr56tue2ji68ns1u80b4b.apps.googleusercontent.com',
+  API_URL: 'כאן מדביקים את כתובת ה-Web app',
+  CLIENT_ID: 'כאן מדביקים את ה-Client ID',
 };
 </script>
 <style>
@@ -371,7 +371,7 @@ function item(t) {
 }
 // מה צריך כדי לטפל: לקנות, להזמין בעל מקצוע, להביא
 const NEEDK = [['buy', 'לקנות'], ['pro', 'להזמין בעל מקצוע'], ['bring', 'להביא כלי או ציוד']];
-const needRow = (t, x, can) => `<div class="row" style="flex-wrap:nowrap"><label class="ck sp"><input type="checkbox" data-ch="need" data-id="${t.id}" data-item="${x.id}"${x.done ? ' checked' : ''}${can ? '' : ' disabled'}><span${x.done ? ' style="text-decoration:line-through;color:#6b7280"' : ''}>${esc(x.t)}</span></label>${can ? `<button type="button" class="link" data-do="needDel" data-id="${t.id}" data-item="${x.id}" aria-label="מחיקת ${esc(x.t)}">מחיקה</button>` : ''}</div>`;
+const needRow = (t, x, can) => `<div class="row" style="flex-wrap:nowrap"><label class="ck sp"><input type="checkbox" data-ch="need" data-id="${t.id}" data-item="${x.id}"${x.done ? ' checked' : ''}${can ? '' : ' disabled'}><span${x.done ? ' style="text-decoration:line-through;color:#6b7280"' : ''}>${esc(x.t)}${x.s ? ` <span class="mut">· ${esc(x.s)}</span>` : ''}</span></label>${can ? `<button type="button" class="link" data-do="needDel" data-id="${t.id}" data-item="${x.id}" aria-label="מחיקת ${esc(x.t)}">מחיקה</button>` : ''}</div>`;
 function needBox(t) {
   const L = t.need || [], can = t.can && isOpen(t);
   if (!L.length && !can) return '';
@@ -379,8 +379,27 @@ function needBox(t) {
 }
 const onMyList = t => S.me.mgr || ((S.me.helper || t.forMe) && (t.kind !== 'event' || t.todo));
 const needTasks = () => S.tasks.filter(t => isOpen(t) && t.can && onMyList(t) && (t.need || []).length).sort(byWork);
-const needCount = () => needTasks().reduce((n, t) => n + t.need.filter(x => !x.done).length, 0);
-function needText() { return NEEDK.map(([k, name]) => { const l = needTasks().flatMap(t => t.need.filter(x => x.k === k && !x.done).map(x => `• ${x.t} (#${t.id} ${t.title})`)); return l.length ? name + ':\n' + l.join('\n') : ''; }).filter(Boolean).join('\n\n'); }
+const shopAll = () => (S.shop || []).map(x => ({ ...x, shop: true })).concat(needTasks().flatMap(t => t.need.map(x => ({ ...x, task: t }))));
+const needCount = () => shopAll().filter(x => !x.done).length;
+// כל מה שצריך, במקום אחד: קניות לפי ספק, בעלי מקצוע, וכלים להביא
+function shopGroups(L) {
+  const buy = L.filter(x => x.k === 'buy'), sups = [...new Set(buy.map(x => x.s || ''))].sort((a, b) => (!a) - (!b) || a.localeCompare(b, 'he'));
+  return sups.map(s => [s ? 'לקנות: ' + s : 'לקנות (עוד בלי ספק)', buy.filter(x => (x.s || '') === s)])
+    .concat([['בעלי מקצוע להזמין', L.filter(x => x.k === 'pro')], ['להביא כלי או ציוד', L.filter(x => x.k === 'bring')]]).filter(g => g[1].length);
+}
+// אותם פריטים, מקובצים לפי המשימה שבשבילה רצו אותם
+function shopTasks(L) {
+  const free = L.filter(x => !x.task);
+  return needTasks().map(t => [t, L.filter(x => x.task && x.task.id === t.id)]).filter(g => g[1].length).concat(free.length ? [[null, free]] : []);
+}
+const shopLine = x => x.t + (x.q ? ', ' + x.q : '') + (x.k !== 'buy' && x.s ? ' (' + x.s + ')' : '') + (x.task ? ` (#${x.task.id} ${x.task.title})` : '');
+function needText() { return shopGroups(shopAll().filter(x => !x.done)).map(([name, l]) => name + ':\n' + l.map(x => '• ' + shopLine(x)).join('\n')).join('\n\n'); }
+function shopRow(x, inTask) {
+  const ids = x.shop ? `data-item="${x.id}"` : `data-id="${x.task.id}" data-item="${x.id}"`;
+  return `<div style="padding:8px 0;border-top:1px solid #e5e7eb"><div class="row" style="flex-wrap:nowrap"><label class="ck sp"><input type="checkbox" data-ch="${x.shop ? 'shopDone' : 'need'}" ${ids}${x.done ? ' checked' : ''}><span${x.done ? ' style="text-decoration:line-through;color:#6b7280"' : ''}>${esc(x.t)}${x.q ? ` <b>${esc(x.q)}</b>` : ''}</span></label><button type="button" class="link" data-do="${x.shop ? 'shopDel' : 'needDel'}" ${ids} aria-label="מחיקת ${esc(x.t)}">מחיקה</button></div>
+    ${inTask ? `<p class="mut">${x.k === 'buy' ? 'לקנות' : x.k === 'pro' ? 'להזמין בעל מקצוע' : 'להביא'}</p>` : ''}${x.task && !inTask ? `<button type="button" class="link" data-do="open" data-id="${x.task.id}">תקלה #${x.task.id} ${esc(x.task.title)}${x.task.locText ? ' · ' + esc(x.task.locText) : ''}</button>` : ''}
+    ${x.done ? '' : `<select data-ch="${x.shop ? 'shopSup' : 'needSup'}" ${ids} aria-label="ספק עבור ${esc(x.t)}">${opt('', x.k === 'pro' ? 'את מי להזמין?' : 'מאיזה ספק?', x.s || '')}${[...new Set((S.sups || []).concat(x.s || []))].filter(Boolean).map(s => opt(s, s, x.s || '')).join('')}</select>`}</div>`;
+}
 const group = (title, l, more) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span>${more || ''}</div><div class="list">${l.map(item).join('')}</div>` : '');
 const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls || ''}" data-do="${act}" data-k="${esc(k)}" aria-pressed="${String(k) === String(cur)}">${esc(txt)}</button>`;
 
@@ -406,7 +425,7 @@ const SCREEN = {
     const filters = `<div class="row wfbar"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="showF" aria-expanded="${!!shown}" aria-pressed="${sel}">סינון</button><button type="button" class="chip" data-do="dense" aria-pressed="${!!V.dense}">תצוגה צפופה</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">שבוע קדימה</button></div>
       ${shown ? `<div class="g2 wf">${pick('urg', 'כל הדחיפויות', [['*hot', 'דחוף ובאיחור']].concat(S.urg.map(u => [u.id, u.name])), 'סינון לפי דחיפות')}${types.length > 1 || V.type ? pick('type', 'כל הסוגים', types.map(x => [x, x]), 'סינון לפי סוג') : ''}${whos.length > 1 || V.who ? pick('who', 'כל המטפלים', whos.map(x => [x, x]), 'סינון לפי מטפל') : ''}${blds.length > 1 ? pick('bld', 'כל המבנים', blds.map(x => [x, x]), 'סינון לפי מבנה') : ''}</div>` : ''}<div class="row"><span class="mut">${open.length} פתוחות${on ? ' בסינון' : ''}</span>${on ? '<button type="button" class="link" data-do="wfClear">ניקוי הסינון</button>' : ''}</div>`;
     const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
-    const nc = needCount(), needBtn = nc || needTasks().length ? `<button type="button" class="btn alt full" style="margin-bottom:14px" data-do="needs">רשימת קניות והזמנות${nc ? ' (' + nc + ')' : ''}</button>` : '';
+    const nc = needCount(), needBtn = S.shop || needTasks().length ? `<button type="button" class="btn alt full" style="margin-bottom:14px" data-do="needs">קניות והזמנות${nc ? ' (' + nc + ')' : ''}</button>` : '';
     return setup + pendingBox() + needBtn + `<div class="stack">${kinds.length > 2 ? `<div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${filters}</div><div style="height:14px"></div><div class="${V.dense ? 'dense' : ''}">`
       + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${on ? ' בסינון הזה' : ''}.</div>`)
       + (V.week ? byDay(open) : V.byLoc ? byPlace(open) : (S.me.care ? byWhen(open.filter(t => t.status !== 'wait')) : group('לטיפול', open.filter(t => t.status !== 'wait'))) + group('ממתין', open.filter(t => t.status === 'wait'))) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
@@ -740,8 +759,13 @@ const SHEET = {
   defect: () => ['תקלה שנמצאה בבדיקה', faultForm(V.draft)],
   expNo: s => ['דחיית ההוצאה', frm('fExpNo', area('note', 'סיבה', '', 'required'), 'דחייה', 'red')],
   needs() {
-    const T = needTasks(), body = NEEDK.map(([k, name]) => { const g = T.filter(t => t.need.some(x => x.k === k)); return g.length ? `<div><h3 style="margin-bottom:8px">${name}</h3><div class="stack">${g.map(t => `<div class="card"><button type="button" class="link" data-do="open" data-id="${t.id}"><b>#${t.id} ${esc(t.title)}</b></button>${t.locText ? `<p class="mut">${esc(t.locText)}</p>` : ''}${t.need.filter(x => x.k === k).map(x => needRow(t, x, true)).join('')}</div>`).join('')}</div></div>` : ''; }).join('');
-    return ['רשימת קניות והזמנות', body ? body + (needText() ? '<button type="button" class="btn alt full" data-do="needShare">שליחת הרשימה</button>' : '') : '<div class="empty">אין כרגע מה לקנות או להזמין.</div>'];
+    const L = shopAll(), done = L.filter(x => x.done);
+    const add = S.shop ? `<div class="card stack"><h3>הוספה לרשימה</h3>${frm('fShop', sel('kind', 'סוג', opt('buy', 'לקנות', 'buy') + opt('pro', 'להזמין בעל מקצוע', 'buy')) + `<div class="f"><label for="i_shop">מה צריך?</label><textarea id="i_shop" name="add" rows="2" required placeholder="למשל: סוללות AA, וילון לבית המדרש, אינסטלטור"></textarea>${micBtn('i_shop')}</div>` + inp('q', 'כמות או מידות (לא חובה)', '', 'placeholder="10 יחידות, או רוחב 200 גובה 150"') + inp('sup', 'ספק או בעל מקצוע (לא חובה)', '', 'list="suplist"') + `<datalist id="suplist">${(S.sups || []).map(s => `<option value="${esc(s)}">`).join('')}</datalist>`, 'הוספה', 'alt')}</div>` : '';
+    const open = L.filter(x => !x.done), views = open.length ? `<div class="chips"><button type="button" class="chip" data-do="shopView" data-k="" aria-pressed="${!V.byTask}">לפי ספק</button><button type="button" class="chip" data-do="shopView" data-k="1" aria-pressed="${!!V.byTask}">לפי משימה</button></div>` : '';
+    const body = V.byTask
+      ? shopTasks(open).map(([t, l]) => `<div class="card">${t ? `<button type="button" class="link" data-do="open" data-id="${t.id}"><b>#${t.id} ${esc(t.title)}</b></button>${t.locText ? `<p class="mut">${esc(t.locText)}</p>` : ''}` : '<h3>בלי תקלה</h3>'}${l.map(x => shopRow(x, true)).join('')}</div>`).join('')
+      : shopGroups(open).map(([name, l]) => `<div class="card"><h3>${esc(name)}</h3>${l.map(x => shopRow(x)).join('')}</div>`).join('');
+    return ['קניות והזמנות', views + (body || '<div class="empty">אין כרגע מה לקנות או להזמין.</div>') + (body ? '<button type="button" class="btn alt full" data-do="needShare">שליחת הרשימה</button>' : '') + add + (done.length ? `<div class="card"><h3>כבר סומנו</h3>${done.map(x => shopRow(x)).join('')}</div>` : '')];
   },
   day(s) { const E = evOn(s.date), M = msOn(s.date); return [`יום ${DAYS[dow(s.date)]}, ${hebS(s.date)}, ${dShort(s.date)}`, (E.length ? `<div class="list">${E.map(e => `<button class="item${whoCls(e)}" data-do="ev" data-id="${e.id}"><b>${esc(e.name)}</b>${whoTags(e)}<br><span class="mut">${[e.start, e.place, e.ownerName].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')}</div>` : M.length ? '' : '<div class="empty">אין אירועים ביום הזה.</div>') + (M.length ? `<div><h3 style="margin-bottom:6px">אבני דרך</h3><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div></div>` : '') + (S.me.org && s.date >= today() ? `<button class="btn full" data-do="evNew" data-k="${s.date}">אירוע חדש ביום הזה</button>` : '')]; },
   inst: () => ['התקנה בטלפון', /iPhone|iPad/.test(navigator.userAgent) ? '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על כפתור השיתוף, ריבוע עם חץ למעלה.</li><li>בוחרים "הוספה למסך הבית".</li></ol>' : '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות שבפינה.</li><li>בוחרים "התקנת האפליקציה" או "הוספה למסך הבית".</li></ol>'],
@@ -926,6 +950,7 @@ const tplRead = f => { const r = V.sheet.r; r.name = f.elements.name.value.trim(
 const done = async (msg) => { closeSheet(); render(); if (msg) toast(msg); };
 const again = async (id, msg) => { render(); if (msg) toast(msg); await openTask(id, true); };
 function needRedraw(id) { const s = V.sheet; if (s?.k === 'task') s.d.task = { ...s.d.task, ...S.tasks.find(t => t.id === id) }; if (s) drawSheet(); render(); }
+function shopRedraw() { if (V.sheet?.k === 'needs') drawSheet(); render(); }
 const tid = () => (V.sheet.d ? V.sheet.d.task.id : V.sheet.t.id);
 const DO = {
   tab(b) { micStop(); V.tab = b.dataset.k; V.admin = ''; V.rep = null; scrollTo(0, 0); render(); },
@@ -942,6 +967,8 @@ const DO = {
   needs: () => openSheet({ k: 'needs' }),
   needDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('need', { id: +b.dataset.id, item: b.dataset.item, remove: true }); needRedraw(+b.dataset.id); }),
   needShare: async () => { const text = needText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('הרשימה הועתקה.'); } } catch (e) {} },
+  shopDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('shop', { item: b.dataset.item, remove: true }); shopRedraw(); }),
+  shopView(b) { V.byTask = !!b.dataset.k; drawSheet(); },
   byLoc: () => { V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.week = !V.week; V.byLoc = false; render(); },
   mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; micStop(); if (!on) micStart(b); },
   join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
@@ -1003,6 +1030,7 @@ const saveT = (table, row, msg) => call('save', { table, row }).then(() => done(
 const FORM = {
   async fDone(v) { const s = V.sheet, id = tid(); await call('move', { id, to: 'done', photo: s.photo, note: v.note, certExp: v.certExp }); if (s.back?.back) { render(); openSheet(s.back.back); toast('סומן כבוצע.'); } else done('סומן כבוצע.'); },
   async fNeed(v) { micStop(); const id = tid(); await call('need', { id, add: v.add, kind: v.kind }); await again(id, 'נוסף לרשימה.'); },
+  async fShop(v) { micStop(); await call('shop', { add: v.add, kind: v.kind, q: v.q, sup: v.sup }); shopRedraw(); toast('נוסף לרשימה.'); },
   async fDue(v) { const id = tid(); await call('moveDue', { id, date: v.date }); await again(id, 'המשימה הוזזה.'); },
   async fWait(v) { const id = tid(); await call('move', { id, to: 'wait', reason: v.reason, note: v.note }); await again(id); },
   async fNot(v) { await call('confirm', { id: tid(), ok: false, note: v.note }); done('הקריאה הוחזרה לטיפול.'); },
@@ -1052,6 +1080,9 @@ const CH = {
   async dPhoto(e) { if (!e.files[0]) return; try { V.sheet.photo = await shrink(e.files[0]); $('#dpv').innerHTML = `<img class="photo" src="${V.sheet.photo}" alt="">`; } catch (x) { toast(x.message, true); } },
   async ck(e) { const s = V.sheet, i = +e.dataset.i, on = e.checked; try { await call('check', { id: tid(), i, d: on }); s.d.task = { ...s.d.task, ...S.tasks.find(t => t.id === s.d.task.id) }; if (V.sheet === s) drawSheet(); } catch (x) { e.checked = !on; toast(x.message, true); } },
   async need(e) { const id = +e.dataset.id; try { await call('need', { id, item: e.dataset.item, done: e.checked }); needRedraw(id); } catch (x) { e.checked = !e.checked; toast(x.message, true); } },
+  async shopDone(e) { try { await call('shop', { item: e.dataset.item, done: e.checked }); shopRedraw(); } catch (x) { e.checked = !e.checked; toast(x.message, true); } },
+  async shopSup(e) { try { await call('shop', { item: e.dataset.item, sup: e.value }); shopRedraw(); } catch (x) { toast(x.message, true); } },
+  async needSup(e) { const id = +e.dataset.id; try { await call('need', { id, item: e.dataset.item, sup: e.value }); needRedraw(id); } catch (x) { toast(x.message, true); } },
   bellA(e) { if (e.value) $('#i_start').value = e.value; }, bellB(e) { if (e.value) $('#i_end').value = e.value; },
   evTpl(e) { const t = S.templates.find(x => x.id === e.value), n = $('#i_name'); if (t && !n.value) n.value = t.name; }, evDate: evShow,
   evHeb() { const d = fromHeb(+$('#hd').value, +$('#hm').value); if (d) { $('#i_date').value = d; evShow(); } else toast('אין תאריך כזה בשנתיים הקרובות.', true); },
