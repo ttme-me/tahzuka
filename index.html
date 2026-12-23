@@ -388,6 +388,10 @@ const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls
 const byWhen = L => { const d0 = today(), d7 = dstr(dnum(d0) + 6), day = t => (t.due || '').slice(0, 10), now = L.filter(t => t.over || t.urgId === 'danger' || !day(t) || day(t) <= d0), week = L.filter(t => !now.includes(t) && day(t) <= d7), later = L.filter(t => !now.includes(t) && !week.includes(t)); return group('היום', now) + group('השבוע', week) + (later.length ? `<details class="later"><summary>בהמשך (${later.length})</summary><div class="list">${later.map(item).join('')}</div></details>` : ''); };
 // סיור לפי מקום: כל התקלות של אותו חדר ביחד, בתוך החדר לפי דחיפות
 const byPlace = L => { const m = {}; L.forEach(t => (m[t.locText || 'ללא מיקום'] ||= []).push(t)); return Object.keys(m).sort((a, b) => a.localeCompare(b, 'he', { numeric: true })).map(k => group(esc(k), m[k])).join(''); };
+// שבוע קדימה: יום אחרי יום, עם האירועים של אותו יום ליד המשימות. איחורים מופיעים היום
+const byDay = L => { const d0 = dnum(today()), day = t => (t.due || '').slice(0, 10), rows = Array.from({ length: 7 }, (_, i) => { const d = dstr(d0 + i), l = L.filter(t => (i === 0 ? !day(t) || day(t) <= d : day(t) === d)), E = S.events.filter(e => evShown(e) && e.date <= d && (e.until || e.date) >= d), hol = holOf(d);
+    return `<div class="sec"><h2>${i === 0 ? 'היום, ' : i === 1 ? 'מחר, ' : ''}יום ${DAYS[dow(d)]} ${dShort(d)}</h2><span class="mut">${l.length}</span></div>${hol ? `<p class="mut">${esc(hol)}</p>` : ''}${E.map(e => `<button type="button" class="item" data-do="ev" data-id="${e.id}"><b>אירוע: ${esc(e.name)}</b>${e.from ? `<span class="mut">${esc(e.from)}${e.to ? '–' + esc(e.to) : ''}</span>` : ''}</button>`).join('')}${l.length ? `<div class="list">${l.map(item).join('')}</div>` : '<p class="mut">אין משימות</p>'}`; }).join(''), rest = L.filter(t => day(t) > dstr(d0 + 6));
+  return rows + (rest.length ? `<details class="later"><summary>אחרי השבוע (${rest.length})</summary><div class="list">${rest.map(item).join('')}</div></details>` : ''); };
 const SCREEN = {
   work() {
     const all = S.tasks.filter(onMyList), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
@@ -399,13 +403,13 @@ const SCREEN = {
     const L = all.filter(pass).sort(byWork), open = L.filter(isOpen), on = !!(V.kind || V.bld || V.type || V.who || V.urg);
     const pick = (k, any, vals, label) => `<select data-ch="wf" data-k="${k}" aria-label="${label}">${opt('', any, V[k])}${vals.map(v => opt(v[0], v[1], V[k])).join('')}</select>`;
     const sel = !!(V.bld || V.type || V.who || (V.urg && V.urg !== '*hot')), shown = V.showF || sel;
-    const filters = `<div class="row wfbar"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="showF" aria-expanded="${!!shown}" aria-pressed="${sel}">סינון</button><button type="button" class="chip" data-do="dense" aria-pressed="${!!V.dense}">תצוגה צפופה</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button></div>
+    const filters = `<div class="row wfbar"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="showF" aria-expanded="${!!shown}" aria-pressed="${sel}">סינון</button><button type="button" class="chip" data-do="dense" aria-pressed="${!!V.dense}">תצוגה צפופה</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">שבוע קדימה</button></div>
       ${shown ? `<div class="g2 wf">${pick('urg', 'כל הדחיפויות', [['*hot', 'דחוף ובאיחור']].concat(S.urg.map(u => [u.id, u.name])), 'סינון לפי דחיפות')}${types.length > 1 || V.type ? pick('type', 'כל הסוגים', types.map(x => [x, x]), 'סינון לפי סוג') : ''}${whos.length > 1 || V.who ? pick('who', 'כל המטפלים', whos.map(x => [x, x]), 'סינון לפי מטפל') : ''}${blds.length > 1 ? pick('bld', 'כל המבנים', blds.map(x => [x, x]), 'סינון לפי מבנה') : ''}</div>` : ''}<div class="row"><span class="mut">${open.length} פתוחות${on ? ' בסינון' : ''}</span>${on ? '<button type="button" class="link" data-do="wfClear">ניקוי הסינון</button>' : ''}</div>`;
     const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
     const nc = needCount(), needBtn = nc || needTasks().length ? `<button type="button" class="btn alt full" style="margin-bottom:14px" data-do="needs">רשימת קניות והזמנות${nc ? ' (' + nc + ')' : ''}</button>` : '';
     return setup + pendingBox() + needBtn + `<div class="stack">${kinds.length > 2 ? `<div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${filters}</div><div style="height:14px"></div><div class="${V.dense ? 'dense' : ''}">`
       + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${on ? ' בסינון הזה' : ''}.</div>`)
-      + (V.byLoc ? byPlace(open) : (S.me.care ? byWhen(open.filter(t => t.status !== 'wait')) : group('לטיפול', open.filter(t => t.status !== 'wait'))) + group('ממתין', open.filter(t => t.status === 'wait'))) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
+      + (V.week ? byDay(open) : V.byLoc ? byPlace(open) : (S.me.care ? byWhen(open.filter(t => t.status !== 'wait')) : group('לטיפול', open.filter(t => t.status !== 'wait'))) + group('ממתין', open.filter(t => t.status === 'wait'))) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
       + '</div>'
       + (b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
   },
@@ -721,6 +725,7 @@ const SHEET = {
     ${t.kind !== 'fault' && t.can && o && S.feat.faults ? '<button class="btn alt" data-do="defect">נמצא ליקוי, לפתוח תקלה</button>' : ''}
     <dl class="card">${t.locText ? `<dt>מיקום</dt><dd>${esc(t.locText)}</dd>` : ''}${t.urgId ? `<dt>דחיפות</dt><dd>${esc(urgN(t.urgId))}</dd>` : ''}${t.due ? `<dt>יעד סיום</dt><dd>${dTime(t.due)}${t.dueWhy ? '<br>' + esc(t.dueWhy) : ''}</dd>` : ''}<dt>אחראי</dt><dd>${esc(t.who)}</dd>${t.kind === 'fault' ? `<dt>דיווח</dt><dd>${esc(t.reporterName)}, ${dTime(t.openedAt)}</dd>` : ''}${t.certExp ? `<dt>תוקף האישור</dt><dd>${dShort(t.certExp)}</dd>` : ''}</dl>
     ${needBox(t)}
+    ${t.can && isOpen(t) && t.urgId !== 'danger' && (!t.gate || S.me.mgr) ? `<details class="card"><summary>להזיז ליום אחר</summary>${frm('fDue', `<div class="f"><label for="i_date">לאיזה יום?</label><input id="i_date" name="date" type="date" min="${today()}" required></div>`, 'הזזה', 'alt')}</details>` : ''}
     ${expBox(s.d.expenses, t.can && t.status !== 'cancelled')}
     ${s.d.log.length ? `<div><h3 style="margin-bottom:10px">מה קרה עד עכשיו</h3><ul class="tl">${s.d.log.slice().reverse().map(l => `<li>${esc(l.action === 'סטטוס' ? l.to : l.action + (l.to ? ': ' + l.to : ''))}${l.note ? `<br>${esc(l.note)}` : ''}<br><span class="mut">${esc(l.by)}, ${dTime(l.at)}</span></li>`).join('')}</ul></div>` : ''}
     ${(S.me.mgr || S.me.care) && t.kind === 'fault' ? `<button class="btn alt" data-do="ask" data-k="fix">תיקון פרטים${S.me.mgr && o ? ' או דחיפות' : ''}</button>` : ''}
@@ -937,7 +942,7 @@ const DO = {
   needs: () => openSheet({ k: 'needs' }),
   needDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('need', { id: +b.dataset.id, item: b.dataset.item, remove: true }); needRedraw(+b.dataset.id); }),
   needShare: async () => { const text = needText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('הרשימה הועתקה.'); } } catch (e) {} },
-  byLoc: () => { V.byLoc = !V.byLoc; render(); },
+  byLoc: () => { V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.week = !V.week; V.byLoc = false; render(); },
   mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; micStop(); if (!on) micStart(b); },
   join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
   send: b => act(b, async () => {
@@ -998,6 +1003,7 @@ const saveT = (table, row, msg) => call('save', { table, row }).then(() => done(
 const FORM = {
   async fDone(v) { const s = V.sheet, id = tid(); await call('move', { id, to: 'done', photo: s.photo, note: v.note, certExp: v.certExp }); if (s.back?.back) { render(); openSheet(s.back.back); toast('סומן כבוצע.'); } else done('סומן כבוצע.'); },
   async fNeed(v) { micStop(); const id = tid(); await call('need', { id, add: v.add, kind: v.kind }); await again(id, 'נוסף לרשימה.'); },
+  async fDue(v) { const id = tid(); await call('moveDue', { id, date: v.date }); await again(id, 'המשימה הוזזה.'); },
   async fWait(v) { const id = tid(); await call('move', { id, to: 'wait', reason: v.reason, note: v.note }); await again(id); },
   async fNot(v) { await call('confirm', { id: tid(), ok: false, note: v.note }); done('הקריאה הוחזרה לטיפול.'); },
   async fCancel(v) { await call('cancel', { id: tid(), note: v.note }); done('הקריאה בוטלה.'); },
