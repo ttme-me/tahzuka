@@ -413,16 +413,19 @@ const SCREEN = {
 // למי האירוע נוגע. all = כל בית הספר, elem = א׳–ו׳, mid = ז׳–ח׳, g3 = שכבה ג׳, g3-1 = כיתה ג׳1
 const GR = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ז׳', 'ח׳'];
 const nCls = g => (S.classes || [])[g - 1] || 0;
-const audName = t => { if (t === 'all') return 'כל בית הספר'; if (t === 'elem') return 'יסודי'; if (t === 'mid') return 'חטיבה'; const [g, c] = t.slice(1).split('-'); return c ? 'כיתה ' + GR[g - 1] + c : 'שכבה ' + GR[g - 1]; };
-const audList = v => String(v || '').split(',').filter(Boolean);
+const audName = t => { if (t === 'all') return 'כל בית הספר'; if (t === 'elem') return 'יסודי'; if (t === 'mid') return 'חטיבה'; const [g, c] = t.slice(1).split('-'); return nCls(+g) < 2 ? 'כיתה ' + GR[g - 1] : c ? 'כיתה ' + GR[g - 1] + c : 'שכבה ' + GR[g - 1]; };
+// בשכבה עם כיתה אחת אין הבדל בין שכבה לכיתה, ולכן יש אפשרות אחת
+const nSub = g => (nCls(g) > 1 ? nCls(g) : 0);
+const audNorm = t => (/^g\d-/.test(t) && !nSub(+t[1]) ? t.slice(0, 2) : t);
+const audList = v => [...new Set(String(v || '').split(',').filter(Boolean).map(audNorm))];
 const audText = e => audList(e.aud).map(audName).join(', ');
-const audOpts = () => ['elem', 'mid'].concat(...GR.map((x, i) => ['g' + (i + 1)].concat(Array.from({ length: nCls(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`))));
+const audOpts = () => ['elem', 'mid'].concat(...GR.map((x, i) => ['g' + (i + 1)].concat(Array.from({ length: nSub(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`))));
 // שכבה כוללת את כל הכיתות שלה: משווים לפי כיתות בודדות
 const audSet = t => { if (t === 'all') return audSet('elem').concat(audSet('mid')); if (t === 'elem' || t === 'mid') return (t === 'elem' ? [1, 2, 3, 4, 5, 6] : [7, 8]).flatMap(g => audSet('g' + g)); const [g, c] = t.slice(1).split('-'); return c ? [g + '-' + c] : Array.from({ length: Math.max(1, nCls(+g)) }, (_, i) => g + '-' + (i + 1)); };
 const audHit = (e, f) => { const s = new Set(audSet(f)); return audList(e.aud).some(t => audSet(t).some(x => s.has(x))); };
 function audPick(v, pre = 'au_') {
   const has = audList(v), box = t => chk(pre + t, audName(t), has.includes(t));
-  return `<fieldset class="card stack"><legend class="lab">למי האירוע נוגע?</legend>${box('all')}${box('elem')}${box('mid')}<details${has.some(t => t[0] === 'g') ? ' open' : ''}><summary class="link">בחירת שכבה או כיתה</summary>${GR.map((x, i) => `<div class="audrow">${box('g' + (i + 1))}${Array.from({ length: nCls(i + 1) }, (_, c) => box(`g${i + 1}-${c + 1}`)).join('')}</div>`).join('')}</details></fieldset>`;
+  return `<fieldset class="card stack"><legend class="lab">למי האירוע נוגע?</legend>${box('all')}${box('elem')}${box('mid')}<details${has.some(t => t[0] === 'g') ? ' open' : ''}><summary class="link">בחירת שכבה או כיתה</summary>${GR.map((x, i) => `<div class="audrow">${box('g' + (i + 1))}${Array.from({ length: nSub(i + 1) }, (_, c) => box(`g${i + 1}-${c + 1}`)).join('')}</div>`).join('')}</details></fieldset>`;
 }
 const audRead = (v, pre = 'au_') => Object.keys(v).filter(k => k.startsWith(pre) && v[k]).map(k => k.slice(pre.length)).join(',');
 // ניחוש מתוך שם האירוע, לאישור לפני ההוספה
@@ -440,7 +443,7 @@ function repPage(f, from, to) {
   const L = audEvents(f, from, to);
   return `<section class="rpage"><h1>לוח אירועים: ${esc(f === 'all' ? 'כל בית הספר' : audName(f))}</h1><p>תלמוד תורה מעלה אפרים · ${hebS(from)} (${dShort(from)}) עד ${hebS(to)} (${dShort(to)})</p>${L.length ? `<table><tr><th>תאריך</th><th>יום</th><th>שעה</th><th>אירוע</th><th>למי</th><th>מקום</th></tr>${L.map(e => `<tr><td>${repWhen(e)}</td><td>${DAYS[dow(e.date)]}</td><td>${esc(e.start || '')}${e.end ? '–' + esc(e.end) : ''}</td><td>${esc(e.name)}</td><td>${esc(audText(e))}</td><td>${esc(e.place || '')}</td></tr>`).join('')}</table>` : '<p>אין אירועים בתקופה.</p>'}</section>`;
 }
-const repTargets = f => (f === '*g' ? GR.map((x, i) => 'g' + (i + 1)) : f === '*c' ? GR.flatMap((x, i) => (nCls(i + 1) ? Array.from({ length: nCls(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`) : ['g' + (i + 1)])) : [f]);
+const repTargets = f => (f === '*g' ? GR.map((x, i) => 'g' + (i + 1)) : f === '*c' ? GR.flatMap((x, i) => (nSub(i + 1) ? Array.from({ length: nSub(i + 1) }, (_, c) => `g${i + 1}-${c + 1}`) : ['g' + (i + 1)])) : [f]);
 function repRead() { const s = V.sheet; s.f = $('#rpf').value; s.from = $('#rpa').value || today(); s.to = $('#rpb').value || s.from; return s; }
 function repPrint() {
   const s = repRead();
@@ -759,7 +762,7 @@ const ADMIN = {
   urg: ['דחיפויות וזמני יעד', 'תוך כמה זמן מגיבים ומתקנים', () => `<div class="card" style="padding:4px 14px">${S.urg.map(u => edRow('urg', u.id, esc(u.name), `תגובה: ${unitS(u.respVal, u.respUnit)}<br>תיקון: ${unitS(u.fixVal, u.fixUnit)}`)).join('')}</div>`],
   rules: ['משימות קבועות', 'בדיקות וניקיונות לפי לוח השנה', () => `<div class="row" style="margin-bottom:12px"><button class="btn" data-do="ed" data-k="rule">משימה חדשה</button><button class="btn alt" data-do="year">תצוגת שנה</button></div>${S.on.recurring ? '' : '<p class="note org" style="margin-bottom:12px">המשימות הקבועות סגורות כרגע ולא נפתחות לבד. פותחים ב"חלקים פעילים".</p>'}` + edList('rule', S.rules, r => [esc(r.title) + (r.active ? '' : ' <span class="tag">מושהית</span>'), whenS(r.when) + (r.next ? ', הבא: ' + dShort(r.next) : '')], 'אין משימות קבועות.') + '<p class="mut" style="margin-top:12px">את התדירות של בדיקות הבטיחות המחייבות קובע יועץ הבטיחות. הרשימה שמגיעה עם המערכת היא נקודת התחלה.</p>'],
   templates: ['תבניות אירועים', 'משימות וציוד שחוזרים בכל אירוע', () => '<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="tpl">תבנית חדשה</button>' + edList('tpl', S.templates, t => [esc(t.name), `${(t.tasks || []).length} אבני דרך, ${(t.equip || []).length} פריטי ציוד`], 'אין תבניות.')],
-  classes: ['כיתות', 'כמה כיתות מקבילות בכל שכבה', () => frm('fCls', `<div class="card"><table>${GR.map((x, i) => `<tr><td>כיתות ${x}</td><td><input type="number" min="0" max="8" name="c${i}" aria-label="כמה כיתות בשכבה ${x}" value="${nCls(i + 1)}"></td></tr>`).join('')}</table></div><p class="mut">0 פירושו שמסמנים רק את השכבה.</p>`, 'שמירה')],
+  classes: ['כיתות', 'כמה כיתות מקבילות בכל שכבה', () => frm('fCls', `<div class="card"><table>${GR.map((x, i) => `<tr><td>כיתות ${x}</td><td><input type="number" min="0" max="8" name="c${i}" aria-label="כמה כיתות בשכבה ${x}" value="${nCls(i + 1)}"></td></tr>`).join('')}</table></div><p class="mut">בשכבה עם כיתה אחת כותבים 1, ואז יש בה אפשרות אחת בלבד.</p>`, 'שמירה')],
   cal: ['לוח שנה ושעות עבודה', 'חופשות, ימים מיוחדים ושעות', () => `<button class="btn" style="margin-bottom:12px" data-do="ed" data-k="cal">הוספת חופשה או יום מיוחד</button>` + edList('cal', S.cal.slice().sort((a, b) => (a.from < b.from ? 1 : -1)), c => [esc(c.name), `${dShort(c.from)} עד ${dShort(c.to)}, ${{ vacation: 'חופשה', rest: 'בלי עבודה', work: 'יום עבודה מיוחד' }[c.kind]}`], 'עוד לא הוזנו חופשות.') + `<p class="mut" style="margin:10px 0 20px">שבתות, חגים וחול המועד מחושבים לבד. בערב חג חלות שעות יום שישי.</p>` + frm('fHours', `<div class="card"><h3>שעות עבודה</h3><table>${DAYS.slice(0, 6).map((d, i) => { const h = S.settings.hours[i]; return `<tr><td>${d}</td><td><input type="time" aria-label="${d}, מ" name="a${i}" value="${h ? h[0] : ''}"></td><td><input type="time" aria-label="${d}, עד" name="b${i}" value="${h ? h[1] : ''}"></td></tr>`; }).join('')}</table><p class="mut">יום בלי שעות הוא יום חופשי.</p></div><div class="card stack"><h3>תחילת שנת הלימודים</h3><div class="g2">${sel('st', 'לוח', opt('g', 'לועזי', S.settings.school.t) + opt('h', 'עברי', S.settings.school.t), 'data-ch="schoolT"')}${inp('sd', 'יום', S.settings.school.d, 'type="number" min="1" max="31"')}${sel('sm', 'חודש', monthOpts(S.settings.school.t, S.settings.school.m))}</div></div>`, 'שמירה')],
   gcal: ['יומן Google', 'סנכרון דו-כיווני של אירועים ואבני דרך', () => {
     const g = S.settings.gcal;
