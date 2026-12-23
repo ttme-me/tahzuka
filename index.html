@@ -161,6 +161,10 @@ tr:last-child td{border-bottom:0}
 .menu svg{width:18px;height:18px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 .evc{display:block;width:100%;border:0;border-radius:6px;background:var(--brand);color:#fff;padding:4px 7px;font-size:13px;line-height:1.3;text-align:start;margin-bottom:3px;overflow:hidden;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.evc.ops{background:#b45309}.evc.who-b{background:#6d28d9}.evc.ops.who-b{background:linear-gradient(90deg,#6d28d9 50%,#b45309 50%)}.evc small{opacity:.85}.tg{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.tg-row{display:grid}.tg-h{border:0;background:#fff;font-size:12px;padding:5px 2px;border-inline-start:1px solid var(--line)}.tg-all{border-bottom:2px solid var(--line)}.tg-all>span{font-size:11px;padding:4px}.tg-a{min-height:30px;padding:2px;border-inline-start:1px solid var(--line)}.tg-times span{display:block;font-size:11px;color:var(--soft);padding:0 4px;border-bottom:1px solid var(--line);box-sizing:border-box}.tg-col{position:relative;border-inline-start:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--h) - 1px),var(--line) calc(var(--h) - 1px),var(--line) var(--h))}.tg-ev{position:absolute;padding:1px;box-sizing:border-box}.tg-ev .evc{height:100%;margin:0}.tg .off{background-color:#e8ecea}.tg .today{background-color:var(--tint)}.wk{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.wk-d{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;padding:6px;border-bottom:1px solid var(--line)}.wk-d.off{background:#e8ecea}.wk-d.today{background:var(--tint)}.wk-h{border:0;background:none;font-size:12px;line-height:1.35;padding:0;min-height:44px}[data-day].drop{outline:3px solid var(--gold);outline-offset:-3px}.yr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yr button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 4px}.yr button.cur{border:2px solid #b45309}details.later>summary{cursor:pointer;margin:18px 0 8px;font-weight:700;font-size:18px}@media(max-width:600px){.cal em[data-ev]{width:9px;height:9px;min-height:9px;padding:0;border-radius:50%;font-size:0;display:inline-block;margin-inline-end:2px}.cal .ms{display:none}}
+.bell{position:absolute;inset-inline:0;border-top:1px solid #c9d6e2;overflow:hidden;pointer-events:none}
+.bell span{position:absolute;top:0;inset-inline-start:3px;font-size:11px;line-height:1.2;color:#5b6b7a;white-space:nowrap}
+.bell.brk{background:rgba(217,144,43,.14)}
+.tg-ev{z-index:1}
 </style>
 </head>
 <body>
@@ -432,6 +436,21 @@ const calHead = (act, title, range) => `<div class="row" style="margin-bottom:10
 const evChip = (e, time) => `<button type="button" class="evc${whoCls(e)}" data-do="ev" data-id="${e.id}" data-ev="${e.id}">${time && e.start ? `<small dir="ltr">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</small> ` : ''}${esc(e.name)}</button>`;
 const byStart = (a, b) => (a.start || '').localeCompare(b.start || '');
 const offCls = d => (dow(d) === 6 || (S.off || []).includes(d) ? ' off' : '') + (d === today() ? ' today' : '');
+// מערכת השעות והצלצולים, התשפ"ז. שיעור 7 ו-8 ביום ארוך בלבד
+const BELL_WEEK = [['שיעור 1', '08:00', '08:50'], ['ארוחת בוקר', '08:50', '09:10', 1], ['שיעור 2', '09:10', '09:55'], ['הפסקה 1', '09:55', '10:15', 1], ['שיעור 3', '10:15', '11:05'], ['שיעור 4', '11:05', '11:50'], ['הפסקה 2', '11:50', '12:10', 1], ['שיעור 5', '12:10', '12:55'], ['שיעור 6', '13:00', '13:45'], ['הפסקה 3', '13:45', '14:00', 1], ['שיעור 7', '14:00', '14:40'], ['שיעור 8', '14:40', '15:20']];
+const BELL_FRI = [['שיעור 1', '08:00', '08:50'], ['ארוחת בוקר', '08:50', '09:10', 1], ['שיעור 2', '09:10', '10:00'], ['הפסקה', '10:00', '10:30', 1], ['שיעור 3', '10:30', '11:15'], ['שיעור 4', '11:15', '12:00']];
+const bells = d => (!d || dow(d) === 6 || (S.off || []).includes(d) ? [] : dow(d) === 5 ? BELL_FRI : BELL_WEEK);
+const bellBands = (d, from, H) => bells(d).map(b => `<div class="bell${b[3] ? ' brk' : ''}" style="top:${(hm(b[1]) - from) * H}px;height:${(hm(b[2]) - hm(b[1])) * H}px"><span>${b[0]}</span></div>`).join('');
+// אילו שיעורים האירוע תופס
+function bellName(e) {
+  if (!e.start) return '';
+  const a = hm(e.start), z = e.end ? hm(e.end) : a + 1 / 60, L = bells(e.date).filter(b => hm(b[1]) < z && hm(b[2]) > a);
+  return !L.length ? '' : L.length === 1 ? L[0][0] : `${L[0][0]} עד ${L[L.length - 1][0]}`;
+}
+function bellPick(d) {
+  const L = bells(d), o = (i, t) => opt('', 'בחירה', '') + L.map(b => opt(b[i], `${b[0]} (${b[i].replace(/^0/, '')})`, '')).join('');
+  return L.length ? `<div class="g2"><div class="f"><label for="bellA">מתחילת</label><select id="bellA" data-ch="bellA">${o(1)}</select></div><div class="f"><label for="bellB">עד סוף</label><select id="bellB" data-ch="bellB">${o(2)}</select></div></div>` : '';
+}
 // אירועים חופפים מוצגים זה לצד זה
 function lanes(L) {
   const out = []; let group = [], until = 0;
@@ -440,16 +459,16 @@ function lanes(L) {
   flush(); return out;
 }
 function timeGrid(days) {
-  const all = days.flatMap(d => evOn(d)).filter(e => e.start), from = Math.floor(Math.min(8, ...all.map(e => hm(e.start)))), to = Math.ceil(Math.max(16, ...all.map(e => Math.max(e.end ? hm(e.end) : 0, hm(e.start) + 1)))), H = 46;
+  const all = days.flatMap(d => evOn(d)).filter(e => e.start), from = Math.floor(Math.min(8, ...all.map(e => hm(e.start)))), to = Math.ceil(Math.max(16, ...all.map(e => Math.max(e.end ? hm(e.end) : 0, hm(e.start) + 1)))), H = 64;
   const cols = `grid-template-columns:44px repeat(${days.length},minmax(0,1fr))`;
   const head = days.length > 1 ? `<div class="tg-row" style="${cols}"><span></span>${days.map(d => `<button type="button" class="tg-h${offCls(d)}" data-do="day" data-k="${d}">${DAYS[dow(d)]}<br><b>${heb(d) ? gem(heb(d).d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></button>`).join('')}</div>` : '';
   const allDay = `<div class="tg-row tg-all" style="${cols}"><span class="mut">כל היום</span>${days.map(d => `<div class="tg-a${offCls(d)}" data-day="${d}">${evOn(d).filter(e => !e.start).map(e => evChip(e)).join('')}</div>`).join('')}</div>`;
   const hours = `<div class="tg-times">${Array.from({ length: to - from }, (_, i) => `<span style="height:${H}px" dir="ltr">${hh(from + i)}</span>`).join('')}</div>`;
-  const body = days.map(d => `<div class="tg-col${offCls(d)}" data-day="${d}" data-from="${from}" style="height:${(to - from) * H}px;--h:${H}px">${lanes(evOn(d).filter(e => e.start)).map(x => `<div class="tg-ev" style="top:${(x.a - from) * H}px;height:${(x.b - x.a) * H - 2}px;inset-inline-start:${x.i / x.n * 100}%;width:${100 / x.n}%">${evChip(x.e, true)}</div>`).join('')}</div>`).join('');
+  const body = days.map(d => `<div class="tg-col${offCls(d)}" data-day="${d}" data-from="${from}" style="height:${(to - from) * H}px;--h:${H}px">${bellBands(d, from, H)}${lanes(evOn(d).filter(e => e.start)).map(x => `<div class="tg-ev" style="top:${(x.a - from) * H}px;height:${(x.b - x.a) * H - 2}px;inset-inline-start:${x.i / x.n * 100}%;width:${100 / x.n}%">${evChip(x.e, true)}</div>`).join('')}</div>`).join('');
   return `<div class="tg">${head}${allDay}<div class="tg-row" style="${cols}">${hours}${body}</div></div>`;
 }
 const msBox = days => { const M = days.flatMap(d => msOn(d)); return M.length ? `<div class="sec"><h2>אבני דרך</h2><span class="mut">${M.length}</span></div><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div>` : ''; };
-const hint = () => `<p class="mut" style="margin-top:8px">אירוע בלי שעה מופיע ב"כל היום".${S.me.org ? ' כדי להעביר אירוע ליום או לשעה אחרת גוררים אותו (בטלפון: לחיצה ארוכה).' : ''}</p>`;
+const hint = () => `<p class="mut" style="margin-top:8px">שעות 7 ו-8 ביום ארוך בלבד. יום קצר מסתיים ב-13:45. ביום ארוך כיתות א׳–ו׳ אוכלות צהריים ב-13:30, והחטיבה מתפללת מנחה ב-13:55.</p><p class="mut" style="margin-top:4px">אירוע בלי שעה מופיע ב"כל היום".${S.me.org ? ' כדי להעביר אירוע ליום או לשעה אחרת גוררים אותו (בטלפון: לחיצה ארוכה).' : ''}</p>`;
 const curDay = () => V.day || (V.day = today());
 function dayView() {
   const d = curDay();
@@ -546,7 +565,7 @@ const vals = f => { const o = {}; [...f.elements].forEach(e => { if (e.name) o[e
 const locSel = (n, l, cur) => sel(n, l, opt('', 'ללא מיקום קבוע', cur) + S.locs.filter(x => !x.archived || x.id === cur).map(x => opt(x.id, locN(x), cur)).join(''));
 
 const SHEET = {
-  move(s) { const e = S.events.find(x => x.id === s.id), f = d => `יום ${DAYS[dow(d)]}, ${hebS(d)}, ${dShort(d)}`, same = s.date === e.date; return [same ? 'באיזו שעה?' : 'להזיז את האירוע?', `<p><b>${esc(e.name)}</b></p>` + (same ? `<p class="mut">${f(e.date)}</p>` : `<p class="mut">מ: ${f(e.date)}</p><p><b>אל: ${f(s.date)}</b></p>${e.total > e.done ? '<p class="mut">אבני הדרך הפתוחות יזוזו איתו.</p>' : ''}`) + frm('fMove', `<div class="g2">${inp('start', 'משעה', s.start ?? e.start, 'type="time"')}${inp('end', 'עד שעה', s.end ?? e.end, 'type="time"')}</div><p class="mut">בלי שעה, האירוע מופיע ב"כל היום".</p>`, 'שמירה') + '<button class="btn alt full" style="margin-top:8px" data-do="close">ביטול</button>']; },
+  move(s) { const e = S.events.find(x => x.id === s.id), f = d => `יום ${DAYS[dow(d)]}, ${hebS(d)}, ${dShort(d)}`, same = s.date === e.date; return [same ? 'באיזו שעה?' : 'להזיז את האירוע?', `<p><b>${esc(e.name)}</b></p>` + (same ? `<p class="mut">${f(e.date)}</p>` : `<p class="mut">מ: ${f(e.date)}</p><p><b>אל: ${f(s.date)}</b></p>${e.total > e.done ? '<p class="mut">אבני הדרך הפתוחות יזוזו איתו.</p>' : ''}`) + frm('fMove', bellPick(s.date) + `<div class="g2">${inp('start', 'משעה', s.start ?? e.start, 'type="time"')}${inp('end', 'עד שעה', s.end ?? e.end, 'type="time"')}</div><p class="mut">בלי שעה, האירוע מופיע ב"כל היום".</p>`, 'שמירה') + '<button class="btn alt full" style="margin-top:8px" data-do="close">ביטול</button>']; },
   evPaste(s) {
     const R = s.rows, ok = R ? R.filter(r => r.date && r.name && !r.dup).length : 0;
     return ['הדבקת רשימת אירועים', frm('fEvPaste', '<p class="mut">שורה לכל אירוע: תאריך ואחריו שם. אפשר תאריך עברי (ז׳ טבת) או לועזי (22.12).</p>' + area('text', 'הרשימה', s.text, 'rows="7" required placeholder="ז׳ טבת טיול כיתה ג׳"'), R ? 'בדיקה מחדש' : 'בדיקה לפני הוספה', R ? 'alt' : '')
@@ -608,7 +627,7 @@ const SHEET = {
     return [s.e ? 'עריכת אירוע' : 'אירוע חדש', frm('fEv', (s.e ? '' : sel('tplId', 'תבנית', opt('', 'ללא תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name + ' (' + (t.tasks || []).length + ' אבני דרך)')).join(''), 'data-ch="evTpl"')) + inp('name', 'שם האירוע', e.name, 'required maxlength="120"')
       + `<fieldset class="card stack"><legend class="lab">מי צריך להיערך?</legend>${chk('dan', 'דן: מקום, ציוד ולוגיסטיקה', e.ops)}${chk('batel', 'בתאל: הדפסות, הודעות ותיאומים', e.office)}</fieldset>`
       + `<div>${inp('date', 'תאריך', e.date, `type="date" required data-ch="evDate"`)}<p class="mut" id="evh">${e.date ? hebS(e.date) + ', יום ' + DAYS[dow(e.date)] : ''}</p>${hf ? `<details><summary class="link">בחירה לפי תאריך עברי</summary><div class="g2"><select id="hd" data-ch="evHeb" aria-label="יום בחודש העברי">${Array.from({ length: 30 }, (_, i) => opt(i + 1, gem(i + 1), h?.d)).join('')}</select><select id="hm" data-ch="evHeb" aria-label="חודש עברי">${HORD.map(m => opt(m, HM[m], h?.m)).join('')}</select></div></details>` : ''}</div>`
-      + `<div class="g2">${inp('start', 'שעת התחלה', e.start, 'type="time"')}${inp('end', 'שעת סיום', e.end, 'type="time"')}</div>` + locSel('locId', 'מיקום', e.locId) + inp('place', 'מקום אחר <span class="hint">(אם לא ברשימה)</span>', e.locId ? '' : e.place) + inp('count', 'מספר משתתפים', e.count || '', 'type="number" min="0"')
+      + `<div id="bellbox">${bellPick(e.date)}</div>` + `<div class="g2">${inp('start', 'שעת התחלה', e.start, 'type="time"')}${inp('end', 'שעת סיום', e.end, 'type="time"')}</div>` + locSel('locId', 'מיקום', e.locId) + inp('place', 'מקום אחר <span class="hint">(אם לא ברשימה)</span>', e.locId ? '' : e.place) + inp('count', 'מספר משתתפים', e.count || '', 'type="number" min="0"')
       + (S.me.mgr ? sel('owner', 'מארגן', S.people.filter(p => p.org).map(p => opt(p.email, p.name, e.owner || S.me.email)).join('')) + inp('budget', 'תקציב בש״ח <span class="hint">(מעליו כל הוצאה עוברת לאישורך)</span>', e.budget || '', 'type="number" min="0"') : '<p class="mut">את התקציב קובע המנהל. עד אז כל הוצאה עוברת לאישורו.</p>'), s.e ? 'שמירה' : 'פתיחת האירוע')];
   },
   ev(s) {
@@ -620,7 +639,7 @@ const SHEET = {
     ${s.w?.length ? `<div class="note org"><h3>שימו לב</h3>${s.w.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
     ${e.own || S.me.mgr || (!e.owner && S.me.org) ? `<div><div class="mut" style="margin-bottom:4px">מי צריך להיערך?</div><div class="chips">${chip('evOps', 'ops', e.ops ? 'ops' : '', 'דן', 'c-ops')}${chip('evOps', 'office', e.office ? 'office' : '', 'בתאל', 'c-off')}</div></div>` : whoTags(e) ? `<p>${whoTags(e)}</p>` : ''}
     ${canMove(e) ? '<button class="btn alt full" data-do="evTime">קביעת שעה</button>' : ''}
-    <dl class="card"><dt>מתי</dt><dd>יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.until ? ' עד ' + dShort(e.until) : ''}${e.start ? `, ${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.count ? `<dt>משתתפים</dt><dd>${e.count}</dd>` : ''}<dt>מארגן</dt><dd>${esc(e.ownerName || 'עוד לא נקבע')}</dd>${e.own ? `<dt>תקציב</dt><dd>הוצאו ${nis(e.spent)} מתוך ${nis(e.budget)}</dd>` : ''}<dt>התקדמות</dt><dd>${e.done} מתוך ${e.total} משימות</dd></dl>
+    <dl class="card"><dt>מתי</dt><dd>יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.until ? ' עד ' + dShort(e.until) : ''}${e.start ? `, ${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}` : ''}${bellName(e) ? `<br><span class="mut">${bellName(e)}</span>` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.count ? `<dt>משתתפים</dt><dd>${e.count}</dd>` : ''}<dt>מארגן</dt><dd>${esc(e.ownerName || 'עוד לא נקבע')}</dd>${e.own ? `<dt>תקציב</dt><dd>הוצאו ${nis(e.spent)} מתוך ${nis(e.budget)}</dd>` : ''}<dt>התקדמות</dt><dd>${e.done} מתוך ${e.total} משימות</dd></dl>
     ${e.summary ? `<div class="note"><h3>${e.status === 'done' ? 'סיכום' : 'סיבת הביטול'}</h3><p style="white-space:pre-wrap">${esc(e.summary)}</p></div>` : ''}
     <div><div class="row"><h3 class="sp">אבני דרך לקראת האירוע</h3>${on && e.own ? '<button class="btn sm alt" data-do="etNew">הוספת אבן דרך</button>' : ''}</div><div class="card" style="margin-top:8px">${e.total && !T.length ? '<p class="mut">אבני הדרך גלויות למארגן ולמנהל.</p>' : `<ul class="tl2">${li.filter(x => !x[0]).map(x => x[1]).join('')}${evLi}${li.filter(x => x[0]).map(x => x[1]).join('')}</ul>`}</div></div>
     <div><div class="row"><h3 class="sp">ציוד${miss ? ` <span class="tag t-org">חסרים ${miss} פריטים</span>` : ''}</h3>${on && ed ? '<button class="btn sm alt" data-do="eqEdit">עריכה</button>' : ''}</div>${e.equip?.length ? `<div class="card over" style="margin-top:8px"><table><tr><th>פריט</th><th>צריך</th><th>יש</th><th>חסר</th></tr>${e.equip.map(q => `<tr><td>${esc(q.name)}</td><td>${q.need}</td><td>${q.have}</td><td>${q.need > q.have ? `<b>${q.need - q.have}</b>` : '–'}</td></tr>`).join('')}</table></div>` : '<p class="mut">אין ציוד ברשימה.</p>'}</div>
@@ -869,7 +888,7 @@ const FORM = {
   fMail(v) { const { mailNew, summaryHour, weeklyDay, ...mail } = v; return setP({ mail, mailNew, summaryHour: +summaryHour, weeklyDay: +weeklyDay }); },
   fHours(v) { const h = { 6: null }; for (let i = 0; i < 6; i++) h[i] = v['a' + i] || v['b' + i] ? [v['a' + i], v['b' + i]] : null; return setP({ hours: h, school: { t: v.st, d: +v.sd, m: +v.sm } }); },
 };
-const evShow = () => { const d = $('#i_date').value; $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
+const evShow = () => { const d = $('#i_date').value; $('#bellbox').innerHTML = bellPick(d); $('#evh').textContent = d ? hebS(d) + ', יום ' + DAYS[dow(d)] : ''; };
 const CH = {
   repF(e) { V.f[e.dataset.k] = e.value; V.repN = 10; render(); },
   wf(e) { V[e.dataset.k] = e.value; render(); },
@@ -879,6 +898,7 @@ const CH = {
   async fPhoto(e) { if (!e.files[0]) return; try { V.draft.photo = await shrink(e.files[0]); redraft(); } catch (x) { toast(x.message, true); } },
   async dPhoto(e) { if (!e.files[0]) return; try { V.sheet.photo = await shrink(e.files[0]); $('#dpv').innerHTML = `<img class="photo" src="${V.sheet.photo}" alt="">`; } catch (x) { toast(x.message, true); } },
   async ck(e) { const s = V.sheet, i = +e.dataset.i, on = e.checked; try { await call('check', { id: tid(), i, d: on }); s.d.task = { ...s.d.task, ...S.tasks.find(t => t.id === s.d.task.id) }; if (V.sheet === s) drawSheet(); } catch (x) { e.checked = !on; toast(x.message, true); } },
+  bellA(e) { if (e.value) $('#i_start').value = e.value; }, bellB(e) { if (e.value) $('#i_end').value = e.value; },
   evTpl(e) { const t = S.templates.find(x => x.id === e.value), n = $('#i_name'); if (t && !n.value) n.value = t.name; }, evDate: evShow,
   evHeb() { const d = fromHeb(+$('#hd').value, +$('#hm').value); if (d) { $('#i_date').value = d; evShow(); } else toast('אין תאריך כזה בשנתיים הקרובות.', true); },
   ruleT(e) { const f = $('#fRule'); ruleRead(f); V.sheet.r.when = { t: e.value, n: 1, u: 'w', start: today(), a: 'vacStart', off: 0, d: 1, m: e.value === 'h' ? 7 : 1 }; drawSheet(); rulePv(); }, ruleW: rulePv,
@@ -920,7 +940,7 @@ function dragEnd(x, y, drop) {
   if (cell.classList.contains('tg-col')) {
     // לפי הגובה שבו הונח: שעה בעיגול לחצי שעה, ואורך האירוע נשמר
     const at = n => hh(Math.floor(n / 60)).slice(0, 2) + ':' + String(n % 60).padStart(2, '0');
-    const start = Math.min(1380, Math.max(0, Math.round((+cell.dataset.from + (y - cell.getBoundingClientRect().top) / 46) * 2) * 30));
+    const start = Math.min(1380, Math.max(0, Math.round((+cell.dataset.from + (y - cell.getBoundingClientRect().top) / 64) * 2) * 30));
     const len = d.e.start && d.e.end ? Math.round((hm(d.e.end) - hm(d.e.start)) * 60) : 60;
     t.start = at(start); t.end = at(Math.min(1439, start + len));
   } else if (cell.classList.contains('tg-a')) { t.start = ''; t.end = ''; }
