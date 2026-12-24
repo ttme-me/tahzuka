@@ -243,9 +243,43 @@ const TI = {
 
 /* ===================== הקלטה לטקסט וסרטון קצר ===================== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition, micOK = !!SR && navigator.standalone !== true, VSEC = 15;
-const micBtn = id => (micOK ? `<button type="button" class="btn sm alt mic" style="margin-top:6px" data-do="mic" data-k="${id}" aria-pressed="false">${I.mic}<span>להקליט במקום לכתוב</span></button>` : '<p class="hint" style="margin-top:4px">אפשר לדבר במקום לכתוב, עם כפתור המיקרופון שבמקלדת הטלפון.</p>');
+// תמלול דרך השרת: לאב הבית (בטלפון שלו ההקלטה של הדפדפן לא עובדת) ולכל מי שאין לו הקלטה בדפדפן
+const sttOn = () => !!(S && S.stt && (S.me.care || !micOK) && navigator.mediaDevices && window.MediaRecorder);
+let srv = null;
+async function srvStart(b) {
+  const id = b.dataset.k, me = srv = {}, label = t => { $('span', b).textContent = t; };
+  b.setAttribute('aria-pressed', true); label('מקליט… לחיצה לסיום');
+  let st;
+  try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { srv = null; b.setAttribute('aria-pressed', false); label('להקליט במקום לכתוב'); return toast('אין הרשאה למיקרופון. מאשרים בהגדרות הדפדפן.', true); }
+  if (srv !== me) return st.getTracks().forEach(t => t.stop());
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)), parts = [];
+  const mr = me.mr = new MediaRecorder(st, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32e3 });
+  mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  mr.onstop = () => {
+    st.getTracks().forEach(t => t.stop()); clearTimeout(me.tm);
+    if (me.drop) return;
+    const f = new FileReader();
+    f.onload = async () => {
+      label('מתמלל…'); b.disabled = true;
+      try {
+        const r = await call('transcribe', { audio: f.result }, true), t = $('#' + id);
+        if (!r.text) toast('לא נשמע דיבור. נסו שוב.', true);
+        else if (t) { t.value = [t.value.trim(), r.text].filter(Boolean).join(' '); t.dispatchEvent(new Event('input', { bubbles: true })); }
+      } catch (e) { toast(e.message, true); }
+      b.disabled = false; label('להקליט במקום לכתוב');
+    };
+    f.readAsDataURL(new Blob(parts, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] }));
+  };
+  mr.start(); me.tm = setTimeout(() => srvStop(false), 60000);
+}
+function srvStop(drop) {
+  if (!srv) return; const c = srv; srv = null; c.drop = drop;
+  $$('.mic[aria-pressed=true]').forEach(b => { b.setAttribute('aria-pressed', false); $('span', b).textContent = 'להקליט במקום לכתוב'; });
+  if (c.mr && c.mr.state !== 'inactive') c.mr.stop();
+}
+const micBtn = id => (micOK || sttOn() ? `<button type="button" class="btn sm alt mic" style="margin-top:6px" data-do="mic" data-k="${id}" aria-pressed="false">${I.mic}<span>להקליט במקום לכתוב</span></button>` : '<p class="hint" style="margin-top:4px">אפשר לדבר במקום לכתוב, עם כפתור המיקרופון שבמקלדת הטלפון.</p>');
 let rec = null, cam = null;
-function micStop() { if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) {} } $$('.mic[aria-pressed=true]').forEach(b => { b.setAttribute('aria-pressed', false); $('span', b).textContent = 'להקליט במקום לכתוב'; }); }
+function micStop() { srvStop(true); if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) {} } $$('.mic[aria-pressed=true]').forEach(b => { b.setAttribute('aria-pressed', false); $('span', b).textContent = 'להקליט במקום לכתוב'; }); }
 function micStart(b) {
   const id = b.dataset.k, r = new SR(), base = $('#' + id).value.trim(); let fin = '';
   r.lang = 'he-IL'; r.continuous = true; r.interimResults = true; rec = r;
@@ -860,6 +894,7 @@ const ADMIN = {
   absence: ['היעדרות אב הבית', 'למי עוברות ההתראות והמשימות', () => { const a = S.settings.absence; return frm('fAbs', `<div class="card stack"><div class="g2">${inp('from', 'מתאריך', a.from, 'type="date"')}${inp('to', 'עד תאריך', a.to, 'type="date"')}</div>${sel('sub', 'מי מחליף', opt('', 'המנהל', a.sub) + S.staff.filter(s => s.active && s.role === 'staff').map(s => opt(s.email, s.name, a.sub)).join(''))}</div><p class="mut">כדי לבטל היעדרות מוחקים את התאריכים. כפתור החיוג בתקלת סכנה עובר גם הוא למחליף, ולכן כדאי שיהיה רשום לו טלפון.</p>`, 'שמירה'); }],
   mail: ['מיילים', 'מי מקבל עדכון ומתי', () => { const m = S.settings.mail; return frm('fMail', `<div class="card">${[['received', 'למדווח: הדיווח התקבל'], ['waiting', 'למדווח: ממתין, עם הסיבה'], ['done', 'למדווח: בוצע, לאשר שתוקן'], ['reopened', 'לאב הבית: לא תוקן, הוחזר לטיפול'], ['overdue', 'חריגה מזמן היעד'], ['daily', 'לאב הבית: סיכום בוקר'], ['weekly', 'למנהל: סיכום שבועי'], ['events', 'משימות ותזכורות של אירועים']].map(x => chk(x[0], x[1], m[x[0]])).join('')}</div><div class="card stack">${sel('mailNew', 'תקלה חדשה נשלחת לאב הבית מיד', opt('urgent', 'רק אם היא דחופה, והשאר בסיכום הבוקר', S.settings.mailNew) + opt('all', 'תמיד', S.settings.mailNew))}<div class="g2">${inp('summaryHour', 'שעת סיכום הבוקר', S.settings.summaryHour, 'type="number" min="5" max="20"')}${sel('weeklyDay', 'יום הסיכום השבועי', DAYS.slice(0, 6).map((d, i) => opt(i, d, S.settings.weeklyDay)).join(''))}</div></div><p class="mut">תקלת סכנה ובקשה לאישור הוצאה נשלחות תמיד.</p>`, 'שמירה'); }],
   pub: ['קישור לדיווח בלי סיסמה', 'לשליחה למורים ולצוות', () => { if (!V.pub) { loadPub(); return '<div class="empty">טוען…</div>'; } const u = V.pub.url; return `<p class="mut" style="margin-bottom:12px">כל מי שיש לו את הקישור יכול לפתוח תקלה. הוא לא רואה דיווחים של אחרים.</p>${u ? `<p class="card" dir="ltr" style="overflow-wrap:anywhere;margin-bottom:12px">${esc(u)}</p><div class="stack"><button class="btn" data-do="pubSend">שליחה או העתקה</button><button class="btn alt" data-do="pubNew">החלפה לקישור חדש (הישן יפסיק לעבוד)</button><button class="link" data-do="pubOff">ביטול הקישור</button></div>` : '<button class="btn" data-do="pubNew">יצירת קישור</button>'}`; }],
+  stt: ['תמלול הקלטות', 'לדבר במקום לכתוב, גם בטלפון של אב הבית', () => `<p class="mut" style="margin-bottom:12px">${S.stt ? 'התמלול פעיל.' : 'כדי להפעיל, יוצרים מפתח באתר aistudio.google.com/apikey ומדביקים כאן.'} ההקלטות נשלחות ל-Google לתמלול, ובחשבון חינמי היא רשאית להשתמש בהן לשיפור השירות. לא להזכיר שמות של ילדים.</p><form id="fStt"><label for="gk">מפתח</label><input id="gk" name="key" type="password" autocomplete="off" dir="ltr"><button class="btn full" style="margin-top:12px">שמירה</button></form>${S.stt ? '<button class="link" data-do="sttOff">ביטול התמלול</button>' : ''}`],
   log: ['יומן שינויים', 'מי שינה הגדרות ומתי', () => { if (!V.log) { loadLog(); return '<div class="empty">טוען…</div>'; } const F = V.log.mailFail.split('|'); return `${F[0] ? `<p class="note org" style="margin-bottom:12px">${dTime(F[0])}: ${esc(F[1])} מיילים לא נשלחו, כנראה בגלל מכסת השליחה היומית של Google.</p>` : ''}<p class="mut" style="margin-bottom:12px">ריצה אוטומטית אחרונה: ${V.log.trigger ? dTime(V.log.trigger) : 'עוד לא רצה'}<br>גיבוי אחרון: ${V.log.backup ? dTime(V.log.backup) : 'עוד לא נעשה'}${V.log.backupErr ? ' · הגיבוי האחרון נכשל' : ''}${V.log.calErr ? '<br>ההעברה של לוח הימים לדיווח השעות נכשלה' : ''}</p><ul class="tl">${V.log.log.map(l => `<li>${esc(l.action)}${l.note ? ': ' + esc(l.note) : ''}${l.from || l.to ? `<br><span class="mut" style="overflow-wrap:anywhere">${l.from ? 'היה: ' + esc(l.from) + '<br>' : ''}${l.to ? 'נהיה: ' + esc(l.to) : ''}</span>` : ''}<br><span class="mut">${esc(l.by)}, ${dTime(l.at)}</span></li>`).join('')}</ul>`; }],
 };
 const monthOpts = (t, cur) => (t === 'h' ? HORD.map(m => opt(m, HM[m], cur)) : GM.map((x, i) => opt(i + 1, x, cur))).join('');
@@ -968,6 +1003,7 @@ const DO = {
   fVideo() { micStop(); const s = { k: 'rec', back: V.sheet }; openSheet(s); camStart(s); }, camGo, vPlay: b => act(b, async () => { const s = V.sheet, r = await call('photo', { id: tid(), which: 'video' }); s.v = r.data; if (V.sheet === s) drawSheet(); }),
   needs: () => openSheet({ k: 'needs' }),
   needDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('need', { id: +b.dataset.id, item: b.dataset.item, remove: true }); needRedraw(+b.dataset.id); }),
+  sttOff: b => act(b, async () => { if (!confirm('לבטל את התמלול?')) return; await call('gemini', { off: true }); render(); }),
   pubSend: async () => { try { if (navigator.share) await navigator.share({ url: V.pub.url }); else { await navigator.clipboard.writeText(V.pub.url); toast('הקישור הועתק.'); } } catch (e) {} },
   pubNew: b => { if (V.pub.url && !confirm('הקישור הקודם יפסיק לעבוד. להחליף?')) return; act(b, async () => { V.pub = await call('pubLink', { renew: true }); render(); }); },
   pubOff: b => { if (!confirm('לבטל את הקישור?')) return; act(b, async () => { V.pub = await call('pubLink', { off: true }); render(); }); },
@@ -975,7 +1011,7 @@ const DO = {
   shopDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('shop', { item: b.dataset.item, remove: true }); shopRedraw(); }),
   shopView(b) { V.byTask = !!b.dataset.k; drawSheet(); },
   byLoc: () => { V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.week = !V.week; V.byLoc = false; render(); },
-  mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; micStop(); if (!on) micStart(b); },
+  mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; if (on && srv) return srvStop(false); micStop(); if (!on) (sttOn() ? srvStart : micStart)(b); },
   join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
   send: b => act(b, async () => {
     const d = V.draft, src = V.sheet && V.sheet.src; d.reqId = d.reqId || Math.random().toString(36).slice(2) + Date.now();
@@ -1035,6 +1071,7 @@ const saveT = (table, row, msg) => call('save', { table, row }).then(() => done(
 const FORM = {
   async fDone(v) { const s = V.sheet, id = tid(); await call('move', { id, to: 'done', photo: s.photo, note: v.note, certExp: v.certExp }); if (s.back?.back) { render(); openSheet(s.back.back); toast('סומן כבוצע.'); } else done('סומן כבוצע.'); },
   async fNeed(v) { micStop(); const id = tid(); await call('need', { id, add: v.add, kind: v.kind }); await again(id, 'נוסף לרשימה.'); },
+  async fStt(v) { await call('gemini', { key: v.key }); render(); toast('נשמר. אפשר לנסות להקליט.'); },
   async fShop(v) { micStop(); await call('shop', { add: v.add, kind: v.kind, q: v.q, sup: v.sup }); shopRedraw(); toast('נוסף לרשימה.'); },
   async fDue(v) { const id = tid(); await call('moveDue', { id, date: v.date }); await again(id, 'המשימה הוזזה.'); },
   async fWait(v) { const id = tid(); await call('move', { id, to: 'wait', reason: v.reason, note: v.note }); await again(id); },
