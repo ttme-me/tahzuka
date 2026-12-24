@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17426f">
+<title>דיווח תקלה · ת״ת תורת חיים · מעלה אפרים</title>
+<meta name="apple-mobile-web-app-title" content="תקלות">
+<meta name="application-name" content="תקלות">
+<link rel="manifest" href="report.webmanifest">
+<link rel="icon" href="report-192.png">
+<link rel="apple-touch-icon" href="report-apple.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="דיווח תקלה · ת״ת תורת חיים · מעלה אפרים">
+<meta property="og:description" content="מדווחים בדקה, בלי סיסמה">
+<meta property="og:image" content="https://ttme-me.github.io/tahzuka/report-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 "Segoe UI",system-ui,-apple-system,"Open Sans",Arial,sans-serif;background:#f6f7f9;color:#16202b}
+header{background:#17426f;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+header img{width:54px;height:54px}h1{font-size:22px;line-height:1.2}header small{font-size:13px}
+main{max-width:520px;margin:0 auto;padding:6px 16px 40px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #c8d0da;border-radius:10px;background:#fff;color:inherit}
+input[type=checkbox]{width:22px;height:22px;flex:none}.lab{font-weight:700;margin:14px 0 4px}.ups{display:flex;gap:10px}.up{flex:1;margin:0;text-align:center;border:1.5px solid #17426f;color:#17426f;border-radius:10px;padding:11px;cursor:pointer;position:relative}
+.up input{position:absolute;inset:0;opacity:0;padding:0}
+.check{display:flex;gap:10px;align-items:center}
+button,.btn{display:block;width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;background:#17426f;color:#fff;margin-top:18px;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}
+.danger{display:none;background:#fdecea;border:1.5px solid #c0392b;border-radius:10px;padding:12px;margin-top:10px}
+.danger .btn{background:#c0392b;margin-top:8px}
+#err{color:#b02a1c;font-weight:700;margin-top:12px}
+.card{background:#fff;border-radius:14px;padding:22px;margin-top:20px;text-align:center}
+img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="report-192.png" alt=""><div><h1>דיווח תקלה</h1><small>ת״ת תורת חיים · מעלה אפרים</small></div></header>
+<main>
+<p id="wait" class="card">טוען…</p>
+<form id="f" hidden novalidate>
+<label for="name">שם</label><input id="name" autocomplete="name" maxlength="40">
+<label for="phone">טלפון</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr">
+<label for="role">התפקיד שלך בבית הספר</label><select id="role"></select>
+<label for="locId">איפה?</label><select id="locId"></select>
+<label for="typeId">סוג התקלה</label><select id="typeId"></select>
+<label for="desc">מה קרה?</label><textarea id="desc" rows="3" maxlength="1500"></textarea>
+<p class="lab">תמונה (לא חובה). נא לצלם בלי ילדים.</p><div class="ups"><label class="up">צילום תמונה<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="up">מהגלריה<input id="gal" type="file" accept="image/*"></label></div><img id="prev" class="prev" alt="" hidden>
+<label class="check"><input id="danger" type="checkbox"> יש סכנה</label>
+<div class="danger" id="dbox">אם יש סכנה, הרחיקו את הילדים והתקשרו מיד, וגם שלחו את הדיווח.<a class="btn" id="tel" hidden></a></div>
+<p id="err" role="alert"></p>
+<button id="send">שליחת הדיווח</button>
+</form>
+<div id="done" class="card" hidden><h2>הדיווח נשלח, תודה</h2><p id="num"></p><button id="again" type="button">דיווח נוסף</button></div>
+</main>
+<script>
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwyYGvT33-E9KVYhr4GoIDY7QEDH8AxozAoTYJ9zWVAoqcFq7Gx5kyacNCxxZ3SXgVXMw/exec' };
+const $ = s => document.getElementById(s), K = new URLSearchParams(location.search).get('k') || '';
+const store = { get(k) { try { return localStorage.getItem('rep_' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem('rep_' + k, v); } catch (e) {} } };
+let photo = '', reqId = '';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function call(a, p) {
+  let r;
+  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ a, p: Object.assign({ k: K }, p) }) })).json(); } catch (e) { throw new Error('אין חיבור. בדקו את האינטרנט ונסו שוב.'); }
+  if (!r.ok) throw new Error(r.error);
+  return r.data;
+}
+function fill(id, list, first) { $(id).replaceChildren(new Option(first, ''), ...list.map(x => new Option(x.name, x.id))); }
+async function start() {
+  try {
+    const d = await call('pubInfo');
+    fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); fill('locId', d.locs, 'בחרו מקום'); fill('typeId', d.types, 'בחרו סוג');
+    ['name', 'phone', 'role'].forEach(k => { $(k).value = store.get(k); });
+    if (d.care.phone) { $('tel').href = 'tel:' + d.care.phone.replace(/[^\d+]/g, ''); $('tel').textContent = 'התקשרות אל ' + d.care.name; $('tel').hidden = false; }
+    $('wait').hidden = true; $('f').hidden = false; reqId = newId();
+  } catch (e) { $('wait').textContent = e.message; }
+}
+$('danger').onchange = () => { $('dbox').style.display = $('danger').checked ? 'block' : 'none'; };
+$('cam').onchange = $('gal').onchange = e => {
+  const file = e.target.files[0]; photo = ''; $('prev').hidden = true; if (!file) return;
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); photo = c.toDataURL('image/jpeg', .72); $('prev').src = photo; $('prev').hidden = false; };
+  im.onerror = () => { $('err').textContent = 'לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת.'; };
+  im.src = u;
+};
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), miss = [['name', 'שם'], ['phone', 'טלפון'], ['role', 'תפקיד'], ['locId', 'מקום'], ['typeId', 'סוג התקלה'], ['desc', 'מה קרה']].filter(x => !v(x[0]));
+  if (miss.length) { $('err').textContent = 'חסר: ' + miss.map(x => x[1]).join(', '); $(miss[0][0]).focus(); return; }
+  $('err').textContent = ''; $('send').disabled = true; $('send').textContent = 'שולח…';
+  try {
+    const d = await call('pubReport', { reqId, name: v('name'), phone: v('phone'), role: v('role'), locId: v('locId'), typeId: v('typeId'), desc: v('desc'), photo, danger: $('danger').checked });
+    ['name', 'phone', 'role'].forEach(k => store.set(k, v(k)));
+    $('num').textContent = 'מספר הקריאה: ' + d.id; $('f').hidden = true; $('done').hidden = false; scrollTo(0, 0);
+  } catch (x) { $('err').textContent = x.message; }
+  $('send').disabled = false; $('send').textContent = 'שליחת הדיווח';
+};
+$('again').onclick = () => { ['locId', 'typeId', 'desc', 'cam', 'gal'].forEach(k => { $(k).value = ''; }); $('danger').checked = false; $('danger').onchange(); photo = ''; $('prev').hidden = true; reqId = newId(); $('done').hidden = true; $('f').hidden = false; };
+start();
+</script>
+</body>
+</html>
