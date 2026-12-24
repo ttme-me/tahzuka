@@ -20,14 +20,14 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:17px/1.5 "Segoe UI",system-ui,-apple-system,"Open Sans",Arial,sans-serif;background:#f6f7f9;color:#16202b}
-header{background:#17426f;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
-header img{width:54px;height:54px}h1{font-size:22px;line-height:1.2}header small{font-size:13px}
+header{background:#17426f;color:#fff;padding:14px 16px;display:flex;align-items:center}
+header img{width:54px;height:54px;margin-left:12px;flex:none}h1{font-size:22px;line-height:1.2}header small{font-size:13px}
 main{max-width:520px;margin:0 auto;padding:6px 16px 40px}
 label{display:block;font-weight:700;margin:14px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #c8d0da;border-radius:10px;background:#fff;color:inherit}
-input[type=checkbox]{width:22px;height:22px;flex:none}.lab{font-weight:700;margin:14px 0 4px}.ups{display:flex;gap:10px}.up{flex:1;margin:0;text-align:center;border:1.5px solid #17426f;color:#17426f;border-radius:10px;padding:11px;cursor:pointer;position:relative}
-.up input{position:absolute;inset:0;opacity:0;padding:0}
-.check{display:flex;gap:10px;align-items:center}
+input[type=checkbox]{width:22px;height:22px;flex:none}.lab{font-weight:700;margin:14px 0 4px}.ups{display:flex;flex-wrap:wrap;margin:0 -5px}.ups button{flex:1 1 130px;width:auto;margin:5px;border:1.5px solid #17426f;background:#fff;color:#17426f;padding:12px 8px}
+.check{display:flex;align-items:center}.check input{margin-left:10px}
+input:focus,select:focus,textarea:focus,button:focus,a:focus{outline:4px solid #f0a63c;outline-offset:2px}
 button,.btn{display:block;width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;background:#17426f;color:#fff;margin-top:18px;text-align:center;text-decoration:none}
 button:disabled{opacity:.6}
 .danger{display:none;background:#fdecea;border:1.5px solid #c0392b;border-radius:10px;padding:12px;margin-top:10px}
@@ -41,6 +41,7 @@ img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;displa
 <body>
 <header><img src="report-192.png" alt=""><div><h1>דיווח תקלה</h1><small>ת״ת תורת חיים · מעלה אפרים</small></div></header>
 <main>
+<noscript><p class="card">הדף צריך JavaScript. פנו למשרד.</p></noscript>
 <p id="wait" class="card">טוען…</p>
 <form id="f" hidden novalidate>
 <label for="name">שם</label><input id="name" autocomplete="name" maxlength="40">
@@ -49,7 +50,7 @@ img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;displa
 <label for="locId">איפה?</label><select id="locId"></select>
 <label for="typeId">סוג התקלה</label><select id="typeId"></select>
 <label for="desc">מה קרה?</label><textarea id="desc" rows="3" maxlength="1500"></textarea>
-<p class="lab">תמונה (לא חובה). נא לצלם בלי ילדים.</p><div class="ups"><label class="up">צילום תמונה<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="up">מהגלריה<input id="gal" type="file" accept="image/*"></label></div><img id="prev" class="prev" alt="" hidden>
+<p class="lab">תמונה (לא חובה). נא לצלם בלי ילדים.</p><div class="ups"><button type="button" id="camb">צילום תמונה</button><button type="button" id="galb">מהגלריה</button></div><input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden><img id="prev" class="prev" alt="" hidden>
 <label class="check"><input id="danger" type="checkbox"> יש סכנה</label>
 <div class="danger" id="dbox">אם יש סכנה, הרחיקו את הילדים והתקשרו מיד, וגם שלחו את הדיווח.<a class="btn" id="tel" hidden></a></div>
 <p id="err" role="alert"></p>
@@ -59,20 +60,23 @@ img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;displa
 </main>
 <script>
 const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwyYGvT33-E9KVYhr4GoIDY7QEDH8AxozAoTYJ9zWVAoqcFq7Gx5kyacNCxxZ3SXgVXMw/exec' };
-const $ = s => document.getElementById(s), K = new URLSearchParams(location.search).get('k') || '';
+const $ = s => document.getElementById(s), URLK = new URLSearchParams(location.search).get('k') || '';
 const store = { get(k) { try { return localStorage.getItem('rep_' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem('rep_' + k, v); } catch (e) {} } };
+const K = URLK || store.get('k');
 let photo = '', reqId = '';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function call(a, p) {
   let r;
-  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ a, p: Object.assign({ k: K }, p) }) })).json(); } catch (e) { throw new Error('אין חיבור. בדקו את האינטרנט ונסו שוב.'); }
+  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ a, p: Object.assign({ k: K }, p) }) })).json(); } catch (e) { throw new Error('אין חיבור. בדקו את האינטרנט ונסו שוב. בטלפון עם סינון: בקשו לאשר את script.google.com ואת script.googleusercontent.com'); }
   if (!r.ok) throw new Error(r.error);
   return r.data;
 }
-function fill(id, list, first) { $(id).replaceChildren(new Option(first, ''), ...list.map(x => new Option(x.name, x.id))); }
+function fill(id, list, first) { const el = $(id); el.textContent = ''; [{ name: first, id: '' }].concat(list).forEach(x => el.appendChild(new Option(x.name, x.id))); }
 async function start() {
+  if (!K) { $('wait').textContent = 'פתחו את הקישור לדיווח שקיבלתם בהודעה.'; return; }
   try {
     const d = await call('pubInfo');
+    store.set('k', K);
     fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); fill('locId', d.locs, 'בחרו מקום'); fill('typeId', d.types, 'בחרו סוג');
     ['name', 'phone', 'role'].forEach(k => { $(k).value = store.get(k); });
     if (d.care.phone) { $('tel').href = 'tel:' + d.care.phone.replace(/[^\d+]/g, ''); $('tel').textContent = 'התקשרות אל ' + d.care.name; $('tel').hidden = false; }
@@ -83,8 +87,16 @@ $('danger').onchange = () => { $('dbox').style.display = $('danger').checked ? '
 $('cam').onchange = $('gal').onchange = e => {
   const file = e.target.files[0]; photo = ''; $('prev').hidden = true; if (!file) return;
   const u = URL.createObjectURL(file), im = new Image();
-  im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); photo = c.toDataURL('image/jpeg', .72); $('prev').src = photo; $('prev').hidden = false; };
-  im.onerror = () => { $('err').textContent = 'לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת.'; };
+  const show = d => { photo = d; $('prev').src = d; $('prev').hidden = false; };
+  const raw = () => {
+    if (file.size > 1500000 || !/^image\/(jpe?g|png)$/.test(file.type)) { $('err').textContent = 'לא הצלחנו להקטין את התמונה. אפשר לשלוח בלי תמונה.'; return; }
+    const f = new FileReader(); f.onload = () => show(f.result); f.readAsDataURL(file);
+  };
+  im.onload = () => {
+    try { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .72); if (d.length < 100) throw 0; show(d); } catch (x) { raw(); }
+    URL.revokeObjectURL(u);
+  };
+  im.onerror = raw;
   im.src = u;
 };
 $('f').onsubmit = async e => {
@@ -100,6 +112,19 @@ $('f').onsubmit = async e => {
   $('send').disabled = false; $('send').textContent = 'שליחת הדיווח';
 };
 $('again').onclick = () => { ['locId', 'typeId', 'desc', 'cam', 'gal'].forEach(k => { $(k).value = ''; }); $('danger').checked = false; $('danger').onchange(); photo = ''; $('prev').hidden = true; reqId = newId(); $('done').hidden = true; $('f').hidden = false; };
+$('camb').onclick = () => $('cam').click();
+$('galb').onclick = () => $('gal').click();
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Enter' && t.id === 'danger') { e.preventDefault(); t.click(); return; }
+  if (e.key === 'Enter' && t.tagName === 'INPUT') { e.preventDefault(); return; }
+  const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  if (t.tagName === 'TEXTAREA' && (step > 0 ? t.selectionEnd < t.value.length : t.selectionStart > 0)) return;
+  const all = Array.prototype.filter.call(document.querySelectorAll('input,select,textarea,button,a[href]'), x => x.offsetParent && !x.disabled);
+  const next = all[all.indexOf(t) < 0 ? 0 : all.indexOf(t) + step];
+  if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({ block: 'center' }); }
+});
 start();
 </script>
 </body>
