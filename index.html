@@ -144,7 +144,16 @@ tr:last-child td{border-bottom:0}
 .sh button{background:none;border:0;min-width:44px;min-height:44px;color:var(--ink)}.sh svg{width:24px;height:24px}
 .sb{padding:16px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px;max-width:760px;margin:auto}
 .sb>*{min-width:0}
-@media(min-width:800px){#sheet{height:auto;max-height:90vh;width:760px;margin:auto;border-radius:12px}}
+@media(min-width:800px){#sheet{height:auto;max-height:90vh;width:760px;margin:auto;border-radius:12px}#sheet.wide{width:min(1000px,94vw)}#sheet.wide .sb{max-width:960px}}
+.shoptabs{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.shopgrid{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1fr)}@media(min-width:800px){.shopgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shopgrid>*{min-width:0}
+.shoprow{border-top:1px solid var(--line);padding:4px 0}
+.shoprow label{display:flex;gap:14px;align-items:center;min-height:56px;margin:0;font-weight:400;cursor:pointer;padding:4px 0}
+.shoprow input[type=checkbox]{width:30px;height:30px}
+.shoprow label span{min-width:0;overflow-wrap:anywhere}.shoprow b{font-size:18px}.shoprow em{font-style:normal;font-weight:700;color:var(--brand);margin-inline-start:6px}
+.shoprow small{display:block;font-size:13px;color:var(--soft)}
+.shoprow.on b,.shoprow.on em{text-decoration:line-through;color:var(--soft)}
 #toast{position:fixed;inset:auto 16px calc(80px + env(safe-area-inset-bottom));max-width:500px;margin:auto;background:#18211f;color:#fff;padding:12px 16px;border-radius:8px;z-index:9;border:0}
 #toast.bad{background:var(--red)}
 .login{max-width:420px;margin:5vh auto 0;text-align:center;display:grid;gap:18px;justify-items:center}
@@ -182,6 +191,16 @@ select.mini{width:auto;min-height:36px;border-radius:18px;font-size:14px;padding
 .ob{display:flex;gap:8px;margin-bottom:8px}.ob button{min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--brand);padding:0 16px;font-weight:600}
 .ob .pill{flex:1;background:var(--brand);border-color:var(--brand);color:#fff;display:flex;gap:6px;align-items:center;justify-content:center}.ob .pill svg{width:20px;height:20px}.ob .soft.on{background:var(--tint);border-color:var(--brand);flex:1;font-size:14px}.ob .soft:last-child{margin-inline-start:auto;white-space:nowrap}.btn svg{width:20px;height:20px}
 .item.lv-r{border-inline-start:7px solid #b3261e}.item.lv-o{border-inline-start:7px solid #e08a00}.item.lv-y{border-inline-start:7px solid #d9b800}.item.lv-g{border-inline-start:7px solid #2e8b47}
+.dlv{margin-bottom:12px}@media(min-width:700px){.dlv{grid-template-columns:repeat(4,1fr)}}
+.dtop{display:grid;gap:12px;margin-bottom:12px}@media(min-width:700px){.dtop:has(.dring){grid-template-columns:auto 1fr}}
+.dring{display:flex;gap:16px;align-items:center}
+.ring{width:96px;height:96px;flex:none;border-radius:50%;background:conic-gradient(#2e8b47 calc(var(--p)*1%),#e8ecea 0);display:grid;place-items:center}
+.ring span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.dgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}@media(min-width:700px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dgrid>*{min-width:0}.dbody{display:grid;gap:9px;margin-top:10px}.dbody>*{min-width:0}
+.hb{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.hb span{overflow-wrap:anywhere;line-height:1.25}.hb i{display:flex;height:16px;background:#eef1f3;border-radius:4px;overflow:hidden}.hb u{display:block;height:100%}.hb b{min-width:32px;font-variant-numeric:tabular-nums}.hb small{font-weight:400;color:var(--soft)}
+.cg{background:#2e8b47}.co{background:#e08a00}.cr{background:#b3261e}.cb{background:var(--brand2)}
 .lvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lvs button{border:2px solid transparent;border-radius:12px;padding:8px 12px;text-align:start;font-weight:600}.lvs b{display:block;font-size:28px;line-height:1.1}.lvs button[aria-pressed=true]{border-color:currentColor}
 .lvs .lv-r,.tg-r{background:#fdecea;color:#b3261e}.lvs .lv-o,.tg-o{background:#fff1dc;color:#8a5200}.lvs .lv-y,.tg-y{background:#fff8d1;color:#6f5b00}.lvs .lv-g,.tg-g{background:#e5f4e8;color:#1f6b35}
 .fold{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:8px}.fold summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer}.fold summary::after{content:'+';font-size:22px}.fold[open] summary::after{content:'−'}.fold[open]{padding-bottom:12px}
@@ -414,25 +433,48 @@ function needBox(t) {
 const onMyList = t => S.me.mgr || ((S.me.helper || t.forMe) && (t.kind !== 'event' || t.todo));
 const needTasks = () => S.tasks.filter(t => isOpen(t) && t.can && onMyList(t) && (t.need || []).length).sort(byWork);
 const shopAll = () => (S.shop || []).map(x => ({ ...x, shop: true })).concat(needTasks().flatMap(t => t.need.map(x => ({ ...x, task: t }))));
-const needCount = () => shopAll().filter(x => !x.done).length;
-// כל מה שצריך, במקום אחד: קניות לפי ספק, בעלי מקצוע, וכלים להביא
-function shopGroups(L) {
-  const buy = L.filter(x => x.k === 'buy'), sups = [...new Set(buy.map(x => x.s || ''))].sort((a, b) => (!a) - (!b) || a.localeCompare(b, 'he'));
-  return sups.map(s => [s ? 'לקנות: ' + s : 'לקנות (עוד בלי ספק)', buy.filter(x => (x.s || '') === s)])
-    .concat([['בעלי מקצוע להזמין', L.filter(x => x.k === 'pro')], ['להביא כלי או ציוד', L.filter(x => x.k === 'bring')]]).filter(g => g[1].length);
+const needCount = () => shopAll().filter(x => !isDone(x)).length;
+// כל מה שצריך, במקום אחד: בחנות לפי נושא, ואחרי הקנייה לפי תקלה
+const TOPICS = [
+  ['חשמל ותאורה', 'נורה נורות נורת לד= שקע שקעים תקע מפסק כבל חוט חשמל פנס סוללה סוללות בטרי נתיך איזולירבנד תאורה ניאון פלורסנט שנאי פעמון'],
+  ['מיזוג', 'מזגן מזגנים מסנן פילטר שלט מיזוג'],
+  ['אינסטלציה', 'ברז ברזים צינור צינורות סיפון ניאגרה אסלה כיור מקלחת אטם אטמים טפלון ביוב מצוף דוד= אינסטל סיליקון'],
+  ['דלתות, מנעולים וריהוט', 'דלת מנעול מפתח צילינדר ידית ציר צירים בריח מחזיר כיסא כסא שולחן ארון מדף וילון תריס חלון זכוכית'],
+  ['צבע ובניין', 'צבע מברשת רולר שפכטל טיט מלט גבס אריח קרמיקה שיוף'],
+  ['ברגים ודבקים', 'בורג ברגים בורגי דיבל דיבלים מסמר אום= אומים דבק סלוטייפ אזיקון אזיקונים זוויתן מתלה'],
+  ['מחשבים ומשרד', 'מחשב מקלדת עכבר מסך מדפסת טונר דיו= ראוטר נתב דפים טושים'],
+  ['ניקיון', 'סבון נייר טואלט מגבת מטאטא מגב דלי= אקונומיקה שקיות שקית פח= ניקוי מטליות כפפות'],
+];
+function topicOf(x) {
+  for (const w of String(x.t).split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) for (const v of [w, w.replace(/^[והלב]/, '')]) {
+    const hit = TOPICS.find(([, keys]) => keys.split(' ').some(k => k.endsWith('=') ? v === k.slice(0, -1) : v.startsWith(k)));
+    if (hit) return hit[0];
+  }
+  // אין מילה מוכרת: לפי סוג התקלה
+  const type = x.task ? String((S.types.find(t => t.id === x.task.typeId) || {}).name || '') : '';
+  const t = type && TOPICS.find(([n]) => n.includes(type) || type.includes(n.split(/[ ,]/)[0]));
+  return t ? t[0] : 'שונות';
 }
-// אותם פריטים, מקובצים לפי המשימה שבשבילה רצו אותם
+const isDone = x => V.tick && x.id in V.tick ? V.tick[x.id] : !!x.done;
+// מה שסומן עכשיו (או היום) נשאר ברשימה, כדי שרואים מה כבר בעגלה ואפשר לבטל
+const inList = x => !isDone(x) || !!(V.seen || {})[x.id] || (!!x.shop && x.doneAt === today());
+const open1 = L => L.filter(x => !isDone(x));
+function shopGroups(L) {
+  const buy = L.filter(x => x.k === 'buy');
+  return TOPICS.map(t => t[0]).concat('שונות').map(n => [n, buy.filter(x => topicOf(x) === n)])
+    .concat([['להביא מהמחסן', L.filter(x => x.k === 'bring')], ['בעלי מקצוע להזמין', L.filter(x => x.k === 'pro')]]).filter(g => g[1].length);
+}
+// אותם פריטים, לפי התקלה שבשבילה רצו אותם
 function shopTasks(L) {
-  const free = L.filter(x => !x.task);
+  const free = L.filter(x => !x.task && inList(x));
   return needTasks().map(t => [t, L.filter(x => x.task && x.task.id === t.id)]).filter(g => g[1].length).concat(free.length ? [[null, free]] : []);
 }
-const shopLine = x => x.t + (x.q ? ', ' + x.q : '') + (x.k !== 'buy' && x.s ? ' (' + x.s + ')' : '') + (x.task ? ` (#${x.task.id} ${x.task.title})` : '');
-function needText() { return shopGroups(shopAll().filter(x => !x.done)).map(([name, l]) => name + ':\n' + l.map(x => '• ' + shopLine(x)).join('\n')).join('\n\n'); }
-function shopRow(x, inTask) {
-  const ids = x.shop ? `data-item="${x.id}"` : `data-id="${x.task.id}" data-item="${x.id}"`;
-  return `<div style="padding:8px 0;border-top:1px solid #e5e7eb"><div class="row" style="flex-wrap:nowrap"><label class="ck sp"><input type="checkbox" data-ch="${x.shop ? 'shopDone' : 'need'}" ${ids}${x.done ? ' checked' : ''}><span${x.done ? ' style="text-decoration:line-through;color:#6b7280"' : ''}>${esc(x.t)}${x.q ? ` <b>${esc(x.q)}</b>` : ''}</span></label><button type="button" class="link" data-do="${x.shop ? 'shopDel' : 'needDel'}" ${ids} aria-label="מחיקת ${esc(x.t)}">מחיקה</button></div>
-    ${inTask ? `<p class="mut">${x.k === 'buy' ? 'לקנות' : x.k === 'pro' ? 'להזמין בעל מקצוע' : 'להביא'}</p>` : ''}${x.task && !inTask ? `<button type="button" class="link" data-do="open" data-id="${x.task.id}">תקלה #${x.task.id} ${esc(x.task.title)}${x.task.locText ? ' · ' + esc(x.task.locText) : ''}</button>` : ''}
-    ${x.done ? '' : `<select data-ch="${x.shop ? 'shopSup' : 'needSup'}" ${ids} aria-label="ספק עבור ${esc(x.t)}">${opt('', x.k === 'pro' ? 'את מי להזמין?' : 'מאיזה ספק?', x.s || '')}${[...new Set((S.sups || []).concat(x.s || []))].filter(Boolean).map(s => opt(s, s, x.s || '')).join('')}</select>`}</div>`;
+const shopLine = x => x.t + (x.q ? ', ' + x.q : '') + (x.s ? ' (' + x.s + ')' : '') + (x.task ? ` (#${x.task.id} ${x.task.title}${x.task.locText ? ', ' + x.task.locText : ''})` : '');
+function needText() { return shopGroups(open1(shopAll())).map(([name, l]) => name + ':\n' + l.map(x => '☐ ' + shopLine(x)).join('\n')).join('\n\n'); }
+function shopRow(x, view) {
+  const ids = x.shop ? `data-item="${x.id}"` : `data-id="${x.task.id}" data-item="${x.id}"`, done = isDone(x);
+  const sub = [view === 'task' ? (done ? 'סומן' : x.k === 'pro' ? 'להזמין בעל מקצוע' : x.k === 'bring' ? 'להביא מהמחסן' : 'עוד לא נקנה') : x.task ? `#${x.task.id} ${x.task.title}${x.task.locText ? ' · ' + x.task.locText : ''}` : 'בלי תקלה', x.s].filter(Boolean).join(' · ');
+  return `<div class="shoprow${done ? ' on' : ''}"><label><input type="checkbox" data-ch="buyTick" ${ids} data-shop="${x.shop ? 1 : ''}"${done ? ' checked' : ''}><span><b>${esc(x.t)}</b>${x.q ? ` <em>${esc(x.q)}</em>` : ''}<small>${esc(sub)}</small></span></label>${V.shopEdit ? `<div class="row"><select class="sp" data-ch="${x.shop ? 'shopSup' : 'needSup'}" ${ids} aria-label="ספק עבור ${esc(x.t)}">${opt('', x.k === 'pro' ? 'את מי להזמין?' : 'מאיזה ספק?', x.s || '')}${[...new Set((S.sups || []).concat(x.s || []))].filter(Boolean).map(n => opt(n, n, x.s || '')).join('')}</select><button type="button" class="link" data-do="${x.shop ? 'shopDel' : 'needDel'}" ${ids} aria-label="מחיקת ${esc(x.t)}">מחיקה</button></div>` : ''}</div>`;
 }
 const group = (title, l, more) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span>${more || ''}</div><div class="list">${l.map(item).join('')}</div>` : '');
 const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls || ''}" data-do="${act}" data-k="${esc(k)}" aria-pressed="${String(k) === String(cur)}">${esc(txt)}</button>`;
@@ -491,7 +533,9 @@ const SCREEN = {
     const k = R.kpi, tb = (h, rows, none) => (rows.length ? `<div class="card over"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${none}</p>`);
     const sec = (t, why, body) => `<details class="fold" data-d="${esc(t)}"${(V.dopen || {})[t] ? ' open' : ''}><summary>${t}</summary><p class="mut" style="margin:0 0 8px">${why}</p>${body}</details>`;
     const mx = Math.max(1, ...R.weeks.map(w => w.fault + w.rec + w.event)), W = R.weeks.slice(-26);
-    return head + (S.me.mgr ? '<button type="button" class="btn sec" style="margin-bottom:12px" data-do="weekly">שליחת סטטוס שבועי למייל שלי</button>' : '') + repList(R)
+    const rt = V.repTab || '', tabs2 = `<div class="chips" style="margin:10px 0 12px">${chip('repTab', '', rt, 'דשבורד')}${chip('repTab', 'list', rt, 'רשימה וייצוא לאקסל')}</div>`;
+    if (!rt) return head + tabs2 + dashBox(R);
+    return head + tabs2 + (S.me.mgr ? '<button type="button" class="btn sec" style="margin-bottom:12px" data-do="weekly">שליחת סטטוס שבועי למייל שלי</button>' : '') + repList(R)
       + '<div class="sec"><h2>פירוט נוסף</h2></div>'
       + sec('סינון לפי סוג, מקום ומטפל', 'מה שנבחר כאן משפיע על הריבועים, על הרשימה ועל הקובץ.', repFilters(R))
       + sec('זמני טיפול ועלויות', 'בשעות עבודה, בלי תקלות סכנה.', `<div class="kpis"><div><b>${k.opened}</b>נפתחו</div><div><b>${k.done}</b>בוצעו</div><div><b>${k.open}</b>פתוחות כעת</div><div><b>${k.over}</b>באיחור כעת</div><div><b>${k.onTime === null ? '–' : k.onTime + '%'}</b>בוצעו בזמן</div><div><b>${dur(k.resp)}</b>זמן תגובה ממוצע</div><div><b>${dur(k.work)}</b>זמן טיפול ממוצע</div><div><b>${dur(k.wait)}</b>זמן המתנה ממוצע</div><div><b>${dur(k.total)}</b>מפתיחה עד ביצוע</div><div><b>${nis(k.cost)}</b>עלות תקלות</div></div>`)
@@ -711,6 +755,7 @@ sheet.addEventListener('close', () => { if (!sheet.open) { micStop(); camStop();
 function drawSheet() {
   const s = V.sheet; if (!s) return;
   const [title, body] = SHEET[s.k](s), y = sheet.scrollTop;
+  sheet.className = s.k === 'needs' ? 'wide' : '';
   sheet.innerHTML = `<div class="sh"><button data-do="close" aria-label="סגירה">${I.x}</button><h2>${title}</h2></div><div class="sb">${body}</div>`;
   sheet.scrollTop = y;
   if (s.k === 'task') photos(s);
@@ -793,13 +838,24 @@ const SHEET = {
   defect: () => ['תקלה שנמצאה בבדיקה', faultForm(V.draft)],
   expNo: s => ['דחיית ההוצאה', frm('fExpNo', area('note', 'סיבה', '', 'required'), 'דחייה', 'red')],
   needs() {
-    const L = shopAll(), done = L.filter(x => x.done);
-    const add = S.shop ? `<div class="card stack"><h3>הוספה לרשימה</h3>${frm('fShop', sel('kind', 'סוג', opt('buy', 'לקנות', 'buy') + opt('pro', 'להזמין בעל מקצוע', 'buy')) + `<div class="f"><label for="i_shop">מה צריך?</label><textarea id="i_shop" name="add" rows="2" required placeholder="למשל: סוללות AA, וילון לבית המדרש, אינסטלטור"></textarea>${micBtn('i_shop')}</div>` + inp('q', 'כמות או מידות (לא חובה)', '', 'placeholder="10 יחידות, או רוחב 200 גובה 150"') + inp('sup', 'ספק או בעל מקצוע (לא חובה)', '', 'list="suplist"') + `<datalist id="suplist">${(S.sups || []).map(s => `<option value="${esc(s)}">`).join('')}</datalist>`, 'הוספה', 'alt')}</div>` : '';
-    const open = L.filter(x => !x.done), views = open.length ? `<div class="chips"><button type="button" class="chip" data-do="shopView" data-k="" aria-pressed="${!V.byTask}">לפי ספק</button><button type="button" class="chip" data-do="shopView" data-k="1" aria-pressed="${!!V.byTask}">לפי משימה</button></div>` : '';
-    const body = V.byTask
-      ? shopTasks(open).map(([t, l]) => `<div class="card">${t ? `<button type="button" class="link" data-do="open" data-id="${t.id}"><b>#${t.id} ${esc(t.title)}</b></button>${t.locText ? `<p class="mut">${esc(t.locText)}</p>` : ''}` : '<h3>בלי תקלה</h3>'}${l.map(x => shopRow(x, true)).join('')}</div>`).join('')
-      : shopGroups(open).map(([name, l]) => `<div class="card"><h3>${esc(name)}</h3>${l.map(x => shopRow(x)).join('')}</div>`).join('');
-    return ['קניות והזמנות', views + (body || '<div class="empty">אין כרגע מה לקנות או להזמין.</div>') + (body ? '<button type="button" class="btn alt full" data-do="needShare">שליחת הרשימה</button>' : '') + add + (done.length ? `<div class="card"><h3>כבר סומנו</h3>${done.map(x => shopRow(x)).join('')}</div>` : '')];
+    const L = shopAll(), view = V.shopView || '';
+    const now = L.filter(inList), old = L.filter(x => !inList(x) && (view !== 'task' || x.shop));
+    const left = open1(now).length;
+    const chip = (act, k, on, label) => `<button type="button" class="chip" data-do="${act}" data-k="${esc(k)}" aria-pressed="${on}">${esc(label)}</button>`;
+    const views = `<div class="shoptabs">${chip('shopView', '', !view, 'בחנות')}${chip('shopView', 'task', view === 'task', 'אחרי הקנייה: מה לאיזו תקלה')}</div>`;
+    const count = now.length ? `<div><p><b>${left ? 'נשארו ' + left + ' מתוך ' + now.length : 'הכול מסומן'}</b></p><div class="pbar"><i style="width:${Math.round((now.length - left) / now.length * 100)}%"></i></div></div>` : '';
+    let chips = '', body = '';
+    if (view === 'task') {
+      body = shopTasks(L).map(([t, l]) => `<div class="card">${t ? `<h3>#${t.id} ${esc(t.title)}</h3><p class="mut">${esc([t.locText, t.desc].filter(Boolean).join(' · '))}</p><button type="button" class="link" data-do="open" data-id="${t.id}">פתיחת התקלה</button>` : '<h3>בלי תקלה</h3>'}${l.map(x => shopRow(x, 'task')).join('')}</div>`).join('');
+    } else {
+      const G = shopGroups(now), pick = G.some(g => g[0] === V.topic) ? V.topic : '';
+      if (G.length > 1) chips = `<div class="chips">${chip('shopTopic', '', !pick, 'הכול')}${G.map(([n, l]) => chip('shopTopic', n, pick === n, n + ' (' + open1(l).length + ')')).join('')}</div>`;
+      body = G.filter(g => !pick || g[0] === pick).map(([name, l]) => `<div class="card"><h3>${esc(name)}</h3>${l.slice().sort((a, b) => isDone(a) - isDone(b)).map(x => shopRow(x)).join('')}</div>`).join('');
+    }
+    const more = (d, label, inner) => `<details class="card" data-d="${d}"${(V.dopen || {})[d] ? ' open' : ''}><summary><b>${label}</b></summary>${inner}</details>`;
+    const add = S.shop ? more('shopAdd', 'הוספה לרשימה', frm('fShop', sel('kind', 'סוג', opt('buy', 'לקנות', 'buy') + opt('pro', 'להזמין בעל מקצוע', 'buy')) + `<div class="f"><label for="i_shop">מה צריך?</label><textarea id="i_shop" name="add" rows="2" required placeholder="למשל: סוללות AA, וילון לבית המדרש, אינסטלטור"></textarea>${micBtn('i_shop')}</div>` + inp('q', 'כמות או מידות (לא חובה)', '', 'placeholder="10 יחידות, או רוחב 200 גובה 150"') + inp('sup', 'ספק או בעל מקצוע (לא חובה)', '', 'list="suplist"') + `<datalist id="suplist">${(S.sups || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`, 'הוספה', 'alt')) : '';
+    const tools = L.length ? `<div class="row">${left ? '<button type="button" class="btn alt sp" data-do="needShare">שליחת הרשימה</button>' : ''}<button type="button" class="btn alt sp" data-do="shopEdit" aria-pressed="${!!V.shopEdit}">${V.shopEdit ? 'סיום עריכה' : 'עריכה: ספק ומחיקה'}</button></div>` : '';
+    return ['קניות והזמנות', views + count + chips + (body ? `<div class="shopgrid">${body}</div>` : '<div class="empty">אין כרגע מה לקנות או להזמין.</div>') + tools + add + (old.length ? more('shopOld', 'סומנו קודם (' + old.length + ')', old.map(x => shopRow(x)).join('')) : '')];
   },
   day(s) { const E = evOn(s.date), M = msOn(s.date); return [`יום ${DAYS[dow(s.date)]}, ${hebS(s.date)}, ${dShort(s.date)}`, (E.length ? `<div class="list">${E.map(e => `<button class="item${whoCls(e)}" data-do="ev" data-id="${e.id}"><b>${esc(e.name)}</b>${whoTags(e)}<br><span class="mut">${[e.start, e.place, e.ownerName].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')}</div>` : M.length ? '' : '<div class="empty">אין אירועים ביום הזה.</div>') + (M.length ? `<div><h3 style="margin-bottom:6px">אבני דרך</h3><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div></div>` : '') + (S.me.org && s.date >= today() ? `<button class="btn full" data-do="evNew" data-k="${s.date}">אירוע חדש ביום הזה</button>` : '')]; },
   inst: () => ['התקנה בטלפון', /iPhone|iPad/.test(navigator.userAgent) ? '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על כפתור השיתוף, ריבוע עם חץ למעלה.</li><li>בוחרים "הוספה למסך הבית".</li></ol>' : '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות שבפינה.</li><li>בוחרים "התקנת האפליקציה" או "הוספה למסך הבית".</li></ol>'],
@@ -927,6 +983,40 @@ function repList(R) {
   ${L.length > (V.repN || 10) ? `<button type="button" class="btn alt full" data-do="repMore" style="margin-top:10px">עוד ${L.length - (V.repN || 10)}</button>` : ''}
   <button type="button" class="btn full" style="margin-top:10px" data-do="repXlsx"${L.length ? '' : ' disabled'}>ייצוא לאקסל</button>`;
 }
+/* ---------- דשבורד ---------- */
+// שורת גרף: שם, פס, ומספר. parts: [כמות, צבע]
+const hbar = (label, parts, max, val) => `<div class="hb"><span>${esc(label)}</span><i>${parts.map(([n, c]) => (n ? `<u class="${c}" style="width:${100 * n / max}%"></u>` : '')).join('')}</i><b>${val}</b></div>`;
+function dashBox(R) {
+  const all = (R.list || []).filter(x => x.st !== 'cancelled'), k = R.kpi;
+  const panel = (title, body, note) => `<div class="card"><h3>${title}</h3>${note ? `<p class="mut">${note}</p>` : ''}<div class="dbody">${body}</div></div>`;
+  const none = t => `<p class="mut">${t}</p>`;
+  const tiles = `<div class="lvs dlv">${Object.entries(LV).map(([c, t]) => `<button type="button" class="lv-${c}" data-do="dashLv" data-k="${c}"><b>${all.filter(x => lvOf(x) === c).length}</b>${t}</button>`).join('')}</div>`;
+  const kpi = (v, t) => `<div><b>${v}</b>${t}</div>`;
+  const ring = k.onTime === null ? '' : `<div class="ring" style="--p:${k.onTime}" role="img" aria-label="${k.onTime}% בוצעו בזמן"><span>${k.onTime}%</span></div>`;
+  const top = `<div class="dtop">${ring ? `<div class="card dring">${ring}<p><b>בוצעו בזמן</b><br><span class="mut">מתוך מה שבוצע בתקופה</span></p></div>` : ''}<div class="kpis">${kpi(k.opened, 'תקלות נפתחו')}${kpi(k.done, 'בוצעו')}${kpi(dur(k.total), 'ממוצע מפתיחה עד ביצוע')}${kpi(nis(k.cost), 'עלות')}</div></div>`;
+  // תוך כמה זמן בוצעו: בימים של לוח השנה
+  const done = all.filter(x => x.done && x.opened), days = done.map(x => dnum(x.done.slice(0, 10)) - dnum(x.opened.slice(0, 10)));
+  const B = [['באותו יום', 0, 0], ['תוך יום או יומיים', 1, 2], ['3 עד 7 ימים', 3, 7], ['שבוע עד חודש', 8, 30], ['יותר מחודש', 31, 1e9]].map(([t, a, b]) => [t, days.filter(d => d >= a && d <= b).length]);
+  const mB = Math.max(1, ...B.map(x => x[1]));
+  const speed = panel('תוך כמה זמן זה בוצע', done.length ? B.map(([t, n], i) => hbar(t, [[n, i < 2 ? 'cg' : i < 4 ? 'co' : 'cr']], mB, n)).join('') : none('עוד לא בוצעו תקלות בתקופה.'), done.length ? `${done.length} תקלות שנפתחו בתקופה ובוצעו` : '');
+  const T = [['עד שקיבלו', k.resp], ['זמן טיפול', k.work], ['זמן המתנה', k.wait], ['סך הכול עד ביצוע', k.total]].filter(x => x[1] !== null && x[1] !== undefined), mT = Math.max(1, ...T.map(x => x[1]));
+  const times = panel('זמנים ממוצעים', T.length ? T.map(([t, m]) => hbar(t, [[m, 'cb']], mT, dur(m))).join('') : none('אין עדיין נתונים.'), 'בשעות עבודה, בלי תקלות סכנה');
+  // לפי שבוע שבו נפתחו: כמה טופלו וכמה עוד פתוחות
+  const wk = n => n - dow(dstr(n)), W = [];
+  for (let n = wk(dnum(R.from)); n <= dnum(R.to); n += 7) W.push({ n, d: 0, o: 0 });
+  all.forEach(x => { const w = x.opened && W.find(w => w.n === wk(dnum(x.opened.slice(0, 10)))); if (w) w[x.open && x.st !== 'done' ? 'o' : 'd']++; });
+  const WW = W.slice(-26), mW = Math.max(1, ...WW.map(w => w.d + w.o)), step = Math.ceil(WW.length / 6);
+  const weekly = panel('תקלות לפי שבוע', `<div class="weeks">${WW.map((w, i) => `<div title="שבוע ${dShort(dstr(w.n))}: ${w.d + w.o} נפתחו, ${w.d} בוצעו">${w.o ? `<i class="co" style="height:${80 * w.o / mW}%"></i>` : ''}${w.d ? `<i class="cg" style="height:${80 * w.d / mW}%"></i>` : ''}<span>${i % step === 0 ? dShort(dstr(w.n)).split('.').slice(0, 2).join('.') : '&nbsp;'}</span></div>`).join('')}</div><p class="mut key"><i class="cg"></i>בוצעו &nbsp; <i class="co"></i>עוד פתוחות</p>`);
+  const split = (key, title, note) => {
+    const m = {};
+    all.forEach(x => (key === 'who' ? String(x.who || 'בלי מטפל') : String(x[key] || 'לא צוין')).split(', ').forEach(n => { const g = (m[n] = m[n] || { d: 0, o: 0 }); g[x.open && x.st !== 'done' ? 'o' : 'd']++; }));
+    const L = Object.entries(m).sort((a, b) => b[1].d + b[1].o - a[1].d - a[1].o).slice(0, 7), mx = Math.max(1, ...L.map(x => x[1].d + x[1].o));
+    return panel(title, L.length ? L.map(([n, g]) => hbar(n, [[g.d, 'cg'], [g.o, 'co']], mx, g.o ? `${g.d + g.o} <small>(${g.o} פתוחות)</small>` : g.d)).join('') : none('אין תקלות בתקופה.'), note);
+  };
+  const mWa = Math.max(1, ...R.waits.map(x => x.avg));
+  const waits = R.waits.length ? panel('איפה זה נתקע', R.waits.map(x => hbar(x.reason, [[x.avg, 'co']], mWa, `${dur(x.avg)} <small>(${x.n})</small>`)).join(''), 'זמן המתנה ממוצע לפי סיבה') : '';
+  return tiles + top + `<div class="dgrid">${speed}${times}${weekly}${split('type', 'לפי סוג')}${split('place', 'המקומות עם הכי הרבה תקלות')}${split('who', 'לפי מטפל')}${waits}</div>`;
+}
 /* קובץ xlsx אמיתי בלי ספרייה: כמה קובצי XML בתוך zip לא דחוס */
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 function zip(files) {
@@ -954,7 +1044,7 @@ function xlsx(rows) {
     if (typeof v === 'number') return `<c r="${ref}"${r ? '' : ' s="1"'}><v>${v}</v></c>`;
     if (v === '' || v == null) return '';
     return `<c r="${ref}" t="inlineStr"${r ? '' : ' s="1"'}><is><t xml:space="preserve">${x(v ?? '')}</t></is></c>`; };
-  const widths = [8, 17, 16, 20, 40, 12, 18, 16, 16, 17, 24, 17, 17, 10, 24];
+  const widths = [8, 12, 17, 16, 20, 40, 12, 18, 16, 16, 17, 24, 17, 17, 10, 24];
   const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const last = col(rows[0].length - 1) + rows.length;
   return zip([
@@ -968,8 +1058,8 @@ function xlsx(rows) {
 }
 function repXlsx() {
   const d = s => (s ? { date: s } : ''), L = V.rep.list.filter(repMatch);
-  const rows = [['מספר', 'נפתח', 'סוג', 'מקום', 'תיאור', 'דחיפות', 'סטטוס', 'מטפל', 'דיווח', 'יעד סיום', 'מה יש בתאריך', 'בוצע', 'נסגר', 'עלות בש״ח', 'סיבת ביטול']]
-    .concat(L.map(x => [x.id, d(x.opened), x.type, x.place, x.desc, x.urg, x.status, x.who, x.reporter, d(x.due), x.why, d(x.done), d(x.closed), x.cost || 0, x.cancel]));
+  const rows = [['מספר', 'מצב', 'נפתח', 'סוג', 'מקום', 'תיאור', 'דחיפות', 'סטטוס', 'מטפל', 'דיווח', 'יעד סיום', 'מה יש בתאריך', 'בוצע', 'נסגר', 'עלות בש״ח', 'סיבת ביטול']]
+    .concat(L.map(x => [x.id, LV[lvOf(x)] || 'בוטלה', d(x.opened), x.type, x.place, x.desc, x.urg, x.status, x.who, x.reporter, d(x.due), x.why, d(x.done), d(x.closed), x.cost || 0, x.cancel]));
   const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(rows)); a.download = 'תקלות ' + today() + '.xlsx';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast('הקובץ ירד לתיקיית ההורדות.');
@@ -995,13 +1085,14 @@ const DO = {
   account: () => openSheet({ k: 'account' }), logout, close: () => { const back = V.sheet && V.sheet.back; if (back) openSheet(back); else closeSheet(); },
   hot() { V.urg = V.urg === '*hot' ? '' : '*hot'; render(); }, showF() { V.showF = !V.showF; if (!V.showF) V.bld = V.type = V.who = V.urg = ''; render(); },
   wfClear() { V.kind = V.bld = V.type = V.who = V.urg = ''; V.showF = false; render(); }, dense() { V.dense = !V.dense; store.set('dense', V.dense ? '1' : ''); render(); },
+  repTab(b) { V.repTab = b.dataset.k; scrollTo(0, 0); render(); }, dashLv(b) { V.f = {}; V.lv = b.dataset.k; V.repN = 10; V.repTab = 'list'; scrollTo(0, 0); render(); },
   repClear() { V.f = {}; V.lv = ''; render(); }, repMore() { V.repN = (V.repN || 10) + 30; render(); }, repXlsx() { repXlsx(); },
   kind(b) { V.kind = b.dataset.k; render(); }, async weekly(b) { b.disabled = true; try { const r = await call('weekly', {}); toast('הסטטוס נשלח אל ' + r.to); } catch (e) { toast(e.message, true); } b.disabled = false; }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
   adminGo(b) { V.tab = 'admin'; V.admin = b.dataset.k; V.log = V.cals = V.pub = null; scrollTo(0, 0); render(); },
   open: b => openTask(b.dataset.id),
   fType(b) { V.draft.typeId = b.dataset.k; redraft(); similar(); }, fDanger(b) { V.draft.danger = b.dataset.k === 'true'; redraft(); }, fWhen(b) { V.draft.when = b.dataset.k; redraft(); }, fNoPhoto() { delete V.draft.photo; redraft(); }, fNoVideo() { delete V.draft.video; redraft(); },
   fVideo() { micStop(); const s = { k: 'rec', back: V.sheet }; openSheet(s); camStart(s); }, camGo, vPlay: b => act(b, async () => { const s = V.sheet, r = await call('photo', { id: tid(), which: 'video' }); s.v = r.data; if (V.sheet === s) drawSheet(); }),
-  needs: () => openSheet({ k: 'needs' }),
+  needs: () => { V.seen = {}; V.topic = ''; V.shopEdit = false; openSheet({ k: 'needs' }); },
   needDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('need', { id: +b.dataset.id, item: b.dataset.item, remove: true }); needRedraw(+b.dataset.id); }),
   sttOff: b => act(b, async () => { if (!confirm('לבטל את התמלול?')) return; await call('gemini', { off: true }); render(); }),
   pubSend: async () => { try { if (navigator.share) await navigator.share({ url: V.pub.url }); else { await navigator.clipboard.writeText(V.pub.url); toast('הקישור הועתק.'); } } catch (e) {} },
@@ -1009,7 +1100,7 @@ const DO = {
   pubOff: b => { if (!confirm('לבטל את הקישור?')) return; act(b, async () => { V.pub = await call('pubLink', { off: true }); render(); }); },
   needShare: async () => { const text = needText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('הרשימה הועתקה.'); } } catch (e) {} },
   shopDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('shop', { item: b.dataset.item, remove: true }); shopRedraw(); }),
-  shopView(b) { V.byTask = !!b.dataset.k; drawSheet(); },
+  shopView(b) { V.shopView = b.dataset.k; drawSheet(); sheet.scrollTop = 0; }, shopTopic(b) { V.topic = b.dataset.k; drawSheet(); }, shopEdit() { V.shopEdit = !V.shopEdit; drawSheet(); },
   byLoc: () => { V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.week = !V.week; V.byLoc = false; render(); },
   mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; if (on && srv) return srvStop(false); micStop(); if (!on) (sttOn() ? srvStart : micStart)(b); },
   join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
@@ -1122,7 +1213,15 @@ const CH = {
   async dPhoto(e) { if (!e.files[0]) return; try { V.sheet.photo = await shrink(e.files[0]); $('#dpv').innerHTML = `<img class="photo" src="${V.sheet.photo}" alt="">`; } catch (x) { toast(x.message, true); } },
   async ck(e) { const s = V.sheet, i = +e.dataset.i, on = e.checked; try { await call('check', { id: tid(), i, d: on }); s.d.task = { ...s.d.task, ...S.tasks.find(t => t.id === s.d.task.id) }; if (V.sheet === s) drawSheet(); } catch (x) { e.checked = !on; toast(x.message, true); } },
   async need(e) { const id = +e.dataset.id; try { await call('need', { id, item: e.dataset.item, done: e.checked }); needRedraw(id); } catch (x) { e.checked = !e.checked; toast(x.message, true); } },
-  async shopDone(e) { try { await call('shop', { item: e.dataset.item, done: e.checked }); shopRedraw(); } catch (x) { e.checked = !e.checked; toast(x.message, true); } },
+  // הסימון מופיע מיד, והשמירה נעשית ברקע
+  async buyTick(e) {
+    const item = e.dataset.item, done = e.checked;
+    (V.tick = V.tick || {})[item] = done; (V.seen = V.seen || {})[item] = 1; shopRedraw();
+    try { await (e.dataset.shop ? call('shop', { item, done }) : call('need', { id: +e.dataset.id, item, done })); }
+    catch (x) { toast(x.message, true); }
+    if (V.tick[item] === done) delete V.tick[item];
+    shopRedraw();
+  },
   async shopSup(e) { try { await call('shop', { item: e.dataset.item, sup: e.value }); shopRedraw(); } catch (x) { toast(x.message, true); } },
   async needSup(e) { const id = +e.dataset.id; try { await call('need', { id, item: e.dataset.item, sup: e.value }); needRedraw(id); } catch (x) { toast(x.message, true); } },
   bellA(e) { if (e.value) $('#i_start').value = e.value; }, bellB(e) { if (e.value) $('#i_end').value = e.value; },
