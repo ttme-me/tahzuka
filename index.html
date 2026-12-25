@@ -204,6 +204,67 @@ select.mini{width:auto;min-height:36px;border-radius:18px;font-size:14px;padding
 .lvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lvs button{border:2px solid transparent;border-radius:12px;padding:8px 12px;text-align:start;font-weight:600}.lvs b{display:block;font-size:28px;line-height:1.1}.lvs button[aria-pressed=true]{border-color:currentColor}
 .lvs .lv-r,.tg-r{background:#fdecea;color:#b3261e}.lvs .lv-o,.tg-o{background:#fff1dc;color:#8a5200}.lvs .lv-y,.tg-y{background:#fff8d1;color:#6f5b00}.lvs .lv-g,.tg-g{background:#e5f4e8;color:#1f6b35}
 .fold{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:8px}.fold summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer}.fold summary::after{content:'+';font-size:22px}.fold[open] summary::after{content:'−'}.fold[open]{padding-bottom:12px}
+.fcs{gap:8px}.fc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.fc.open{border-color:var(--brand2);box-shadow:0 4px 16px rgba(23,66,111,.12)}
+.fch{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:8px;text-align:start;min-height:76px}
+.sq{flex:none;width:58px;min-height:60px;align-self:stretch;border-radius:10px;display:grid;place-content:center;justify-items:center;gap:3px;color:#fff;background:#b3261e}
+.sq i{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:18px}.sq small{font-size:11px;font-weight:700;white-space:nowrap}
+.fc-o .sq{background:#d97b06}.fc-g .sq{background:#23803f}.fc-x .sq{background:#6b7280}
+.fct{flex:1;min-width:0;display:grid;gap:1px}.fct b{font-size:17px;line-height:1.3;overflow-wrap:anywhere}.fct>span{font-size:14px;color:var(--soft);overflow-wrap:anywhere}.fct .pro{color:var(--brand)}
+.flags{display:flex;gap:5px;flex-wrap:wrap}.flags em{font-style:normal;font-size:12px;font-weight:700;border-radius:5px;padding:0 6px;background:var(--grybg);color:var(--gry)}.flags .f-r{background:var(--redbg);color:var(--red)}.flags .f-o{background:var(--orgbg);color:var(--org)}
+.chev{flex:none;width:9px;height:9px;border-inline-end:2px solid #9aa4ae;border-bottom:2px solid #9aa4ae;transform:rotate(45deg);margin-inline-end:6px}.open .chev{transform:rotate(225deg)}
+.fcb{border-top:1px solid var(--line);padding:12px;display:grid;gap:10px}.pre{white-space:pre-wrap}
+.sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:58px;font-size:14px;font-weight:600;padding:4px 2px;display:grid;justify-items:center;align-content:center;line-height:1.15}.st i{font-style:normal;font-size:18px}
+.st[aria-pressed=true]{background:var(--tint);border:2px solid var(--brand);color:var(--brand)}
+.say{display:flex;gap:6px}.say input[type=text]{flex:1;min-width:0}.cam{flex:none;width:48px;min-height:46px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:20px;margin:0;cursor:pointer;position:relative}.cam.on{background:var(--grnbg);border-color:var(--grn)}.cam input{position:absolute;opacity:0;inset:0;width:100%}
+.inl{display:flex;gap:6px;align-items:center;margin:0}.lks{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-size:14px}
+.decide{background:var(--orgbg);border-radius:10px;padding:10px;display:grid;gap:8px}
+.sqrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);gap:6px;overflow-x:auto;padding-bottom:2px}
+.sqb{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:54px;font-size:12px;line-height:1.15;padding:4px 2px;display:grid;justify-items:center;align-content:center}.sqb i{font-style:normal;font-size:18px}.sqb[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.bought{background:var(--grnbg);border-radius:10px;padding:10px;display:grid;gap:4px}
+.shoptabs.eq{grid-template-columns:1fr 1fr}
+.sl{display:flex;gap:10px;align-items:center;min-height:58px;padding:4px 0}.sl input[type=checkbox]{width:30px;height:30px;flex:none}.sl>i{font-style:normal;font-size:20px;flex:none}
+.sl .nm{flex:1;min-width:0;overflow-wrap:anywhere;display:grid}.sl b{font-size:17px}.sl em{flex:none;font-style:normal;font-size:13px;font-weight:700;background:var(--tint);color:var(--brand);border-radius:20px;padding:1px 9px}
+.sl .for{font-size:13px;text-align:start;justify-self:start;min-height:0;padding:0}.nohas{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;font-size:12px;min-height:34px;padding:0 9px}.nohas[aria-pressed=true]{background:var(--orgbg);color:var(--org);border-color:var(--org);font-weight:700}
+.shoprow.miss{background:#fffaf0}.row.ed{gap:6px}.card.urg{border:2px solid var(--red)}.card.urg h3{color:var(--red)}.thead{display:block;width:100%;background:none;border:0;text-align:start;padding:0}.thead span{font-size:13px;color:var(--soft)}.subt{font-weight:700;font-size:14px;color:var(--brand);margin-top:8px}
+.hcnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.hcnt div{border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;font-weight:600}.hcnt b{display:block;font-size:26px}.c-g{background:var(--grnbg);color:var(--grn)}.c-o{background:var(--orgbg);color:var(--org)}.c-r{background:var(--redbg);color:var(--red)}.c-b{background:var(--bluebg);color:var(--blue)}
+.hr{display:block;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-inline-start:6px solid #b3261e;border-radius:10px;padding:8px 10px;margin-bottom:6px}.hr-o{border-inline-start-color:#d97b06}.hr-g{border-inline-start-color:#23803f}.hr span{display:block;font-size:13px;color:var(--soft)}.hrow summary{min-height:40px}
+@media print{.noprint{display:none!important}#printArea table{width:100%;border-collapse:collapse;font-size:12px}#printArea td,#printArea th{border:1px solid #999;padding:3px 5px;text-align:start}}
+/* תצוגה צפופה: שורות נמוכות */
+.fcs{gap:4px}#main:has(.sqrow) .sec{margin:10px 0 4px}#main:has(.sqrow) .stack{gap:6px}#main:has(.sqrow) .stack .chip{min-height:34px;padding-block:2px;font-size:13.5px}#main:has(.sqrow) .stack .btn.full{min-height:40px;padding-block:6px}#main:has(.sqrow) .stack select{min-height:34px;padding-block:2px}.fc{border-radius:10px}.fch{gap:8px;padding:3px;padding-inline-end:6px;min-height:50px}
+.sq{width:44px;min-height:44px;border-radius:7px;gap:1px}.sq i{width:22px;height:22px;font-size:13px}.sq small{font-size:9.5px;line-height:1.1}
+.fct{gap:0}.fct b{font-size:15.5px;line-height:1.25}.fct>span{font-size:12.5px;line-height:1.3}
+.fc:not(.open) .fct b,.fc:not(.open) .fct>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc:not(.open) .fct .pro{display:none}.flags{gap:4px}.fc:not(.open) .fct>.flags{display:flex;position:absolute;inset-inline-end:26px;top:4px}.flags em{font-size:10.5px;line-height:15px;padding:0 5px}
+.fc{position:relative}.fc:not(.open) .fct:has(.flags) b{padding-inline-end:92px}
+.chev{width:7px;height:7px}
+.sqrow{grid-auto-columns:minmax(max-content,1fr);gap:4px}.sqb{display:flex;gap:4px;align-items:center;justify-content:center;min-height:34px;padding:2px 8px;border-radius:8px;white-space:nowrap}.sqb i{font-size:14px}
+.sl{min-height:42px;gap:8px;padding:2px 0}.sl input[type=checkbox]{width:24px;height:24px}.sl>i{font-size:16px}.sl b{font-size:15.5px}.sl small{font-size:12px;line-height:1.3}.sl .for{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.3}
+.nohas{min-height:28px;font-size:11.5px;padding:0 7px}.shoprow{padding:1px 0}
+.hr{padding:4px 8px;margin-bottom:3px;border-inline-start-width:5px}.hr b,.hr span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hr b{font-size:15px}.hr span{font-size:12px}
+.hcnt{gap:4px;margin:4px 0}.hcnt div{padding:3px;font-size:12px}.hcnt b{font-size:20px}
+@media(max-width:600px){
+.hin{padding:4px 12px}.hin img{height:32px}.hin h1{font-size:14.5px}.hin h1 small{display:none}.hbtn{min-width:38px;min-height:38px}
+main{padding:8px 10px calc(84px + env(safe-area-inset-bottom))}nav button{min-height:50px;padding:5px 2px 4px}
+main h2{font-size:16.5px}main .chip{min-height:34px;padding:2px 10px;font-size:14px;border-radius:8px}main .chips{gap:5px}
+main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:38px;padding:4px 8px}
+#main form.stack,#main .stack{gap:7px}#main form .g2{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lks{font-size:13px;gap:4px 8px;flex-wrap:nowrap;white-space:nowrap}
+.st{min-height:46px;font-size:13px}.st i{font-size:15px}.fcb{padding:8px;gap:7px}.fcb .btn{min-height:38px;padding-block:4px}.cam{min-height:38px;width:42px}
+#main:has(.sqrow) .stack .btn.full{min-height:36px;padding-block:3px}#main:has(.sqrow) .row select{flex:1;min-width:110px}
+}
+@media(max-width:600px){
+#sheet:is([data-k=buy],[data-k=needs],[data-k=hist]) .sh{padding-block:4px}#sheet:is([data-k=buy],[data-k=needs],[data-k=hist]) .sh h2{font-size:15.5px}
+#sheet:is([data-k=buy],[data-k=needs],[data-k=hist]) .sb{padding:8px 10px}
+#sheet:is([data-k=buy],[data-k=needs]) .chip{min-height:32px;padding:1px 9px;font-size:13.5px}#sheet:is([data-k=buy],[data-k=needs]) :is(.chips,.shoptabs){gap:5px}
+#sheet:is([data-k=buy],[data-k=needs]) .card{padding:6px 10px}#sheet[data-k=needs] .card h3{font-size:15px}#sheet[data-k=needs] :is(.shopgrid,.sb){gap:6px}
+#sheet[data-k=buy] :is(input:not([type=file]),select,.btn){min-height:36px;padding-block:3px}#sheet[data-k=buy] .stack{gap:6px}#sheet[data-k=buy] label{margin-bottom:0}
+}
+.sl,.shhead{display:grid;grid-template-columns:34px minmax(0,1.15fr) minmax(0,1fr) 42px 56px;gap:6px;align-items:center}
+.sl{min-height:46px;padding:2px 0}.sl input[type=checkbox]{width:28px;height:28px;justify-self:center}.sl label{margin:0;cursor:pointer;align-self:stretch;display:flex;align-items:center;overflow-wrap:anywhere}
+.sl b{font-size:16px;line-height:1.2}.sl .dt{font-size:13px;line-height:1.25;color:var(--soft);font-weight:400}.sl em{justify-self:center;text-align:center;font-size:14px;line-height:1.15;padding:2px 6px;border-radius:8px}.sl em:empty{background:none}
+.sl .nohas{justify-self:stretch;padding:0 2px}.shoprow.on .dt{text-decoration:line-through}.shoprow.on{opacity:.65}
+.shhead{font-size:12px;font-weight:700;color:var(--soft);padding:0 7px}.shhead span:nth-child(4){text-align:center}
+#sheet[data-k=needs] .shopgrid{grid-template-columns:minmax(0,1fr)}#sheet[data-k=needs] .card{padding:0 6px 2px}#sheet[data-k=needs] .card h3{background:var(--tint);color:var(--brand);margin:0 -6px;padding:4px 10px;border-radius:10px 10px 0 0}
 #printArea{display:none}
 @media print{body.printing>*:not(#printArea){display:none!important}body.printing{background:#fff}body.printing #printArea{display:block;color:#000}.rpage{break-after:page}.rpage:last-child{break-after:auto}}
 </style>
@@ -436,23 +497,27 @@ const shopAll = () => (S.shop || []).map(x => ({ ...x, shop: true })).concat(nee
 const needCount = () => shopAll().filter(x => !isDone(x)).length;
 // כל מה שצריך, במקום אחד: בחנות לפי נושא, ואחרי הקנייה לפי תקלה
 const TOPICS = [
-  ['חשמל ותאורה', 'נורה נורות נורת לד= שקע שקעים תקע מפסק כבל חוט חשמל פנס סוללה סוללות בטרי נתיך איזולירבנד תאורה ניאון פלורסנט שנאי פעמון'],
-  ['מיזוג', 'מזגן מזגנים מסנן פילטר שלט מיזוג'],
-  ['אינסטלציה', 'ברז ברזים צינור צינורות סיפון ניאגרה אסלה כיור מקלחת אטם אטמים טפלון ביוב מצוף דוד= אינסטל סיליקון'],
-  ['דלתות, מנעולים וריהוט', 'דלת מנעול מפתח צילינדר ידית ציר צירים בריח מחזיר כיסא כסא שולחן ארון מדף וילון תריס חלון זכוכית'],
-  ['צבע ובניין', 'צבע מברשת רולר שפכטל טיט מלט גבס אריח קרמיקה שיוף'],
-  ['ברגים ודבקים', 'בורג ברגים בורגי דיבל דיבלים מסמר אום= אומים דבק סלוטייפ אזיקון אזיקונים זוויתן מתלה'],
-  ['מחשבים ומשרד', 'מחשב מקלדת עכבר מסך מדפסת טונר דיו= ראוטר נתב דפים טושים'],
-  ['ניקיון', 'סבון נייר טואלט מגבת מטאטא מגב דלי= אקונומיקה שקיות שקית פח= ניקוי מטליות כפפות'],
+  ['חשמל', 'נורה נורות נורת לד= שקע שקעים תקע מפסק כבל חוט חשמל חשמלאי פנס סוללה סוללות בטרי נתיך איזולירבנד תאורה ניאון פלורסנט שנאי פעמון', '⚡'],
+  ['מיזוג', 'מזגן מזגנ מסנן מסננ פילטר שלט מיזוג', '❄️'],
+  ['אינסטלציה', 'ברז צינור סיפון ניאגרה אסלה כיור מקלחת אטם אטמים טפלון ביוב מצוף דוד= אינסטלטור אינסטלציה סיליקון מים= נזילה', '🚰'],
+  ['דלתות וחלונות', 'דלת מנעול מנעולים צילינדר ידית בריח מחזיר תריס חלון זכוכית וילון וילונ מפתח=', '🚪'],
+  ['פרזול', 'בורג ברגים ברגי דיבל דיבלים מסמר אום= אומים זוויתן זווית זוויות ציר צירים מתלה אזיקון אזיקונים דבק סלוטייפ פרזול', '🔩'],
+  ['צבע', 'צבע מברשת רולר שפכטל טיט מלט גבס אריח קרמיקה שיוף', '🎨'],
+  ['ניקיון', 'סבון נייר טואלט מגבת מטאטא מגב דלי= אקונומיקה שקיות שקית פח= ניקוי ניקיון מטליות כפפות', '🧹'],
+  ['ריהוט', 'כיסא כסא כיסאות שולחן ארון ארונות מגירה מגירות ספסל מדף מדפים כוננית', '🪑'],
+  ['כלי עבודה', 'מקדח מקדחה פטיש מברגה מפתחות= סולם מסור', '🧰'],
+  ['מחשבים', 'מחשב מקלדת עכבר מסך= מדפסת טונר דיו= ראוטר נתב', '💻'],
 ];
+// מילה מתאימה רק עם סיומת רבים או סמיכות, כדי ש"השקעה" לא תיחשב "שקע"
+const wordHit = (v, k) => (k.endsWith('=') ? v === k.slice(0, -1) : v.startsWith(k) && ['', 'ים', 'ות', 'י', 'ת', 'ם', 'ן'].includes(v.slice(k.length)));
 function topicOf(x) {
-  for (const w of String(x.t).split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) for (const v of [w, w.replace(/^[והלב]/, '')]) {
-    const hit = TOPICS.find(([, keys]) => keys.split(' ').some(k => k.endsWith('=') ? v === k.slice(0, -1) : v.startsWith(k)));
+  if (x.tp) return x.tp;
+  for (const w of String(x.t).split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) for (const v of [w, w.replace(/^[והלבמ]/, '')]) {
+    const hit = TOPICS.find(([, keys]) => keys.split(' ').some(k => wordHit(v, k)));
     if (hit) return hit[0];
   }
-  // אין מילה מוכרת: לפי סוג התקלה
   const type = x.task ? String((S.types.find(t => t.id === x.task.typeId) || {}).name || '') : '';
-  const t = type && TOPICS.find(([n]) => n.includes(type) || type.includes(n.split(/[ ,]/)[0]));
+  const t = type && TOPICS.find(([n]) => n.includes(type) || type.includes(n.split(' ')[0]));
   return t ? t[0] : 'שונות';
 }
 const isDone = x => V.tick && x.id in V.tick ? V.tick[x.id] : !!x.done;
@@ -471,11 +536,6 @@ function shopTasks(L) {
 }
 const shopLine = x => x.t + (x.q ? ', ' + x.q : '') + (x.s ? ' (' + x.s + ')' : '') + (x.task ? ` (#${x.task.id} ${x.task.title}${x.task.locText ? ', ' + x.task.locText : ''})` : '');
 function needText() { return shopGroups(open1(shopAll())).map(([name, l]) => name + ':\n' + l.map(x => '☐ ' + shopLine(x)).join('\n')).join('\n\n'); }
-function shopRow(x, view) {
-  const ids = x.shop ? `data-item="${x.id}"` : `data-id="${x.task.id}" data-item="${x.id}"`, done = isDone(x);
-  const sub = [view === 'task' ? (done ? 'סומן' : x.k === 'pro' ? 'להזמין בעל מקצוע' : x.k === 'bring' ? 'להביא מהמחסן' : 'עוד לא נקנה') : x.task ? `#${x.task.id} ${x.task.title}${x.task.locText ? ' · ' + x.task.locText : ''}` : 'בלי תקלה', x.s].filter(Boolean).join(' · ');
-  return `<div class="shoprow${done ? ' on' : ''}"><label><input type="checkbox" data-ch="buyTick" ${ids} data-shop="${x.shop ? 1 : ''}"${done ? ' checked' : ''}><span><b>${esc(x.t)}</b>${x.q ? ` <em>${esc(x.q)}</em>` : ''}<small>${esc(sub)}</small></span></label>${V.shopEdit ? `<div class="row"><select class="sp" data-ch="${x.shop ? 'shopSup' : 'needSup'}" ${ids} aria-label="ספק עבור ${esc(x.t)}">${opt('', x.k === 'pro' ? 'את מי להזמין?' : 'מאיזה ספק?', x.s || '')}${[...new Set((S.sups || []).concat(x.s || []))].filter(Boolean).map(n => opt(n, n, x.s || '')).join('')}</select><button type="button" class="link" data-do="${x.shop ? 'shopDel' : 'needDel'}" ${ids} aria-label="מחיקת ${esc(x.t)}">מחיקה</button></div>` : ''}</div>`;
-}
 const group = (title, l, more) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span>${more || ''}</div><div class="list">${l.map(item).join('')}</div>` : '');
 const chip = (act, k, cur, txt, cls) => `<button type="button" class="chip ${cls || ''}" data-do="${act}" data-k="${esc(k)}" aria-pressed="${String(k) === String(cur)}">${esc(txt)}</button>`;
 
@@ -490,23 +550,27 @@ const byDay = L => { const d0 = dnum(today()), day = t => (t.due || '').slice(0,
 const SCREEN = {
   work() {
     const all = S.tasks.filter(onMyList), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
-    const live = all.filter(t => isOpen(t) || t.status === 'done');
-    const uniq = (f, cur) => [...new Set(live.map(f).filter(Boolean).concat(cur ? [cur] : []))].sort((a, b) => a.localeCompare(b, 'he'));
-    const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))], types = uniq(t => (t.kind === 'fault' ? t.title : ''), V.type), whos = uniq(t => t.who, V.who);
+    const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))];
     const isUrgent = t => t.over || t.urgId === 'danger' || t.urgId === 'urgent';
-    const pass = t => (!V.kind || t.kind === V.kind) && (!V.bld || t.locText.split(' · ')[0] === V.bld) && (!V.type || t.title === V.type) && (!V.who || t.who === V.who) && (!V.urg || (V.urg === '*hot' ? isUrgent(t) : t.urgId === V.urg));
-    const L = all.filter(pass).sort(byWork), open = L.filter(isOpen), on = !!(V.kind || V.bld || V.type || V.who || V.urg);
-    const pick = (k, any, vals, label) => `<select data-ch="wf" data-k="${k}" aria-label="${label}">${opt('', any, V[k])}${vals.map(v => opt(v[0], v[1], V[k])).join('')}</select>`;
-    const sel = !!(V.bld || V.type || V.who || (V.urg && V.urg !== '*hot')), shown = V.showF || sel;
-    const filters = `<div class="row wfbar"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="showF" aria-expanded="${!!shown}" aria-pressed="${sel}">סינון</button><button type="button" class="chip" data-do="dense" aria-pressed="${!!V.dense}">תצוגה צפופה</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">שבוע קדימה</button></div>
-      ${shown ? `<div class="g2 wf">${pick('urg', 'כל הדחיפויות', [['*hot', 'דחוף ובאיחור']].concat(S.urg.map(u => [u.id, u.name])), 'סינון לפי דחיפות')}${types.length > 1 || V.type ? pick('type', 'כל הסוגים', types.map(x => [x, x]), 'סינון לפי סוג') : ''}${whos.length > 1 || V.who ? pick('who', 'כל המטפלים', whos.map(x => [x, x]), 'סינון לפי מטפל') : ''}${blds.length > 1 ? pick('bld', 'כל המבנים', blds.map(x => [x, x]), 'סינון לפי מבנה') : ''}</div>` : ''}<div class="row"><span class="mut">${open.length} פתוחות${on ? ' בסינון' : ''}</span>${on ? '<button type="button" class="link" data-do="wfClear">ניקוי הסינון</button>' : ''}</div>`;
+    const recent = t => isOpen(t) || t.status === 'done' || (t.closedAt || '').slice(0, 10) >= dstr(dnum(today()) - 7) && t.status !== 'cancelled';
+    const base = all.filter(t => recent(t) && (!V.kind || t.kind === V.kind) && (!V.bld || (t.locText || '').split(' · ')[0] === V.bld) && (!V.urg || isUrgent(t)));
+    const st = V.st || '', inSt = base.filter(t => stFit(t, st));
+    const tps = [...new Set(base.map(taskTopic))], tp = tps.includes(V.tp) ? V.tp : '';
+    const L = inSt.filter(t => !tp || taskTopic(t) === tp).sort(byWork), open = L.filter(isOpen), shut = L.filter(t => !isOpen(t)).sort((a, c) => ((a.doneAt || a.closedAt) < (c.doneAt || c.closedAt) ? 1 : -1));
+    const n = v => base.filter(t => (v === '' ? isOpen(t) : stFit(t, v)) && (!tp || taskTopic(t) === tp)).length;
+    const row1 = `<div class="sqrow">${[['', '📋', 'הכל'], ['r', '❌', 'לא בוצע'], ['o', '⏳', 'באמצע'], ['g', '✅', 'בוצע'], ['pro', '👷', 'מקצוע']].map(x => sqBtn('fSt', x[0], st, x[1], x[2], n(x[0]))).join('')}</div>`;
+    const row2 = tps.length > 1 ? `<div class="sqrow">${sqBtn('fTp', '', tp, '🔧', 'הכל')}${TOPIC_NAMES().filter(x => tps.includes(x)).map(x => sqBtn('fTp', x, tp, tIcon(x), x)).join('')}</div>` : '';
+    const nc = needCount(), needBtn = S.shop || needTasks().length ? `<button type="button" class="btn full" data-do="needs">🛒 רשימת קניות${nc ? ' (' + nc + ')' : ''}</button>` : '';
+    const more = `<div class="row">${blds.length > 1 ? `<select class="sp" data-ch="wf" data-k="bld" aria-label="סינון לפי מקום">${opt('', '📍 כל המקומות', V.bld)}${blds.map(x => opt(x, x, V.bld)).join('')}</select>` : ''}<button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">שבוע קדימה</button></div>`;
     const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
-    const nc = needCount(), needBtn = S.shop || needTasks().length ? `<button type="button" class="btn alt full" style="margin-bottom:14px" data-do="needs">קניות והזמנות${nc ? ' (' + nc + ')' : ''}</button>` : '';
-    return setup + pendingBox() + needBtn + `<div class="stack">${kinds.length > 2 ? `<div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${filters}</div><div style="height:14px"></div><div class="${V.dense ? 'dense' : ''}">`
-      + (open.length ? '' : `<div class="empty">אין עבודה פתוחה${on ? ' בסינון הזה' : ''}.</div>`)
-      + (V.week ? byDay(open) : V.byLoc ? byPlace(open) : (S.me.care ? byWhen(open.filter(t => t.status !== 'wait')) : group('לטיפול', open.filter(t => t.status !== 'wait'))) + group('ממתין', open.filter(t => t.status === 'wait'))) + group('בוצע, מחכה לאישור המדווח', L.filter(t => t.status === 'done')) + group('נסגרו לאחרונה', L.filter(t => t.status === 'closed').sort((a, c) => (a.closedAt < c.closedAt ? 1 : -1)).slice(0, 15))
-      + '</div>'
-      + (b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
+    const byPlaceC = l => { const m = {}; l.forEach(t => (m[t.locText || 'ללא מיקום'] ||= []).push(t)); return Object.keys(m).sort((a, c) => a.localeCompare(c, 'he', { numeric: true })).map(k => groupC(esc(k), m[k])).join(''); };
+    const faultsFirst = l => l.sort((a, c) => (c.kind === 'fault') - (a.kind === 'fault'));
+    const today1 = faultsFirst(open.filter(t => t.status !== 'wait')), wait1 = faultsFirst(open.filter(t => t.status === 'wait'));
+    return setup + pendingBox() + `<div class="stack">${needBtn}${kinds.length > 2 ? `<div class="chips scroll">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${row1}${row2}${more}</div>`
+      + (L.length ? '' : `<div class="empty">אין כאן כרגע כלום.</div>`)
+      + (V.week ? byDay(open) : V.byLoc ? byPlaceC(open) : groupC('לא בוצע', today1) + groupC('מחכה', wait1))
+      + (st === 'g' || st === 'pro' ? groupC('בוצע בשבוע האחרון', shut) : shut.length ? `<details class="later"><summary>בוצע בשבוע האחרון (${shut.length})</summary>${cards(shut)}</details>` : '')
+      + (S.me.mgr && b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
   },
   report() {
     const d = V.draft, L = S.locs.filter(l => !l.archived);
@@ -533,16 +597,17 @@ const SCREEN = {
     const k = R.kpi, tb = (h, rows, none) => (rows.length ? `<div class="card over"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${none}</p>`);
     const sec = (t, why, body) => `<details class="fold" data-d="${esc(t)}"${(V.dopen || {})[t] ? ' open' : ''}><summary>${t}</summary><p class="mut" style="margin:0 0 8px">${why}</p>${body}</details>`;
     const mx = Math.max(1, ...R.weeks.map(w => w.fault + w.rec + w.event)), W = R.weeks.slice(-26);
-    const rt = V.repTab || '', tabs2 = `<div class="chips" style="margin:10px 0 12px">${chip('repTab', '', rt, 'דשבורד')}${chip('repTab', 'list', rt, 'רשימה וייצוא לאקסל')}</div>`;
+    const rt = V.repTab || '', tabs2 = `<div class="chips noprint" style="margin:10px 0 12px">${chip('repTab', '', rt, 'דשבורד')}${chip('repTab', 'hap', rt, 'מה קרה')}${chip('repTab', 'list', rt, 'רשימה וייצוא לאקסל')}</div>`;
     if (!rt) return head + tabs2 + dashBox(R);
+    if (rt === 'hap') return tabs2 + hapBox();
     return head + tabs2 + (S.me.mgr ? '<button type="button" class="btn sec" style="margin-bottom:12px" data-do="weekly">שליחת סטטוס שבועי למייל שלי</button>' : '') + repList(R)
       + '<div class="sec"><h2>פירוט נוסף</h2></div>'
       + sec('סינון לפי סוג, מקום ומטפל', 'מה שנבחר כאן משפיע על הריבועים, על הרשימה ועל הקובץ.', repFilters(R))
       + sec('זמני טיפול ועלויות', 'בשעות עבודה, בלי תקלות סכנה.', `<div class="kpis"><div><b>${k.opened}</b>נפתחו</div><div><b>${k.done}</b>בוצעו</div><div><b>${k.open}</b>פתוחות כעת</div><div><b>${k.over}</b>באיחור כעת</div><div><b>${k.onTime === null ? '–' : k.onTime + '%'}</b>בוצעו בזמן</div><div><b>${dur(k.resp)}</b>זמן תגובה ממוצע</div><div><b>${dur(k.work)}</b>זמן טיפול ממוצע</div><div><b>${dur(k.wait)}</b>זמן המתנה ממוצע</div><div><b>${dur(k.total)}</b>מפתיחה עד ביצוע</div><div><b>${nis(k.cost)}</b>עלות תקלות</div></div>`)
-      + sec('תקלות שחוזרות', '3 פעמים או יותר באותו מקום בשנה האחרונה. לשקול החלפה במקום עוד תיקון.', tb(['מקום', 'סוג', 'פעמים', 'עלות'], R.repeat.map(x => [esc(x.loc), esc(x.type), x.n, nis(x.cost)]), 'אין תקלות חוזרות.'))
+      + sec('תקלות שחוזרות', '3 פעמים או יותר באותו מקום בשנה האחרונה. לשקול החלפה במקום עוד תיקון.', tb(['מקום', 'סוג', 'פעמים'].concat(S.me.mgr ? ['עלות'] : []), R.repeat.map(x => [esc(x.loc), esc(x.type), x.n].concat(S.me.mgr ? [nis(x.cost)] : [])), 'אין תקלות חוזרות.'))
       + sec('עומס לפי שבוע', 'לפזר עבודות ולתגבר לפני אירועים.', `<div class="card"><div class="weeks">${W.map((w, i) => `<div title="${dShort(w.w)}: ${w.fault} תקלות, ${w.rec} קבועות, ${w.event} אירועים">${['event', 'rec', 'fault'].map(c => (w[c] ? `<i class="k${c[0]}" style="height:${88 * w[c] / mx}%"></i>` : '')).join('')}<span>${i % Math.ceil(W.length / 6) === 0 ? dShort(w.w).split('.').slice(0, 2).join('.') : '&nbsp;'}</span></div>`).join('')}</div><p class="mut key" style="margin-top:8px"><i class="kf"></i>תקלות &nbsp; <i class="kr"></i>קבועות &nbsp; <i class="ke"></i>אירועים</p></div>`)
       + sec('זמן המתנה לפי סיבה', 'איפה התקלות נתקעות: מלאי חלקים, איש מקצוע או אישורים.', tb(['סיבה', 'קריאות', 'המתנה ממוצעת'], R.waits.map(x => [esc(x.reason), x.n, dur(x.avg)]), 'לא היו המתנות בתקופה.'))
-      + sec('לפי מקום', 'החדרים עם הכי הרבה תקלות בתקופה.', tb(['מקום', 'תקלות', 'עלות'], R.places.map(x => [esc(x.loc), x.n, nis(x.cost)]), 'אין תקלות בתקופה.'))
+      + sec('לפי מקום', 'החדרים עם הכי הרבה תקלות בתקופה.', tb(['מקום', 'תקלות'].concat(S.me.mgr ? ['עלות'] : []), R.places.map(x => [esc(x.loc), x.n].concat(S.me.mgr ? [nis(x.cost)] : [])), 'אין תקלות בתקופה.'))
       + sec('לפי סוג', 'כמה תקלות נפתחו מכל סוג וכמה זמן לקח עד הביצוע.', tb(['סוג', 'תקלות', 'זמן ממוצע'], R.types.map(x => [esc(x.type), x.n, dur(x.total)]), 'אין תקלות בתקופה.'))
       + sec('עונתיות', 'סוג תקלה שחוזר באותו חודש. כדאי להוסיף משימה קבועה לפניו.', tb(['סוג', 'חודש', 'תקלות'], R.season.map(x => [esc(x.type), x.month, x.n]), 'עוד אין מספיק נתונים.'))
       + sec('איכות התיקון', 'תקלות שהמדווח החזיר לטיפול.', `<p>${k.reopened === null ? 'אין נתונים בתקופה.' : `${k.reopenedN} מתוך ${k.done} (${k.reopened}%)`}</p>`)
@@ -756,6 +821,7 @@ function drawSheet() {
   const s = V.sheet; if (!s) return;
   const [title, body] = SHEET[s.k](s), y = sheet.scrollTop;
   sheet.className = s.k === 'needs' ? 'wide' : '';
+  sheet.dataset.k = s.k;
   sheet.innerHTML = `<div class="sh"><button data-do="close" aria-label="סגירה">${I.x}</button><h2>${title}</h2></div><div class="sb">${body}</div>`;
   sheet.scrollTop = y;
   if (s.k === 'task') photos(s);
@@ -837,26 +903,6 @@ const SHEET = {
   exp: s => ['הוספת הוצאה', frm('fExp', inp('amount', 'סכום בש״ח', '', 'type="number" step="0.01" min="0.01" inputmode="decimal" required') + inp('desc', 'על מה', '', 'required') + (S.budget && !S.me.mgr ? `<p class="mut">בלי אישור: עד ${nis(S.budget.capCall)} לקריאה, ועוד ${nis(Math.max(0, S.budget.capMonth - S.budget.month))} החודש. מעל זה ההוצאה עוברת לאישור המנהל, ורק אחריו קונים.</p>` : ''), 'שמירה')],
   defect: () => ['תקלה שנמצאה בבדיקה', faultForm(V.draft)],
   expNo: s => ['דחיית ההוצאה', frm('fExpNo', area('note', 'סיבה', '', 'required'), 'דחייה', 'red')],
-  needs() {
-    const L = shopAll(), view = V.shopView || '';
-    const now = L.filter(inList), old = L.filter(x => !inList(x) && (view !== 'task' || x.shop));
-    const left = open1(now).length;
-    const chip = (act, k, on, label) => `<button type="button" class="chip" data-do="${act}" data-k="${esc(k)}" aria-pressed="${on}">${esc(label)}</button>`;
-    const views = `<div class="shoptabs">${chip('shopView', '', !view, 'בחנות')}${chip('shopView', 'task', view === 'task', 'אחרי הקנייה: מה לאיזו תקלה')}</div>`;
-    const count = now.length ? `<div><p><b>${left ? 'נשארו ' + left + ' מתוך ' + now.length : 'הכול מסומן'}</b></p><div class="pbar"><i style="width:${Math.round((now.length - left) / now.length * 100)}%"></i></div></div>` : '';
-    let chips = '', body = '';
-    if (view === 'task') {
-      body = shopTasks(L).map(([t, l]) => `<div class="card">${t ? `<h3>#${t.id} ${esc(t.title)}</h3><p class="mut">${esc([t.locText, t.desc].filter(Boolean).join(' · '))}</p><button type="button" class="link" data-do="open" data-id="${t.id}">פתיחת התקלה</button>` : '<h3>בלי תקלה</h3>'}${l.map(x => shopRow(x, 'task')).join('')}</div>`).join('');
-    } else {
-      const G = shopGroups(now), pick = G.some(g => g[0] === V.topic) ? V.topic : '';
-      if (G.length > 1) chips = `<div class="chips">${chip('shopTopic', '', !pick, 'הכול')}${G.map(([n, l]) => chip('shopTopic', n, pick === n, n + ' (' + open1(l).length + ')')).join('')}</div>`;
-      body = G.filter(g => !pick || g[0] === pick).map(([name, l]) => `<div class="card"><h3>${esc(name)}</h3>${l.slice().sort((a, b) => isDone(a) - isDone(b)).map(x => shopRow(x)).join('')}</div>`).join('');
-    }
-    const more = (d, label, inner) => `<details class="card" data-d="${d}"${(V.dopen || {})[d] ? ' open' : ''}><summary><b>${label}</b></summary>${inner}</details>`;
-    const add = S.shop ? more('shopAdd', 'הוספה לרשימה', frm('fShop', sel('kind', 'סוג', opt('buy', 'לקנות', 'buy') + opt('pro', 'להזמין בעל מקצוע', 'buy')) + `<div class="f"><label for="i_shop">מה צריך?</label><textarea id="i_shop" name="add" rows="2" required placeholder="למשל: סוללות AA, וילון לבית המדרש, אינסטלטור"></textarea>${micBtn('i_shop')}</div>` + inp('q', 'כמות או מידות (לא חובה)', '', 'placeholder="10 יחידות, או רוחב 200 גובה 150"') + inp('sup', 'ספק או בעל מקצוע (לא חובה)', '', 'list="suplist"') + `<datalist id="suplist">${(S.sups || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`, 'הוספה', 'alt')) : '';
-    const tools = L.length ? `<div class="row">${left ? '<button type="button" class="btn alt sp" data-do="needShare">שליחת הרשימה</button>' : ''}<button type="button" class="btn alt sp" data-do="shopEdit" aria-pressed="${!!V.shopEdit}">${V.shopEdit ? 'סיום עריכה' : 'עריכה: ספק ומחיקה'}</button></div>` : '';
-    return ['קניות והזמנות', views + count + chips + (body ? `<div class="shopgrid">${body}</div>` : '<div class="empty">אין כרגע מה לקנות או להזמין.</div>') + tools + add + (old.length ? more('shopOld', 'סומנו קודם (' + old.length + ')', old.map(x => shopRow(x)).join('')) : '')];
-  },
   day(s) { const E = evOn(s.date), M = msOn(s.date); return [`יום ${DAYS[dow(s.date)]}, ${hebS(s.date)}, ${dShort(s.date)}`, (E.length ? `<div class="list">${E.map(e => `<button class="item${whoCls(e)}" data-do="ev" data-id="${e.id}"><b>${esc(e.name)}</b>${whoTags(e)}<br><span class="mut">${[e.start, e.place, e.ownerName].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')}</div>` : M.length ? '' : '<div class="empty">אין אירועים ביום הזה.</div>') + (M.length ? `<div><h3 style="margin-bottom:6px">אבני דרך</h3><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div></div>` : '') + (S.me.org && s.date >= today() ? `<button class="btn full" data-do="evNew" data-k="${s.date}">אירוע חדש ביום הזה</button>` : '')]; },
   inst: () => ['התקנה בטלפון', /iPhone|iPad/.test(navigator.userAgent) ? '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על כפתור השיתוף, ריבוע עם חץ למעלה.</li><li>בוחרים "הוספה למסך הבית".</li></ol>' : '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות שבפינה.</li><li>בוחרים "התקנת האפליקציה" או "הוספה למסך הבית".</li></ol>'],
   account: () => ['החשבון שלי', `<p><b>${esc(S.me.name)}</b><br><span class="mut" dir="ltr">${esc(S.me.email)}</span></p><p>${S.me.mgr ? 'מנהל' : S.me.care ? 'אב בית' : S.me.org ? 'צוות, מארגן אירועים' : 'צוות'}</p>${isApp() ? '' : '<button class="btn alt" data-do="inst">התקנה כאפליקציה בטלפון</button>'}<button class="btn redalt" data-do="logout">יציאה</button>`],
@@ -1230,6 +1276,194 @@ const CH = {
   ruleT(e) { const f = $('#fRule'); ruleRead(f); V.sheet.r.when = { t: e.value, n: 1, u: 'w', start: today(), a: 'vacStart', off: 0, d: 1, m: e.value === 'h' ? 7 : 1 }; drawSheet(); rulePv(); }, ruleW: rulePv,
   schoolT(e) { $('#i_sm').innerHTML = monthOpts(e.value, 1); },
 };
+/* ===================== כרטיסי תקלה (לפי האיפיון) ===================== */
+const LVW = { r: 'לא בוצע', o: 'מחכה', g: 'בוצע', x: 'בוטל' };
+const lvT = t => (t.status === 'cancelled' ? 'x' : !isOpen(t) ? 'g' : t.status === 'wait' ? 'o' : 'r');
+const tIcon = n => (TOPICS.find(x => x[0] === n) || [0, '', '📦'])[2];
+const taskTopic = t => { const a = topicOf({ t: t.kind === 'fault' ? t.title : '' }); return a !== 'שונות' ? a : topicOf({ t: (t.title || '') + ' ' + (t.desc || '') }); };
+const proOf = t => (t.need || []).filter(x => x.k === 'pro' && !x.done);
+const age = t => { const n = dnum(today()) - dnum((t.openedAt || t.due || today()).slice(0, 10)); return n <= 0 ? 'מהיום' : n === 1 ? 'מאתמול' : n === 2 ? 'יומיים' : n + ' ימים'; };
+const head1 = t => (t.kind === 'fault' && t.desc ? t.desc.split(/\n/)[0].slice(0, 60) : t.title);
+const hasWait = t => t.status === 'wait' && t.waitReason === 'approval';
+function card(t) {
+  const c = lvT(t), o = isOpen(t), topic = taskTopic(t), openIt = V.exp === t.id, pro = proOf(t)[0];
+  const sub = [t.locText, t.last && t.last !== t.desc ? t.last.slice(0, 50) : '', o ? age(t) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
+  const flags = [o && t.urgId === 'danger' ? '<em class="f-r">סכנה</em>' : '', o && t.urgId === 'urgent' ? '<em class="f-r">דחוף</em>' : '', t.over ? '<em class="f-r">באיחור</em>' : '', hasWait(t) ? '<em class="f-o">מחכה להחלטה</em>' : '', t.status === 'done' ? '<em>מחכה לאישור המדווח</em>' : ''].join('');
+  return `<article class="fc fc-${c}${openIt ? ' open' : ''}" id="c${t.id}"><button type="button" class="fch" data-do="fold" data-id="${t.id}" aria-expanded="${openIt}"><span class="sq"><i aria-hidden="true">${topic === 'שונות' && t.kind !== 'fault' ? (t.kind === 'rec' ? '🔁' : '📅') : tIcon(topic)}</i><small>${LVW[c]}</small></span><span class="fct"><b>${esc(head1(t))}</b><span>${esc(sub)}</span>${pro ? `<span class="pro">👷 ${esc(pro.t)}${pro.z ? ': ' + esc(pro.z) : ''}</span>` : ''}${flags ? `<span class="flags">${flags}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></button>${openIt ? cardBody(t) : ''}</article>`;
+}
+function cardBody(t) {
+  const d = (V.card = V.card || {})[t.id] || (V.card[t.id] = {}), o = isOpen(t) && t.can, id = `data-id="${t.id}"`;
+  const full = !!(t.check && t.check.length) || (t.kind !== 'fault' && (t.needPhoto || t.needCert));
+  const st = d.st || (t.status === 'wait' ? 'wait' : t.status === 'work' ? 'work' : '');
+  const B = [['done', '✅', 'בוצע'], ['work', '🛠️', 'בטיפול'], ['wait', '⏳', 'מחכה'], ['cant', '⛔', 'אי אפשר לטפל']];
+  const extra = st === 'wait' && t.status !== 'wait' ? `<div class="g2"><select data-card="reason" ${id} aria-label="למה מחכים">${[['part', 'מחכה לחלק'], ['pro', 'מחכה לבעל מקצוע'], ['other', 'אחר']].map(x => opt(x[0], x[1], d.reason || 'part')).join('')}</select><label class="inl">צפוי <input type="date" min="${today()}" data-card="date" ${id} value="${esc(d.date || '')}"></label></div>`
+    : st === 'cant' ? `<input type="number" inputmode="decimal" min="0" placeholder="כמה זה יעלה בערך? (לא חובה)" data-card="cost" ${id} value="${esc(d.cost || '')}">` : '';
+  const ph = st === 'done' ? 'מה עשית?' : st === 'wait' ? 'למה מחכים?' : st === 'cant' ? 'למה אי אפשר?' : 'מה אתה עושה עכשיו?';
+  const act = !o ? '' : full ? `<button type="button" class="btn full" data-do="open" ${id}>פתיחת רשימת הבדיקה</button>`
+    : `<div class="sts">${B.map(b => `<button type="button" class="st st-${b[0]}" data-do="pick" data-k="${b[0]}" ${id} aria-pressed="${st === b[0]}"><i aria-hidden="true">${b[1]}</i>${b[2]}</button>`).join('')}</div>${extra}
+      <div class="say"><input type="text" data-card="txt" ${id} value="${esc(d.txt || '')}" placeholder="${ph}" aria-label="${ph}" maxlength="500"><label class="cam${d.photo ? ' on' : ''}" aria-label="צירוף תמונה">📷<input type="file" accept="image/*" data-ch="cardPhoto" ${id}></label><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>`;
+  const boss = S.me.mgr && isOpen(t) && hasWait(t) ? `<div class="decide"><b>מחכה להחלטה שלך${t.est ? ' · הערכת עלות ' + nis(t.est) : ''}</b><div class="row"><button type="button" class="btn sm" data-do="mvCard" data-to="work" ${id}>לאשר</button><button type="button" class="btn sm alt" data-do="later" ${id}>לא עכשיו</button><button type="button" class="btn sm alt" data-do="askBoss" ${id}>לשאול</button></div></div>` : '';
+  const proForm = V.proFor === t.id ? `<form class="stack proform" data-form="fPro" id="fPro">${inp('trade', 'איזה בעל מקצוע?', '', 'required placeholder="חשמלאי, אינסטלטור, מסגר"')}${inp('when', 'מתי מגיע? (ריק אם עוד לא הוזמן)', '', 'type="date"')}<button class="btn sm">שמירה</button></form>` : '';
+  return `<div class="fcb">${t.desc && t.desc !== head1(t) ? `<p class="pre">${esc(t.desc)}</p>` : ''}<p class="mut">${esc([t.kind === 'fault' ? t.title : '', t.urgId ? urgN(t.urgId) : '', t.reporterName && 'דיווח: ' + t.reporterName, t.who && 'מטפל: ' + t.who, o && t.due ? 'עד ' + dTime(t.due) : ''].filter(Boolean).join(' · '))}</p>
+    ${boss}${act}
+    ${o ? `<button type="button" class="btn alt full" data-do="buy" ${id}>🛒 צריך לקנות משהו${(t.need || []).filter(x => x.k === 'buy').length ? ' (' + t.need.filter(x => x.k === 'buy').length + ')' : ''}</button>` : ''}
+    ${proForm}<div class="lks">${o ? `<button type="button" class="link" data-do="pro" ${id}>👷 להזמין בעל מקצוע</button>` : ''}<button type="button" class="link" data-do="hist" ${id}>🕘 היסטוריה</button><button type="button" class="link" data-do="open" ${id}>📋 כל הפרטים${t.hasPhoto ? ' ותמונה' : ''}</button><button type="button" class="link" data-do="fold" ${id}>לסגור ▲</button></div></div>`;
+}
+const cards = l => `<div class="list fcs">${l.map(card).join('')}</div>`;
+const groupC = (title, l) => (l.length ? `<div class="sec"><h2>${title}</h2><span class="mut">${l.length}</span></div>${cards(l)}` : '');
+const sqBtn = (k, v, cur, ic, label, n) => `<button type="button" class="sqb" data-do="${k}" data-k="${esc(v)}" aria-pressed="${cur === v}"><i aria-hidden="true">${ic}</i>${esc(label)}${n !== undefined ? ` <b>${n}</b>` : ''}</button>`;
+const stFit = (t, v) => !v || (v === 'r' ? lvT(t) === 'r' : v === 'o' ? lvT(t) === 'o' : v === 'g' ? lvT(t) === 'g' : proOf(t).length > 0);
+
+function redrawCards() { render(); }
+Object.assign(DO, {
+  fold(b) { const id = +b.dataset.id; V.exp = V.exp === id ? null : id; V.proFor = null; render(); if (V.exp) { const el = $('#c' + id); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView(); } },
+  fSt(b) { V.st = b.dataset.k; render(); }, fTp(b) { V.tp = b.dataset.k; render(); },
+  pick(b) { const id = +b.dataset.id, d = V.card[id] || (V.card[id] = {}); d.st = b.dataset.k; render(); },
+  saveCard: b => act(b, async () => {
+    const id = +b.dataset.id, t = S.tasks.find(x => x.id === id), d = V.card[id] || {}, st = d.st || '', txt = (d.txt || '').trim();
+    const change = st && st !== t.status;
+    if ((st === 'wait' || st === 'cant') && change && !txt) return toast('צריך לכתוב למה.', true);
+    if (st === 'done' && !txt) return toast('צריך לכתוב מה נעשה.', true);
+    if (!change && !txt && !d.photo) return toast('צריך לבחור מצב או לכתוב מה נעשה.', true);
+    if (st === 'done') await call('move', { id, to: 'done', note: txt, photo: d.photo });
+    else if (st === 'work' && change) { await call('move', { id, to: 'work', note: txt }); if (d.photo) await call('note', { id, photo: d.photo }); }
+    else if (st === 'wait' && change) await call('move', { id, to: 'wait', reason: d.reason || 'part', note: txt + (d.date ? ' · צפוי ' + dShort(d.date) : '') });
+    else if (st === 'cant') await call('move', { id, to: 'wait', reason: 'approval', note: 'אי אפשר לטפל: ' + txt });
+    if (st === 'cant' && d.cost) await call('estimate', { id, sum: d.cost });
+    else await call('note', { id, note: txt, photo: d.photo });
+    delete V.card[id]; if (st === 'done') V.exp = null; render(); toast('נשמר.');
+  }),
+  mvCard: b => act(b, async () => { await call('move', { id: +b.dataset.id, to: b.dataset.to }); render(); toast('אושר. חזר לטיפול.'); }),
+  later: b => act(b, async () => { if (!confirm('לא לטפל בזה עכשיו? מי שדיווח יקבל הודעה, בלי סכומים.')) return; await call('decide', { id: +b.dataset.id, what: 'later' }); V.exp = null; render(); toast('נסגר. מי שדיווח עודכן.'); }),
+  askBoss: b => act(b, async () => { const q = prompt('מה לשאול?'); if (!q) return; await call('decide', { id: +b.dataset.id, what: 'ask', note: q }); render(); toast('השאלה נשלחה.'); }),
+  pro(b) { const id = +b.dataset.id; V.proFor = V.proFor === id ? null : id; render(); },
+});
+document.addEventListener('input', e => { const k = e.target.dataset.card; if (k) { const id = +e.target.dataset.id; (V.card[id] || (V.card[id] = {}))[k] = e.target.value; } });
+CH.cardPhoto = async e => { if (!e.files[0]) return; try { const id = +e.dataset.id; (V.card[id] || (V.card[id] = {})).photo = await shrink(e.files[0]); e.parentNode.classList.add('on'); toast('התמונה צורפה. ללחוץ שמירה.'); } catch (x) { toast(x.message, true); } };
+FORM.fPro = async v => { const id = V.proFor; await call('need', { id, x: { k: 'pro', t: v.trade, z: v.when ? 'יגיע ' + dShort(v.when) : 'עוד לא נקבע מועד' } }); V.proFor = null; render(); toast('נרשם.'); };
+
+/* ===================== רישום קנייה מתוך תקלה ===================== */
+const TOPIC_NAMES = () => TOPICS.map(t => t[0]).concat('שונות');
+const itemLine = x => [x.q, x.z].filter(Boolean).join(' · ');
+SHEET.buy = s => {
+  const t = S.tasks.find(x => x.id === s.id); if (!t) return ['קנייה', '<p>התקלה נסגרה.</p>'];
+  const f = s.f || (s.f = { tp: taskTopic(t) }), L = (t.need || []).filter(x => x.k === 'buy');
+  const list = L.length ? `<div class="bought"><b>ברשימת הקניות (${L.length})</b>${L.map(x => `<div class="row"><span class="sp">${tIcon(topicOf(x))} ${esc(x.t)}${itemLine(x) ? ' · ' + esc(itemLine(x)) : ''}</span>${x.ph ? `<button type="button" class="link" data-do="seePh" data-item="${x.id}">📷</button>` : ''}<button type="button" class="link" data-do="buyEdit" data-item="${x.id}">✏️ תיקון</button><button type="button" class="link" data-do="buyDel" data-item="${x.id}">🗑️ מחיקה</button></div>`).join('')}${s.img ? `<img class="photo" src="${s.img}" alt="תמונת החלק">` : ''}</div>` : '';
+  const form = `<form class="stack" data-form="fBuy" id="fBuy">${sel('tp', 'תחום', TOPIC_NAMES().map(n => opt(n, tIcon(n) + ' ' + n, f.tp)).join(''), 'data-buy="tp"')}
+    <div class="f"><label for="i_t">מה לקנות?</label><input id="i_t" name="t" required data-buy="t" value="${esc(f.t || '')}">${micBtn('i_t')}</div>
+    <div class="g2">${inp('q', 'כמה?', f.q || '', 'data-buy="q" placeholder="1"')}${inp('z', 'גודל או פרטים', f.z || '', 'data-buy="z"')}</div>
+    ${s.edit ? '' : `<label class="btn alt up">📷 ${f.photo ? 'תמונה צורפה' : 'תמונה של החלק (לא חובה)'}<input type="file" accept="image/*" data-ch="buyPhoto"></label>`}
+    <button class="btn full">${s.edit ? 'שמירת התיקון' : 'הוסף לרשימת הקניות'}</button></form>`;
+  return [esc(head1(t)) + ': מה לקנות', (s.more === false ? `<button type="button" class="btn alt full" data-do="buyMore">➕ עוד מוצר</button><button type="button" class="btn full" data-do="close">סיום</button>` : form) + list];
+};
+Object.assign(DO, {
+  buy(b) { openSheet({ k: 'buy', id: +b.dataset.id }); },
+  buyMore() { V.sheet.more = true; V.sheet.f = null; drawSheet(); },
+  buyEdit(b) { const s = V.sheet, x = S.tasks.find(t => t.id === s.id).need.find(y => y.id === b.dataset.item); s.edit = x.id; s.more = true; s.f = { tp: topicOf(x), t: x.t, q: x.q, z: x.z }; drawSheet(); sheet.scrollTop = 0; },
+  buyDel: b => act(b, async () => { if (!confirm('למחוק את המוצר?')) return; await call('need', { id: V.sheet.id, item: b.dataset.item, remove: true }); drawSheet(); render(); }),
+  seePh: b => act(b, async () => { const s = V.sheet, r = await call('photo', { id: s.id, which: 'need', item: b.dataset.item }, true); s.img = r.data; drawSheet(); }),
+});
+document.addEventListener('input', e => { const k = e.target.dataset.buy; if (k && V.sheet?.f) V.sheet.f[k] = e.target.value; });
+CH.buyPhoto = async e => { if (!e.files[0]) return; try { V.sheet.f.photo = await shrink(e.files[0]); drawSheet(); } catch (x) { toast(x.message, true); } };
+FORM.fBuy = async v => {
+  micStop(); const s = V.sheet;
+  if (s.edit) await call('need', { id: s.id, item: s.edit, set: { t: v.t, q: v.q, z: v.z, tp: v.tp } });
+  else await call('need', { id: s.id, x: { k: 'buy', t: v.t, q: v.q, z: v.z, tp: v.tp, photo: s.f.photo } });
+  s.edit = null; s.f = null; s.more = false; drawSheet(); render(); toast('נוסף לרשימת הקניות.');
+};
+
+/* ===================== היסטוריה ===================== */
+SHEET.hist = s => {
+  const chips = `<div class="chips">${[['loc', 'המקום הזה'], ['type', 'הסוג הזה'], ['all', 'הכל']].map(x => chip('histBy', x[0], s.by, x[1])).join('')}</div>`;
+  if (!s.d) return ['היסטוריה', chips + '<p class="mut">טוען…</p>'];
+  const days = x => { if (x.open) return 'עדיין פתוח'; const n = dnum(x.done.slice(0, 10)) - dnum(x.opened.slice(0, 10)); return n <= 0 ? 'תוקן באותו יום' : n === 1 ? 'תוקן אחרי יום' : 'תוקן אחרי ' + n + ' ימים'; };
+  const rep = s.by === 'loc' && s.d.list.filter(x => dnum(today()) - dnum(x.opened.slice(0, 10)) <= 62).length >= 2 ? '<p class="note org">תקלות חוזרות במקום הזה בחודשיים האחרונים. כדאי לבדוק את המקור.</p>' : '';
+  return ['היסטוריה', chips + rep + (s.d.list.length ? s.d.list.map(x => `<details class="card hrow"><summary><b>${esc((x.desc || x.title).slice(0, 50))}</b> <span class="mut">· ${dShort(x.opened.slice(0, 10))} · ${days(x)}</span></summary><p>${esc([x.title, x.place].filter(Boolean).join(' · '))}</p>${x.what ? `<p>נעשה: ${esc(x.what)}</p>` : ''}<p class="mut">מי: ${esc(x.who)}${x.cost ? ' · עלות: ' + nis(x.cost) : ''}</p></details>`).join('') : '<div class="empty">אין עדיין היסטוריה.</div>')];
+};
+async function loadHist(s) { try { s.d = await call('history', { id: s.id, by: s.by }, true); if (V.sheet === s) drawSheet(); } catch (e) { toast(e.message, true); } }
+Object.assign(DO, {
+  hist(b) { const s = { k: 'hist', id: +b.dataset.id, by: 'loc' }; openSheet(s); loadHist(s); },
+  histBy(b) { const s = V.sheet; s.by = b.dataset.k; s.d = null; drawSheet(); loadHist(s); },
+});
+
+/* ===================== מה קרה ===================== */
+const PER = { day: 'היום', week: 'השבוע', month: 'החודש', range: 'בין תאריכים' };
+const perRange = () => { const t = today(), p = V.per || 'day'; return p === 'day' ? [t, t] : p === 'week' ? [dstr(dnum(t) - dow(t)), t] : p === 'month' ? [t.slice(0, 8) + '01', t] : [V.pFrom || dstr(dnum(t) - 14), V.pTo || t]; };
+async function loadHap() { const [from, to] = perRange(), key = from + to; V.hapKey = key; try { const R = await call('reports', { from, to }, true); if (V.hapKey === key) { V.hap = { key, R }; if (V.tab === 'reports') render(); } } catch (e) { toast(e.message, true); } }
+function hapParts() {
+  const [from, to] = perRange(), R = V.hap.R, inR = s => !!s && s.slice(0, 10) >= from && s.slice(0, 10) <= to;
+  const L = R.list.filter(x => x.st !== 'cancelled');
+  const done = L.filter(x => inR(x.done)).sort((a, b) => String(b.done).localeCompare(a.done)), open = L.filter(x => x.open && x.st !== 'done').sort((a, b) => String(a.opened).localeCompare(b.opened));
+  return { from, to, done, open, wait: open.filter(x => x.st === 'wait'), not: open.filter(x => x.st !== 'wait'), opened: L.filter(x => inR(x.opened)) };
+}
+function hapBox() {
+  const [from, to] = perRange(), per = V.per || 'day';
+  const head = `<div class="chips noprint">${Object.entries(PER).map(x => chip('per', x[0], per, x[1])).join('')}</div>${per === 'range' ? `<div class="g2 noprint"><label>מתאריך<input type="date" data-ch="pFrom" value="${from}" max="${today()}"></label><label>עד תאריך<input type="date" data-ch="pTo" value="${to}" max="${today()}"></label></div>` : ''}`;
+  if (!V.hap || V.hap.key !== from + to) { if (V.hapKey !== from + to) loadHap(); return head + '<div class="empty">טוען…</div>'; }
+  const p = hapParts(), n = (v, t, c) => `<div class="c-${c}"><b>${v}</b>${t}</div>`;
+  const row = x => { const c = !x.open || x.st === 'done' ? 'g' : x.st === 'wait' ? 'o' : 'r', d = dnum(today()) - dnum(x.opened.slice(0, 10));
+    return `<button type="button" class="hr hr-${c}" data-do="open" data-id="${x.id}"><b>${esc((x.desc || x.type).slice(0, 60))}</b><span>${esc([x.place, x.who, c === 'g' ? x.note : (c === 'o' ? x.status.replace('ממתין – ', '') + (x.note ? ': ' + x.note : '') : x.note), c === 'g' ? '' : d <= 0 ? 'מהיום' : d + ' ימים'].filter(Boolean).join(' · '))}</span></button>`; };
+  const days = [...new Set(p.done.map(x => x.done.slice(0, 10)))];
+  return head + `<p class="mut">${from === to ? dShort(from) : dShort(from) + ' עד ' + dShort(to)}</p><div class="hcnt">${n(p.done.length, 'בוצעו', 'g')}${n(p.wait.length, 'מחכות', 'o')}${n(p.not.length, 'לא בוצעו', 'r')}${n(p.opened.length, 'נפתחו', 'b')}</div>
+    <div class="row noprint"><button type="button" class="btn alt sm" data-do="hapX">ייצוא לאקסל</button><button type="button" class="btn alt sm" data-do="hapPrint">הדפסה או PDF</button></div>
+    <div id="hapList"><div class="sec"><h2>מה בוצע</h2></div>${days.length ? days.map((d, i) => `<details class="fold"${i < 2 ? ' open' : ''}><summary>${d === today() ? 'היום' : 'יום ' + DAYS[dow(d)] + ' ' + dShort(d)}</summary>${p.done.filter(x => x.done.slice(0, 10) === d).map(row).join('')}</details>`).join('') : '<p class="mut">לא סומן כלום בתקופה הזו.</p>'}
+    <div class="sec"><h2>מה עדיין פתוח</h2><span class="mut">${p.open.length}</span></div>${p.open.map(row).join('') || '<p class="mut">אין תקלות פתוחות.</p>'}</div>`;
+}
+Object.assign(DO, {
+  per(b) { V.per = b.dataset.k; V.hap = null; V.hapKey = ''; render(); },
+  hapX() {
+    const p = hapParts(), d = s => (s ? { date: s } : ''), line = (m, x) => [m, x.id, x.type, x.place, x.desc, x.status, x.who, x.note || '', d(x.opened), d(x.done)];
+    const rows = [['מצב', 'מספר', 'סוג', 'מקום', 'תיאור', 'סטטוס', 'מטפל', 'מה נעשה', 'נפתח', 'בוצע']].concat(p.done.map(x => line('בוצע', x)), p.wait.map(x => line('מחכה', x)), p.not.map(x => line('לא בוצע', x)));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(rows)); a.download = 'מה קרה ' + p.from + ' עד ' + p.to + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('הקובץ ירד לתיקיית ההורדות.');
+  },
+  hapPrint() {
+    let el = $('#printArea'); if (!el) { el = document.createElement('div'); el.id = 'printArea'; document.body.appendChild(el); }
+    const p = hapParts(), tb = (title, l) => `<h3>${title} (${l.length})</h3><table><tr><th>תקלה</th><th>מקום</th><th>מה נעשה / למה מחכה</th><th>מטפל</th><th>תאריך</th></tr>${l.map(x => `<tr><td>${esc(x.desc || x.type)}</td><td>${esc(x.place)}</td><td>${esc(x.note || '')}</td><td>${esc(x.who)}</td><td>${dShort((x.done || x.opened).slice(0, 10))}</td></tr>`).join('')}</table>`;
+    el.innerHTML = `<div class="rpage"><h2>תחזוקה: ${dShort(p.from)} עד ${dShort(p.to)}</h2>${tb('בוצעו', p.done)}${tb('מחכות', p.wait)}${tb('לא בוצעו', p.not)}</div>`;
+    document.body.classList.add('printing'); addEventListener('afterprint', () => document.body.classList.remove('printing'), { once: true }); print();
+  },
+});
+CH.pFrom = e => { V.pFrom = e.value; V.hapKey = ''; render(); };
+CH.pTo = e => { V.pTo = e.value; V.hapKey = ''; render(); };
+
+/* ===================== רשימת קניות בחנות ===================== */
+// שורה בחנות: מה קונים, פירוט, כמות, "לא היה". לחיצה על השם או הפירוט מסמנת
+function shopRow(x) {
+  const ids = x.shop ? `data-item="${x.id}"` : `data-id="${x.task.id}" data-item="${x.id}"`, dn = isDone(x), tp = topicOf(x), cid = 'sh' + x.id;
+  const det = [x.z, x.s, x.miss ? 'לא היה ' + dShort(x.miss) : ''].filter(Boolean).join(' · ');
+  return `<div class="shoprow${dn ? ' on' : ''}${x.miss ? ' miss' : ''}"><div class="sl"><input type="checkbox" id="${cid}" data-ch="buyTick" ${ids} data-shop="${x.shop ? 1 : ''}"${dn ? ' checked' : ''} aria-label="${esc(x.t)}"><label class="nm" for="${cid}"><b>${esc(x.t)}</b></label><label class="dt" for="${cid}">${esc(det)}</label><em>${esc(x.q || '')}</em>${dn || x.k === 'pro' ? '<span></span>' : `<button type="button" class="nohas" data-do="miss" ${ids} data-shop="${x.shop ? 1 : ''}" aria-pressed="${!!x.miss}">לא היה</button>`}</div>${V.shopEdit ? `<div class="row ed">${x.k === 'buy' ? `<select data-ch="itemTp" ${ids} data-shop="${x.shop ? 1 : ''}" aria-label="תחום של ${esc(x.t)}">${TOPIC_NAMES().map(n => opt(n, n, tp)).join('')}</select>` : ''}<select class="sp" data-ch="${x.shop ? 'shopSup' : 'needSup'}" ${ids} aria-label="ספק עבור ${esc(x.t)}">${opt('', x.k === 'pro' ? 'את מי להזמין?' : 'מאיזה ספק?', x.s || '')}${[...new Set((S.sups || []).concat(x.s || []))].filter(Boolean).map(n => opt(n, n, x.s || '')).join('')}</select><button type="button" class="link" data-do="${x.shop ? 'shopDel' : 'needDel'}" ${ids} aria-label="מחיקת ${esc(x.t)}">מחיקה</button></div>` : ''}</div>`;
+}
+const shopHead = '<div class="shhead" aria-hidden="true"><span></span><span>מה קונים</span><span>פירוט</span><span>כמות</span><span></span></div>';
+const urgentT = t => t.over || t.urgId === 'danger' || t.urgId === 'urgent';
+const byTopic = l => TOPIC_NAMES().map(n => [n, l.filter(x => (x.k === 'buy' ? topicOf(x) : '') === n)]).concat([['להביא מהמחסן', l.filter(x => x.k === 'bring')], ['בעלי מקצוע להזמין', l.filter(x => x.k === 'pro')]]).filter(g => g[1].length);
+const gIcon = n => (n === 'בעלי מקצוע להזמין' ? '👷' : n === 'להביא מהמחסן' ? '🏠' : tIcon(n));
+SHEET.needs = () => {
+  const L = shopAll(), view = V.shopView || '', now = L.filter(inList), old = L.filter(x => !inList(x) && (view !== 'task' || x.shop));
+  const left = open1(now).length, tab = (k, label) => `<button type="button" class="chip" data-do="shopView" data-k="${k}" aria-pressed="${view === k}">${label}</button>`;
+  const views = `<div class="shoptabs eq">${tab('', 'לפי נושא')}${tab('task', 'לפי תקלה')}</div>`;
+  const count = now.length ? `<div><p><b>${left ? 'נשארו ' + left + ' מתוך ' + now.length : 'הכול מסומן'}</b></p><div class="pbar"><i style="width:${Math.round((now.length - left) / now.length * 100)}%"></i></div></div>` : '';
+  let chips = '', body = '';
+  if (view === 'task') {
+    let G = shopTasks(L).sort((a, b) => (b[0] && urgentT(b[0]) ? 1 : 0) - (a[0] && urgentT(a[0]) ? 1 : 0));
+    if (V.only && G.some(g => g[0] && g[0].id === V.only)) G = G.filter(g => g[0] && g[0].id === V.only); else V.only = null;
+    body = G.map(([t, l]) => `<div class="card${t && urgentT(t) ? ' urg' : ''}">${t ? `<button type="button" class="thead" data-do="only" data-id="${t.id}"><h3>${urgentT(t) ? 'דחוף: ' : ''}${esc(head1(t))}</h3><span>${esc(t.locText || '')} · ${V.only ? 'לחיצה מחזירה את הכל' : 'לחיצה מציגה רק את זה'}</span></button>` : '<h3>בלי תקלה</h3>'}${byTopic(l).map(([n, x]) => `<p class="subt">${gIcon(n)} ${esc(n)}</p>${x.map(shopRow).join('')}`).join('')}</div>`).join('');
+  } else {
+    const G = byTopic(now), pick = G.some(g => g[0] === V.topic) ? V.topic : '';
+    if (G.length > 1) chips = `<div class="chips">${[['', 'הכול', now]].concat(G.map(g => [g[0], gIcon(g[0]) + ' ' + g[0], g[1]])).map(([k, label, l]) => `<button type="button" class="chip" data-do="shopTopic" data-k="${esc(k)}" aria-pressed="${pick === k}">${esc(label)} (${open1(l).length})</button>`).join('')}</div>`;
+    body = G.filter(g => !pick || g[0] === pick).map(([n, l]) => `<div class="card"><h3>${gIcon(n)} ${esc(n)} (${open1(l).length})</h3>${l.slice().sort((a, b) => isDone(a) - isDone(b)).map(shopRow).join('')}</div>`).join('');
+  }
+  const more = (d, label, inner) => `<details class="card" data-d="${d}"${(V.dopen || {})[d] ? ' open' : ''}><summary><b>${label}</b></summary>${inner}</details>`;
+  const add = S.shop ? more('shopAdd', '➕ להוסיף פריט', frm('fShop', sel('kind', 'סוג', opt('buy', 'לקנות', 'buy') + opt('pro', 'להזמין בעל מקצוע', 'buy')) + `<div class="f"><label for="i_shop">מה צריך?</label><textarea id="i_shop" name="add" rows="2" required placeholder="למשל: סוללות AA, וילון לבית המדרש, אינסטלטור"></textarea>${micBtn('i_shop')}</div>` + inp('q', 'כמות או מידות (לא חובה)', '', 'placeholder="10 יחידות, או רוחב 200 גובה 150"') + inp('sup', 'ספק או בעל מקצוע (לא חובה)', '', 'list="suplist"') + `<datalist id="suplist">${(S.sups || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`, 'הוספה', 'alt')) : '';
+  const tools = L.length ? `<div class="row">${left ? '<button type="button" class="btn alt sp" data-do="needShare">להעתיק לוואטסאפ</button>' : ''}<button type="button" class="btn alt sp" data-do="shopEdit" aria-pressed="${!!V.shopEdit}">${V.shopEdit ? 'סיום עריכה' : 'עריכה'}</button></div>` : '';
+  return ['🛒 רשימת קניות', views + count + chips + (body ? shopHead + `<div class="shopgrid">${body}</div>` : '<div class="empty">אין כרגע מה לקנות או להזמין.</div>') + tools + add + (old.length ? more('shopOld', 'סומנו קודם (' + old.length + ')', old.map(shopRow).join('')) : '')];
+};
+Object.assign(DO, {
+  only(b) { const id = +b.dataset.id; V.only = V.only === id ? null : id; drawSheet(); },
+  miss: b => act(b, async () => { const m = b.getAttribute('aria-pressed') !== 'true', item = b.dataset.item; await (b.dataset.shop ? call('shop', { item, miss: m }) : call('need', { id: +b.dataset.id, item, miss: m })); shopRedraw(); }),
+});
+CH.itemTp = async e => { try { await (e.dataset.shop ? call('shop', { item: e.dataset.item, tp: e.value }) : call('need', { id: +e.dataset.id, item: e.dataset.item, tp: e.value })); shopRedraw(); } catch (x) { toast(x.message, true); } };
+
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { e.preventDefault(); DO[b.dataset.do](b); } });
 document.addEventListener('change', e => { const f = CH[e.target.dataset.ch]; if (f) f(e.target); });
 // זוכרים אילו חלקים בדוחות פתוחים, גם אחרי סינון
