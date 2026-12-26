@@ -1,5 +1,5 @@
 // שמירת מעטפת האפליקציה לפתיחה מהירה. הנתונים עצמם תמיד מגיעים מהשרת.
-const PREFIX = 'tahzuka-', CACHE = PREFIX + 'v7';
+const PREFIX = 'tahzuka-', CACHE = PREFIX + 'v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.png', './logo-small.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
