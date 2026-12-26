@@ -296,7 +296,8 @@ main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){m
 .wall th.cur{background:#f6e3c4}.wall td{width:104px;height:30px}.wall td.off{background:#eef0ef}.wall td.none{background:#f7f7f6}.wall td.now{outline:2px solid var(--brand);outline-offset:-2px}
 .wall td small{color:#6b7280;display:block}
 .wall td button{display:block;width:100%;border:0;border-radius:4px;background:var(--brand);color:#fff;font:inherit;padding:1px 4px;margin-bottom:2px;text-align:start;line-height:1.25}
-@media print{#printArea .wall{max-height:none;overflow:visible;border:0}#printArea .wall table{width:100%;font-size:7px}#printArea .wall th,#printArea .wall td{position:static;width:auto;height:auto;border:1px solid #999}#printArea .wall button{font-size:7px;padding:0 1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.wall.side th:first-child{width:58px;min-width:58px}.wall.side thead th{width:92px}.wall.side thead th:first-child{width:58px}.wall.side td{width:92px;height:44px}.tw.one{display:block}
+@media print{#printArea .wall.side th:first-child{width:44px;min-width:0}#printArea .wall{max-height:none;overflow:visible;border:0}#printArea .wall table{width:100%;font-size:7px}#printArea .wall th,#printArea .wall td{position:static;width:auto;height:auto;border:1px solid #999}#printArea .wall button{font-size:7px;padding:0 1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .tw section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px}.tw section.off{background:#eef0ef}.tw section.today{border:2px solid var(--brand)}
 .tw h3{margin:0 0 2px;font-size:15px}.tw p{margin:0;font-size:13px}
 .tw button{display:flex;flex-direction:column;width:100%;text-align:start;border:0;border-inline-start:4px solid var(--brand);border-radius:6px;background:var(--tint);color:inherit;font:inherit;padding:4px 8px;margin-top:4px}.tw button span{font-size:13px;color:#4b5563}
@@ -632,7 +633,8 @@ const SCREEN = {
     const top = teachSwitch() + bar + (S.me.org ? copyBar() : '') + `<div class="seg" role="group" aria-label="תצוגה">${[['day', 'יום'], ['week', 'שבוע'], ['cal', 'חודש'], ['year', 'שנה'], ['list', 'רשימה']].map(x => chip('evView', x[0], V.evView, x[1])).join('')}</div>`;
     const cv = { day: dayView, week: weekView, cal: monthView, year: yearView }[V.evView];
     if (cv) return top + gBar() + cv();
-    return top + gBar() + (A.length ? `<div class="list">${A.map(ev).join('')}</div>` : '<div class="empty">אין אירועים קרובים.</div>') + (P.length ? `<div class="sec"><h2>אירועים קודמים</h2></div><div class="list">${P.slice(0, 30).map(ev).join('')}</div>` : '');
+    if (V.lr && V.lr !== 'all') { const R = lrRange(), L = S.events.filter(e => evShown(e) && evFit(e) && inRange(e, R)).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))); return top + gBar() + lrBar() + R.head + (L.length ? `<div class="list">${L.map(ev).join('')}</div>` : '<div class="empty">אין אירועים בטווח הזה.</div>'); }
+    return top + gBar() + lrBar() + (A.length ? `<div class="list">${A.map(ev).join('')}</div>` : '<div class="empty">אין אירועים קרובים.</div>') + (P.length ? `<div class="sec"><h2>אירועים קודמים</h2></div><div class="list">${P.slice(0, 30).map(ev).join('')}</div>` : '');
   },
   reports() {
     const R = V.rep, head = `<div class="chips scroll">${[[30, '30 יום'], [90, '3 חודשים'], [365, 'שנה']].map(x => chip('repDays', x[0], V.days, x[1])).join('')}</div>`;
@@ -769,13 +771,14 @@ function lanes(L) {
   L.map(e => { const a = hm(e.start); return { e, a, b: Math.max(a + 0.75, e.end ? hm(e.end) : a + 1) }; }).sort((x, y) => x.a - y.a).forEach(x => { if (group.length && x.a >= until) flush(); group.push(x); until = Math.max(until, x.b); });
   flush(); return out;
 }
-function timeGrid(days) {
-  const all = days.flatMap(d => evOn(d)).filter(e => e.start), from = Math.floor(Math.min(8, ...all.map(e => hm(e.start)))), to = Math.ceil(Math.max(16, ...all.map(e => Math.max(e.end ? hm(e.end) : 0, hm(e.start) + 1)))), H = 64;
+function timeGrid(days, src = evOn, teach) {
+  const chipOf = (e, time) => (teach ? `<button type="button" class="evc" data-do="tev" data-id="${e.id}">${time && e.start ? `<small dir="ltr">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</small> ` : ''}${esc(e.name)}${[e.aud && audText(e), e.place].filter(Boolean).map(x => `<small> · ${esc(x)}</small>`).join('')}</button>` : evChip(e, time)), pick = teach ? 'tDay' : 'day';
+  const all = days.flatMap(d => src(d)).filter(e => e.start), from = Math.floor(Math.min(8, ...all.map(e => hm(e.start)))), to = Math.ceil(Math.max(16, ...all.map(e => Math.max(e.end ? hm(e.end) : 0, hm(e.start) + 1)))), H = 64;
   const cols = `grid-template-columns:44px repeat(${days.length},minmax(0,1fr))`;
-  const head = days.length > 1 ? `<div class="tg-row" style="${cols}"><span></span>${days.map(d => `<button type="button" class="tg-h${offCls(d)}" data-do="day" data-k="${d}">${DAYS[dow(d)]}<br><b>${heb(d) ? gem(heb(d).d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small>${dayLen(d) ? `<br><small>${dayLen(d)}</small>` : ''}</button>`).join('')}</div>` : '';
-  const allDay = `<div class="tg-row tg-all" style="${cols}"><span class="mut">כל היום</span>${days.map(d => `<div class="tg-a${offCls(d)}" data-day="${d}">${evOn(d).filter(e => !e.start).map(e => evChip(e)).join('')}</div>`).join('')}</div>`;
+  const head = days.length > 1 ? `<div class="tg-row" style="${cols}"><span></span>${days.map(d => `<button type="button" class="tg-h${offCls(d)}" data-do="${pick}" data-k="${d}">${DAYS[dow(d)]}<br><b>${heb(d) ? gem(heb(d).d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small>${dayLen(d) ? `<br><small>${dayLen(d)}</small>` : ''}</button>`).join('')}</div>` : '';
+  const allDay = `<div class="tg-row tg-all" style="${cols}"><span class="mut">כל היום</span>${days.map(d => `<div class="tg-a${offCls(d)}" data-day="${d}">${src(d).filter(e => !e.start).map(e => chipOf(e)).join('')}</div>`).join('')}</div>`;
   const hours = `<div class="tg-times">${Array.from({ length: to - from }, (_, i) => `<span style="height:${H}px" dir="ltr">${hh(from + i)}</span>`).join('')}</div>`;
-  const body = days.map(d => `<div class="tg-col${offCls(d)}" data-day="${d}" data-from="${from}" style="height:${(to - from) * H}px;--h:${H}px">${bellBands(d, from, H)}${bellEnd(d, from, to, H)}${lanes(evOn(d).filter(e => e.start)).map(x => `<div class="tg-ev" style="top:${(x.a - from) * H}px;height:${(x.b - x.a) * H - 2}px;inset-inline-start:${x.i / x.n * 100}%;width:${100 / x.n}%">${evChip(x.e, true)}</div>`).join('')}</div>`).join('');
+  const body = days.map(d => `<div class="tg-col${offCls(d)}" data-day="${d}" data-from="${from}" style="height:${(to - from) * H}px;--h:${H}px">${bellBands(d, from, H)}${bellEnd(d, from, to, H)}${lanes(src(d).filter(e => e.start)).map(x => `<div class="tg-ev" style="top:${(x.a - from) * H}px;height:${(x.b - x.a) * H - 2}px;inset-inline-start:${x.i / x.n * 100}%;width:${100 / x.n}%">${chipOf(x.e, true)}</div>`).join('')}</div>`).join('');
   return `<div class="tg">${head}${allDay}<div class="tg-row" style="${cols}">${hours}${body}</div></div>`;
 }
 const msBox = days => { const M = days.flatMap(d => msOn(d)); return M.length ? `<div class="sec"><h2>אבני דרך</h2><span class="mut">${M.length}</span></div><div class="card"><ul class="tl2">${M.map(t => msLi(t, true)).join('')}</ul></div>` : ''; };
@@ -797,12 +800,14 @@ function yearView() { return wall(false); }
 const hStart = d => { const h = heb(d); return h ? dstr(dnum(d) - (h.d - 1)) : d.slice(0, 8) + '01'; };
 const hLen = s => { const m = heb(s); if (!m) return 30; let n = 1; while (n < 30 && heb(dstr(dnum(s) + n)).m === m.m) n++; return n; };
 const hYear = s => { let y = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(dnum(s) * 864e5)).replace(/\D/g, '') % 1000, o = ''; for (const [v, c] of [[400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק'], [90, 'צ'], [80, 'פ'], [70, 'ע'], [60, 'ס'], [50, 'נ'], [40, 'מ'], [30, 'ל'], [20, 'כ'], [10, 'י']]) while (y >= v && !(y === 15 || y === 16)) { o += c; y -= v; } if (y === 15) o += 'טו'; else if (y === 16) o += 'טז'; else if (y) o += 'אבגדהוזחט'[y - 1]; return o.length > 1 ? o.slice(0, -1) + '״' + o.slice(-1) : o + '׳'; };
-function monthView() {
+function monthView(teach) {
   const s0 = V.month || (V.month = hStart(today())), n0 = dnum(s0), len = hLen(s0), end = dstr(n0 + len - 1), h0 = heb(s0);
   const y0 = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(n0 * 864e5)).replace(/\D/g, ''), title = (h0 ? HM[h0.m].replace(' (ב׳)', (7 * y0 + 1) % 19 < 7 ? ' ב׳' : '') : '') + ' ' + hYear(s0), g = d => GM[d.slice(5, 7) - 1], range = g(s0) + (s0.slice(0, 4) !== end.slice(0, 4) ? ' ' + s0.slice(0, 4) : '') + (s0.slice(0, 7) !== end.slice(0, 7) ? '–' + g(end) : '') + ' ' + end.slice(0, 4);
-  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = evOn(d), M = msOn(d), h = heb(d); return `<button data-do="day" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}${E.slice(0, 4).map(e => `<em data-ev="${e.id}"${whoCls(e) ? ` class="${whoCls(e).trim()}"` : ''}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - E.length)).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length > 4 || M.length > Math.max(0, 3 - E.length) ? `<small>ועוד ${E.length - Math.min(4, E.length) + M.length - Math.min(M.length, Math.max(0, 3 - E.length))}</small>` : ''}</button>`; }).join('');
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = teach ? teachOn(d) : evOn(d), M = teach ? [] : msOn(d), h = heb(d); return `<button type="button" data-do="${teach ? 'tDay' : 'day'}" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}${E.slice(0, 4).map(e => `<em${teach ? '' : ` data-ev="${e.id}"${whoCls(e) ? ` class="${whoCls(e).trim()}"` : ''}`}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - E.length)).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length > 4 || M.length > Math.max(0, 3 - E.length) ? `<small>ועוד ${E.length - Math.min(4, E.length) + M.length - Math.min(M.length, Math.max(0, 3 - E.length))}</small>` : ''}</button>`; }).join('');
+  const grid = calHead('month', title, range) + `<div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div>`;
+  if (teach) return grid + '<p class="mut" style="margin-top:8px">לוחצים על יום כדי לראות את הפרטים.</p>';
   const lim = dstr(dnum(today()) + 14), near = S.tasks.filter(t => msIs(t) && msFit(t) && isOpen(t) && t.due.slice(0, 10) <= lim).sort((a, b) => (a.due < b.due ? -1 : 1)), soon = near.length ? `<div class="sec"><h2>אבני דרך בשבועיים הקרובים</h2><span class="mut">${near.length}</span></div><div class="card"><ul class="tl2">${near.map(t => msLi(t, true)).join('')}</ul></div>` : '';
-  return calHead('month', title, range) + `<div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div><p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. כדי להזיז אירוע גוררים אותו ליום אחר (בטלפון: לחיצה ארוכה וגרירה). ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:#b45309"></i>משימות לדן (אב בית) &nbsp; <i style="background:#6d28d9"></i>משימות לבתאל (משרד) &nbsp; <i style="background:var(--brand)"></i>בלי הכנות &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
+  return grid + `<p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. כדי להזיז אירוע גוררים אותו ליום אחר (בטלפון: לחיצה ארוכה וגרירה). ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:#b45309"></i>משימות לדן (אב בית) &nbsp; <i style="background:#6d28d9"></i>משימות לבתאל (משרד) &nbsp; <i style="background:var(--brand)"></i>בלי הכנות &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
 }
 function pendingBox() {
   if (!S.pending || !S.pending.length) return '';
@@ -946,7 +951,7 @@ const SHEET = {
   inst: () => ['התקנה בטלפון', /iPhone|iPad/.test(navigator.userAgent) ? '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על כפתור השיתוף, ריבוע עם חץ למעלה.</li><li>בוחרים "הוספה למסך הבית".</li></ol>' : '<ol class="stack" style="padding-inline-start:22px;margin:0"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות שבפינה.</li><li>בוחרים "התקנת האפליקציה" או "הוספה למסך הבית".</li></ol>'],
   account: () => ['החשבון שלי', `<p><b>${esc(S.me.name)}</b><br><span class="mut" dir="ltr">${esc(S.me.email)}</span></p><p>${S.me.mgr ? 'מנהל' : S.me.care ? 'אב בית' : S.me.org ? 'צוות, מארגן אירועים' : 'צוות'}</p>${isApp() ? '' : '<button class="btn alt" data-do="inst">התקנה כאפליקציה בטלפון</button>'}<button class="btn redalt" data-do="logout">יציאה</button>`],
   evForm(s) {
-    const e = s.e || { date: s.date || '' }, h = heb(e.date || today());
+    const e = s.e || { date: s.date || '', aud: s.aud || '' }, h = heb(e.date || today());
     return [s.e ? 'עריכת אירוע' : 'אירוע חדש', frm('fEv', (s.e ? '' : sel('tplId', 'תבנית', opt('', 'ללא תבנית', '') + S.templates.filter(t => !t.archived).map(t => opt(t.id, t.name + ' (' + (t.tasks || []).length + ' אבני דרך)')).join(''), 'data-ch="evTpl"')) + inp('name', 'שם האירוע', e.name, 'required maxlength="120"')
       + audPick(e.aud) + `<fieldset class="card stack"><legend class="lab">מי צריך להיערך?</legend>${chk('dan', 'דן: מקום, ציוד ולוגיסטיקה', e.ops)}${chk('batel', 'בתאל: הדפסות, הודעות ותיאומים', e.office)}</fieldset>` + `<fieldset class="card stack"><legend class="lab">חופשות צוות</legend>${chk('hardday', 'יום שקשה לקחת בו חופש', e.hard)}</fieldset>`
       + `<div>${inp('date', 'תאריך', e.date, `type="date" required data-ch="evDate"`)}<p class="mut" id="evh">${e.date ? hebS(e.date) + ', יום ' + DAYS[dow(e.date)] : ''}</p>${hf ? `<details><summary class="link">בחירה לפי תאריך עברי</summary><div class="g2"><select id="hd" data-ch="evHeb" aria-label="יום בחודש העברי">${Array.from({ length: 30 }, (_, i) => opt(i + 1, gem(i + 1), h?.d)).join('')}</select><select id="hm" data-ch="evHeb" aria-label="חודש עברי">${HORD.map(m => opt(m, HM[m], h?.m)).join('')}</select></div></details>` : ''}</div>`
@@ -1208,7 +1213,7 @@ const DO = {
   expCancel: b => act(b, async () => { const s = V.sheet; await call('expDecide', { id: b.dataset.id, what: 'cancel' }); render(); if (s.k === 'task') await openTask(s.d.task.id, true); else drawSheet(); }),
   ev: b => openSheet({ k: 'ev', id: b.dataset.id, back: V.sheet?.k === 'day' ? V.sheet : null }), evNew: b => openSheet({ k: 'evForm', date: b.dataset.k, back: V.sheet?.k === 'day' ? V.sheet : null }), day: b => openSheet({ k: 'day', date: b.dataset.k }),
   evView(b) { const k = b.dataset.k; if ((k === 'day' || k === 'week') && V.evView === 'cal' && V.month) V.day = today() >= V.month && today() < dstr(dnum(V.month) + hLen(V.month)) ? today() : V.month; if (k === 'cal' && V.day && V.evView !== 'cal') V.month = hStart(V.day); V.evView = k; render(); },
-  cstep(b) { const n = +b.dataset.k, d = curDay(); const u = V.tab === 'events' && teachMode() ? V.tView || 'week' : V.evView; if (u === 'year') { let s = hStart(d); for (let i = 0; i < 13 && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1)); V.day = dstr(dnum(s) + (n > 0 ? 390 : -20)); } else V.day = dstr(dnum(d) + n * (u === 'week' ? 7 : 1)); render(); },
+  cstep(b) { const n = +b.dataset.k, d = curDay(); const u = V.tab === 'events' && teachMode() ? V.tView || 'week' : V.evView; const lr = u === 'list' ? V.lr : ''; if (lr === 'month') { const s = hStart(d); V.day = hStart(dstr(dnum(s) + (n > 0 ? hLen(s) : -1))); } else if (u === 'year' || lr === 'year') { let s = hStart(d); for (let i = 0; i < 13 && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1)); V.day = dstr(dnum(s) + (n > 0 ? 390 : -20)); } else V.day = dstr(dnum(d) + n * (u === 'week' || lr === 'week' ? 7 : 1)); render(); },
   audRep: () => openSheet({ k: 'audRep', f: V.aud || '*c', from: today(), to: dstr(dnum(today()) + 60) }), repPrint, repCsv,
   audEdit: () => openSheet({ k: 'audEdit', id: V.sheet.id, back: V.sheet }),
   goToday() { V.day = today(); V.month = hStart(today()); render(); },
@@ -1624,20 +1629,43 @@ const tRange = e => `<bdi dir="ltr" style="white-space:nowrap">${esc(e.start)}${
 const whenTxt = e => `יום ${DAYS[dow(e.date)]}, ${hebS(e.date)}, ${dShort(e.date)}${e.until && e.until !== e.date ? ' עד ' + dShort(e.until) : ''}${e.start ? ' · ' + tRange(e) : ''}`;
 function teachPage() {
   const v = V.tView || 'week';
-  const bar = `<div class="f"><label for="tc">הכיתה</label><select id="tc" data-ch="tcls">${opt('', 'כל הכיתות', tcls())}${audOpts().map(t => opt(t, audName(t), tcls())).join('')}</select></div><div class="seg" role="group" aria-label="תצוגה">${chip('tView', 'week', v, 'שבוע')}${chip('tView', 'list', v, 'הקרובים')}${chip('tView', 'year', v, 'לוח שנתי')}</div>`;
-  if (v === 'week') return bar + teachWeek();
-  if (v === 'year') return bar + wall(true);
-  const L = S.events.filter(e => tFit(e) && e.status === 'active' && (e.until || e.date) >= today()).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
+  const bar = `<div class="f"><label for="tc">הכיתה</label><select id="tc" data-ch="tcls">${opt('', 'כל הכיתות', tcls())}${audOpts().map(t => opt(t, audName(t), tcls())).join('')}</select></div><div class="seg" role="group" aria-label="תצוגה">${[['day', 'יום'], ['week', 'שבוע'], ['month', 'חודש'], ['year', 'שנה'], ['list', 'רשימה']].map(x => chip('tView', x[0], v, x[1])).join('')}</div>`;
+  const add = S.me.org ? `<button type="button" class="btn full alt" style="margin-bottom:8px" data-do="tNew">אירוע חדש${tcls() ? ' ל' + esc(audName(tcls())) : ''}</button>` : '';
+  if (v === 'week') return bar + add + teachWeek();
+  if (v === 'day') return bar + add + teachDay();
+  if (v === 'month') return bar + add + monthView(true);
+  if (v === 'year') return bar + add + wall(true);
+  const R = V.lr && V.lr !== 'all' ? lrRange() : null;
+  const L = S.events.filter(e => tFit(e) && e.status === 'active' && (R ? inRange(e, R) : (e.until || e.date) >= today())).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   let last = '';
-  return bar + (L.length ? L.map(e => { const m = hMonthName(e.date) + ' ' + hYear(e.date), h = m !== last ? `<div class="sec"><h2>${last = m}</h2></div>` : ''; const hb = heb(e.date);
-    return h + `<button type="button" class="tev" data-do="tev" data-id="${e.id}"><span class="d"><b>${hb ? gem(hb.d) : ''}</b><small>${DAYS[dow(e.date)]}</small><small>${dShort(e.date)}</small></span><span class="sp"><b>${esc(e.name)}</b><br><span class="mut">${[e.start && tRange(e), e.place && esc(e.place), e.aud && esc(audText(e))].filter(Boolean).join(' · ')}</span></span></button>`; }).join('') : '<div class="empty">אין אירועים קרובים.</div>');
+  return bar + add + lrBar() + (R ? R.head : '') + (L.length ? L.map(e => { const m = hMonthName(e.date) + ' ' + hYear(e.date), h = m !== last ? `<div class="sec"><h2>${last = m}</h2></div>` : ''; const hb = heb(e.date);
+    return h + `<button type="button" class="tev" data-do="tev" data-id="${e.id}"><span class="d"><b>${hb ? gem(hb.d) : ''}</b><small>${DAYS[dow(e.date)]}</small><small>${dShort(e.date)}</small></span><span class="sp"><b>${esc(e.name)}</b><br><span class="mut">${[e.start && tRange(e), e.place && esc(e.place), e.aud && esc(audText(e))].filter(Boolean).join(' · ')}</span></span></button>`; }).join('') : `<div class="empty">${R ? 'אין אירועים בטווח הזה.' : 'אין אירועים קרובים.'}</div>`);
+}
+const teachOn = d => S.events.filter(e => tFit(e) && e.status === 'active' && e.date <= d && (e.until || e.date) >= d).sort(byStart);
+const teachSec = d => `<section class="${offCls(d).trim()}"><h3><b>יום ${DAYS[dow(d)]}</b> <span class="mut">${heb(d) ? gem(heb(d).d) : ''} · ${+d.slice(8)}.${+d.slice(5, 7)}${dayLen(d) ? ' · ' + dayLen(d) : ''}${holOf(d) ? ' · ' + holOf(d) : ''}</span></h3>${teachOn(d).map(e => `<button type="button" data-do="tev" data-id="${e.id}"><b>${esc(e.name)}</b><span>${[e.start && tRange(e), e.start && bellName(e), e.aud && esc(audText(e)), e.place && esc(e.place)].filter(Boolean).join(' · ')}</span></button>`).join('') || '<p class="mut">אין אירועים</p>'}</section>`;
+function teachDay() {
+  const d = curDay();
+  return calHead('cstep', `יום ${DAYS[dow(d)]}, ${hebS(d)}`, dShort(d)) + timeGrid([d], teachOn, true);
 }
 function teachWeek() {
-  const d0 = curDay(), s = dstr(dnum(d0) + (dow(d0) === 6 ? 1 : -dow(d0))), E = S.events.filter(e => tFit(e) && e.status === 'active');
-  const days = Array.from({ length: 7 }, (_, i) => dstr(dnum(s) + i)).map(d => ({ d, L: E.filter(e => e.date <= d && (e.until || e.date) >= d).sort(byStart) })).filter(x => dow(x.d) !== 6 || x.L.length);
-  return calHead('cstep', `${hebS(s)} – ${hebS(dstr(dnum(s) + 6))}`, `${dShort(s)} – ${dShort(dstr(dnum(s) + 6))}`) + `<div class="tw">${days.map(({ d, L }) => `<section class="${offCls(d).trim()}"><h3><b>יום ${DAYS[dow(d)]}</b> <span class="mut">${heb(d) ? gem(heb(d).d) : ''} · ${+d.slice(8)}.${+d.slice(5, 7)}${dayLen(d) ? ' · ' + dayLen(d) : ''}</span></h3>${L.map(e => `<button type="button" data-do="tev" data-id="${e.id}"><b>${esc(e.name)}</b><span>${[e.start && tRange(e), e.start && bellName(e), e.aud && esc(audText(e)), e.place && esc(e.place)].filter(Boolean).join(' · ')}</span></button>`).join('') || '<p class="mut">אין אירועים</p>'}</section>`).join('')}</div>`;
+  const d0 = curDay(), s = dstr(dnum(d0) + (dow(d0) === 6 ? 1 : -dow(d0)));
+  const days = Array.from({ length: 7 }, (_, i) => dstr(dnum(s) + i)).filter(d => dow(d) !== 6 || teachOn(d).length);
+  return calHead('cstep', `${hebS(s)} – ${hebS(dstr(dnum(s) + 6))}`, `${dShort(s)} – ${dShort(dstr(dnum(s) + 6))}`) + (wide() ? timeGrid(days, teachOn, true) : `<div class="tw">${days.map(teachSec).join('')}</div>`);
 }
 /* לוח קיר: חודש עברי בכל טור, יום בכל שורה */
+/* רשימה לפי טווח: הקרובים, יום, שבוע, חודש או שנה */
+const lrBar = () => `<div class="seg" role="group" aria-label="רשימה של">${[['all', 'הקרובים'], ['day', 'יום'], ['week', 'שבוע'], ['month', 'חודש'], ['year', 'שנה']].map(x => chip('lr', x[0], V.lr || 'all', x[1])).join('')}</div>`;
+const yearStart = d => { let s = hStart(d); for (let i = 0; i < 13 && heb(s) && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1)); return s; };
+function lrRange() {
+  const r = V.lr, d = curDay();
+  if (r === 'day') return { a: d, b: d, head: calHead('cstep', `יום ${DAYS[dow(d)]}, ${hebS(d)}`, dShort(d) + (dayLen(d) ? ' · ' + dayLen(d) : '')) };
+  let a, b, t;
+  if (r === 'week') { a = dstr(dnum(d) + (dow(d) === 6 ? 1 : -dow(d))); b = dstr(dnum(a) + 6); t = `${hebS(a)} – ${hebS(b)}`; }
+  else if (r === 'month') { a = hStart(d); b = dstr(dnum(a) + hLen(a) - 1); t = hMonthName(a) + ' ' + hYear(a); }
+  else { a = yearStart(d); b = dstr(dnum(yearStart(dstr(dnum(a) + 390))) - 1); t = hYear(a); }
+  return { a, b, head: calHead('cstep', t, `${dShort(a)} – ${dShort(b)}`) };
+}
+const inRange = (e, R) => e.date <= R.b && (e.until || e.date) >= R.a;
 function wall(teach) {
   let s = hStart(curDay());
   for (let i = 0; i < 13 && heb(s) && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1));
@@ -1650,11 +1678,17 @@ function wall(teach) {
     const d = dstr(dnum(m.s) + i), L = E.filter(e => e.date <= d && (e.until || e.date) >= d), hol = holOf(d), off = dow(d) === 6 || (S.off || []).includes(d);
     return `<td class="${off ? 'off' : ''}${d === today() ? ' now' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'}${hol ? ' ' + hol : ''}</small>${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${teach ? '' : whoCls(e).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
   };
-  return head + `<div class="row noprint" style="margin-bottom:6px"><span class="sp mut">גוללים הצידה לחודשים הבאים</span><button type="button" class="btn sm alt" data-do="wallPrint">הדפסה</button></div><div class="wall" id="wall"><table><thead><tr><th></th>${M.map(m => `<th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 30 }, (_, i) => `<tr><th>${gem(i + 1)}</th>${M.map(m => cell(m, i)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const side = !!store.get('wallSide');
+  const table = side
+    ? `<thead><tr><th></th>${Array.from({ length: 30 }, (_, i) => `<th>${gem(i + 1)}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: 30 }, (_, i) => cell(m, i)).join('')}</tr>`).join('')}</tbody>`
+    : `<thead><tr><th></th>${M.map(m => `<th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 30 }, (_, i) => `<tr><th>${gem(i + 1)}</th>${M.map(m => cell(m, i)).join('')}</tr>`).join('')}</tbody>`;
+  return head + `<div class="seg noprint" role="group" aria-label="כיוון הלוח">${chip('wallSide', '', side ? '1' : '', 'חודשים למעלה')}${chip('wallSide', '1', side ? '1' : '', 'חודשים בצד ימין')}</div><div class="row noprint" style="margin-bottom:6px"><span class="sp mut">גוללים הצידה ${side ? 'לשאר ימי החודש' : 'לחודשים הבאים'}</span><button type="button" class="btn sm alt" data-do="wallPrint">הדפסה</button></div><div class="wall${side ? ' side' : ''}" id="wall"><table>${table}</table></div>`;
 }
 function wallScroll() {
   const w = $('#wall'); if (!w || w.dataset.done) return; w.dataset.done = 1;
-  const c = w.querySelector('th.cur'); if (c) w.scrollBy({ left: c.getBoundingClientRect().right - (w.getBoundingClientRect().right - 30) });
+  const c = w.querySelector('th.cur'); if (!c) return;
+  if (w.classList.contains('side')) { const t = w.querySelector('td.now'), r = w.getBoundingClientRect(); w.scrollBy({ top: c.getBoundingClientRect().top - r.top - 40, left: t ? t.getBoundingClientRect().right - (r.right - c.offsetWidth - 4) : 0 }); }
+  else w.scrollBy({ left: c.getBoundingClientRect().right - (w.getBoundingClientRect().right - 30) });
 }
 function impBox(r, moving) {
   if (!r.aud) return '<p class="mut">לא סומן למי האירוע נוגע, ולכן אי אפשר לדעת אילו שיעורים מושפעים.</p>';
@@ -1667,12 +1701,12 @@ function impBox(r, moving) {
 function loadImp(id, date, moving, times) {
   call('impact', { id, date, ...times }, true).then(r => { const el = $('#imp'); if (el && el.dataset.id === id) el.innerHTML = impBox(r, moving); }).catch(() => {});
 }
-const screenName = () => [(tabs().find(t => t[0] === V.tab) || [])[1], V.tab === 'admin' && V.admin && ADMIN[V.admin][0], V.tab === 'events' && (teachMode() ? 'תצוגת מורים ' + { week: 'שבוע', list: 'קרובים', year: 'שנה' }[V.tView || 'week'] : { day: 'יום', week: 'שבוע', cal: 'חודש', year: 'שנה', list: 'רשימה' }[V.evView]), V.sheet && V.sheet.from, matchMedia('(max-width:700px)').matches ? 'טלפון' : 'מחשב'].filter(Boolean).join(' · ');
+const screenName = () => [(tabs().find(t => t[0] === V.tab) || [])[1], V.tab === 'admin' && V.admin && ADMIN[V.admin][0], V.tab === 'events' && (teachMode() ? 'תצוגת מורים ' + { day: 'יום', week: 'שבוע', month: 'חודש', list: 'רשימה', year: 'שנה' }[V.tView || 'week'] : { day: 'יום', week: 'שבוע', cal: 'חודש', year: 'שנה', list: 'רשימה' }[V.evView]), V.sheet && V.sheet.from, matchMedia('(max-width:700px)').matches ? 'טלפון' : 'מחשב'].filter(Boolean).join(' · ');
 SHEET.fb = s => ['הערה על המערכת', `<p class="mut">מאיפה: ${esc(s.screen)}</p>` + frm('fFb', area('note', 'מה לתקן או להוסיף?', s.text, 'rows="5"')
   + (s.photo ? `<img class="photo" src="${s.photo}" alt="התמונה שצורפה">` : '') + `<label class="btn alt up">📷 ${s.photo ? 'להחליף תמונה' : 'צירוף תמונה או צילום מסך'}<input type="file" accept="image/*" data-ch="fbPhoto"></label>`, 'שליחה')];
 SHEET.tev = s => { const e = S.events.find(x => x.id === s.id); if (!e) return ['האירוע לא נמצא', ''];
   loadImp(e.id, e.date, false, {});
-  return [esc(e.name), `<dl class="card"><dt>מתי</dt><dd>${whenTxt(e)}${bellName(e) ? `<br><span class="mut">${bellName(e)}</span>` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.aud ? `<dt>למי</dt><dd>${esc(audText(e))}</dd>` : ''}</dl><div id="imp" data-id="${e.id}" class="note"></div>`];
+  return [esc(e.name), `<dl class="card"><dt>מתי</dt><dd>${whenTxt(e)}${bellName(e) ? `<br><span class="mut">${bellName(e)}</span>` : ''}</dd>${e.place ? `<dt>איפה</dt><dd>${esc(e.place)}</dd>` : ''}${e.aud ? `<dt>למי</dt><dd>${esc(audText(e))}</dd>` : ''}</dl><div id="imp" data-id="${e.id}" class="note"></div>${S.me.org ? `<button type="button" class="btn full alt" data-do="ev" data-id="${e.id}">עריכה ושיוך לכיתות</button>` : ''}`];
 };
 {
   const move = SHEET.move, ev = SHEET.ev, one = SHEET.staffOne;
@@ -1685,13 +1719,13 @@ ADMIN.teach = ['מורים והזזת אירועים', 'מה המורים רוא
 ADMIN.timetable = ['מערכת שעות', 'כדי לדעת אילו שיעורים אירוע מבטל', () => frm('fTT', '<p>כל שיעור בשורה: כיתה, יום, מספר שיעור, מורה, מקצוע. אפשר להדביק מגיליון.</p>' + area('text', 'המערכת', S.tt, 'rows="12" placeholder="ב1, ראשון, 1, הרב כהן, חומש\nג, שלישי, 2, הרב לוי, גמרא"') + '<p class="mut">שם המורה צריך להיות כמו ברשימת הצוות, כדי שיקבל את ההתראה.</p>', 'שמירה')];
 ADMIN.notes = ['הערות על המערכת', 'מה שכתבו מתוך האתר', () => { const L = S.notes || []; return (L.some(n => !n.done) ? '<button type="button" class="btn full" style="margin-bottom:12px" data-do="fbCopy">העתקת ההערות הפתוחות, להדבקה בשיחה עם Claude</button>' : '') + (L.length ? L.map(n => `<div class="card" style="margin-bottom:8px${n.done ? ';opacity:.55' : ''}"><p style="white-space:pre-wrap">${esc(n.text || '(תמונה בלבד)')}</p><p class="mut">${esc(n.by)} · ${dTime(n.at)} · ${esc(n.screen)}</p><div class="row"><button type="button" class="link" data-do="fbDone" data-id="${n.id}">${n.done ? 'לפתוח שוב' : 'טופל'}</button>${n.photo ? `<button type="button" class="link" data-do="fbSee" data-id="${n.id}">תמונה</button>` : ''}</div><div id="fbp${n.id}"></div></div>`).join('') : '<div class="empty">עוד אין הערות.</div>'); }];
 Object.assign(DO, {
-  teach(b) { V.teach = b.dataset.k; render(); }, tView(b) { V.tView = b.dataset.k; render(); },
-  tev(b) { openSheet({ k: 'tev', id: b.dataset.id }); },
+  teach(b) { V.teach = b.dataset.k; render(); }, tView(b) { const k = b.dataset.k; if (k === 'month') V.month = hStart(curDay()); else if (V.tView === 'month' && V.month && (k === 'day' || k === 'week')) V.day = today() >= V.month && today() < dstr(dnum(V.month) + hLen(V.month)) ? today() : V.month; V.tView = k; render(); },
+  tev(b) { openSheet({ k: 'tev', id: b.dataset.id }); }, lr(b) { V.lr = b.dataset.k; render(); }, tNew() { const d = ['day', 'week'].includes(V.tView || 'week') && curDay() >= today() ? curDay() : ''; openSheet({ k: 'evForm', date: d, aud: tcls() }); }, tDay(b) { V.day = b.dataset.k; V.tView = 'day'; render(); }, wallSide(b) { store.set('wallSide', !!b.dataset.k); render(); },
   fb() { openSheet({ k: 'fb', screen: screenName(), back: V.sheet }); },
   fbDone: b => act(b, async () => { await call('fbDone', { id: b.dataset.id }); render(); }),
   fbSee: b => act(b, async () => { const r = await call('fbPhoto', { id: b.dataset.id }, true); $('#fbp' + b.dataset.id).innerHTML = `<img class="photo" src="${r.data}" alt="">`; }),
   fbCopy: async () => { const t = (S.notes || []).filter(n => !n.done).map((n, i) => `${i + 1}. ${n.text || '(תמונה)'} [${n.by}, ${dTime(n.at)}, מסך: ${n.screen}]`).join('\n'); try { await navigator.clipboard.writeText('הערות על מערכת התקלות והאירועים:\n' + t); toast('הועתק.'); } catch (e) { toast('ההעתקה לא הצליחה.', true); } },
-  wallPrint() { const w = $('#wall'), a = $('#printArea') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printArea' })); const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '@page{size:A4 landscape;margin:8mm}' })); a.innerHTML = `<h2>לוח שנתי</h2><div class="wall pw">${w.innerHTML}</div>`; document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); st.remove(); }, { once: true }); print(); },
+  wallPrint() { const w = $('#wall'), a = $('#printArea') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printArea' })); const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '@page{size:A4 landscape;margin:8mm}' })); a.innerHTML = `<h2>לוח שנתי</h2><div class="${w.className} pw">${w.innerHTML}</div>`; document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); st.remove(); }, { once: true }); print(); },
 });
 CH.tcls = t => { V.tcls = t.value; render(); };
 CH.fbPhoto = async e => { if (!e.files[0]) return; try { const s = V.sheet; s.text = $('#i_note').value; s.photo = await shrink(e.files[0]); drawSheet(); } catch (x) { toast(x.message, true); } };
