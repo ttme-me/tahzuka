@@ -302,10 +302,31 @@ main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){m
 .tw h3{margin:0 0 2px;font-size:15px}.tw p{margin:0;font-size:13px}
 .tw button{display:flex;flex-direction:column;width:100%;text-align:start;border:0;border-inline-start:4px solid var(--brand);border-radius:6px;background:var(--tint);color:inherit;font:inherit;padding:4px 8px;margin-top:4px}.tw button span{font-size:13px;color:#4b5563}
 @media(min-width:800px){.tw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}.tw h3 span{display:block}}
+.xpb{display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:18px}.xpb small{font-size:11px}
+.xpo{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit}.xpo i{font-style:normal;font-size:24px}.xpo span{display:flex;flex-direction:column}.xpo small{color:var(--soft);font-size:13px}
+@media print{#printArea.asis *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.asis{font-size:11px}#printArea.asis .cal em{white-space:normal}#printArea.asis button{color:inherit}#printArea.asis .cal em,#printArea.asis .evc{color:#fff}}
+.cal.wkc>button{min-height:220px;padding:3px}.cal.wkc em{white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.25;margin-bottom:1px}.cal.wkc em small{color:inherit;opacity:.85;font-size:10px}
+.cal>button.shb,.wall td.shb,.tg-h.shb,.tg-a.shb,.tg-col.shb{background-color:#cfe0f7}
+.cal>button.chg,.wall td.chg,.tg-h.chg,.tg-a.chg,.tg-col.chg{background-color:#ffd9a8}
+@media print{#printArea,#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.cal em.tn-hal,.wall td button.tn-hal,.evc.tn-hal,.wke.tn-hal{background:#ffc000;color:#3a2a00}
+.cal em.tn-mng,.wall td button.tn-mng,.evc.tn-mng,.wke.tn-mng{background:#fce4d6;color:#5a2a0c}
+.cal em.tn-ped,.wall td button.tn-ped,.evc.tn-ped,.wke.tn-ped{background:#f4b183;color:#3d1c05}
+.cal em.tn-mtg,.wall td button.tn-mtg,.evc.tn-mtg,.wke.tn-mtg{background:#c55a11;color:#fff}
+.cal em.tn-par,.wall td button.tn-par,.evc.tn-par,.wke.tn-par{background:#2e75b6;color:#fff}
+.cal em.tn-trip,.wall td button.tn-trip,.evc.tn-trip,.wke.tn-trip{background:#00803a;color:#fff}
+.cal em.tn-int,.wall td button.tn-int,.evc.tn-int,.wke.tn-int{background:#6b6666;color:#fff}
+.cal em.tn-lrn,.wall td button.tn-lrn,.evc.tn-lrn,.wke.tn-lrn{background:#4e7d32;color:#fff}
+.wkg{display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.wkg>*{background:#fff;min-width:0}.wkh{border:0;font:inherit;font-size:12px;line-height:1.2;padding:4px 1px;color:inherit}.wkh.shb,.wkc1.shb{background:#cfe0f7}.wkh.chg,.wkc1.chg{background:#ffd9a8}.wkh.off,.wkc1.off{background:#e8ecea}.wkh .hol{display:block;font-size:10px;color:#9a3412}
+.wkl{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:var(--soft);background:var(--tint)}.wkc1{min-height:46px;padding:1px}
+.wke{display:block;width:100%;border:0;border-radius:4px;background:var(--brand);color:#fff;font:inherit;font-size:10px;line-height:1.2;padding:2px 1px;margin-bottom:1px;overflow-wrap:anywhere;text-align:center;min-height:0}.wke small{display:block}.wke.ops{background:#b45309}.wke.who-b{background:#6d28d9}
+.wkc1.drop{outline:3px solid var(--gold);outline-offset:-3px}.wke[data-ev]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
 <header hidden><div class="hin"><img src="logo-small.png" alt="תלמוד תורה תורת חיים מעלה אפרים"><h1>דיווח תקלות ויומן אירועים<small id="ttl"></small></h1>
+<button class="hbtn xpb" data-do="xp" aria-label="ייצוא והדפסה" title="ייצוא והדפסה"><span aria-hidden="true">⬇</span><small>ייצוא</small></button>
 <button class="hbtn" id="fbb" hidden data-do="fb" aria-label="הערה על המערכת">💬</button>
 <button class="hbtn" data-do="refresh" aria-label="רענון"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
 <button class="hbtn" data-do="account" aria-label="החשבון שלי"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div><div id="bar"></div></header>
@@ -470,17 +491,22 @@ function tabs() {
   const m = S.me, t = [];
   if (m.care || m.mgr || m.helper || ownerOnly()) t.push(['work', 'עבודה']);
   if (S.feat.faults) t.push(['report', 'דיווח']);
-  if (!m.care && !m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'הדיווחים שלי']);
+  if (!m.mgr || S.tasks.some(x => x.mine)) t.push(['mine', 'הדיווחים שלי']);
   if (S.feat.events && (m.org || m.care || S.events.length)) t.push(['events', 'אירועים']);
   if (m.mgr) t.push(['reports', 'דוחות'], ['admin', 'ניהול']);
   else if (m.helper) t.push(['reports', 'דוחות'], ['admin', m.org ? 'ניהול' : 'מקומות']);
   return t;
 }
+// רענון של הדף חוזר לאותו מקום: לשונית, תצוגה, תאריך וסינון
+const PLACE = ['tab', 'admin', 'evView', 'tView', 'teach', 'lr', 'wallHalf', 'tcls', 'day', 'month', 'kind', 'st', 'bld'];
+function savePlace() { try { sessionStorage.setItem('tahzuka.place', JSON.stringify(Object.fromEntries(PLACE.map(k => [k, V[k]])))); } catch (e) {} }
+try { Object.assign(V, JSON.parse(sessionStorage.getItem('tahzuka.place')) || {}); } catch (e) {}
 function render() {
   const main = $('#main'), on = !!S;
   $('header').hidden = $('nav').hidden = !on;
   if (!on) return renderLogin(main);
   $('#fbb').hidden = !S.me.fb;
+  savePlace();
   requestAnimationFrame(wallScroll);
   const T = tabs();
   if (!T.some(t => t[0] === V.tab)) V.tab = T[0][0];
@@ -598,7 +624,7 @@ const SCREEN = {
     const base = all.filter(t => recent(t) && (!V.kind || t.kind === V.kind) && (!V.bld || (t.locText || '').split(' · ')[0] === V.bld) && (!V.urg || isUrgent(t)));
     const st = V.st || '', inSt = base.filter(t => stFit(t, st));
     const tps = [...new Set(base.map(taskTopic))], tp = tps.includes(V.tp) ? V.tp : '';
-    const L = inSt.filter(t => !tp || taskTopic(t) === tp).sort(byWork), open = L.filter(isOpen), shut = L.filter(t => !isOpen(t)).sort((a, c) => ((a.doneAt || a.closedAt) < (c.doneAt || c.closedAt) ? 1 : -1));
+    const L = V.xT = inSt.filter(t => !tp || taskTopic(t) === tp).sort(byWork), open = L.filter(isOpen), shut = L.filter(t => !isOpen(t)).sort((a, c) => ((a.doneAt || a.closedAt) < (c.doneAt || c.closedAt) ? 1 : -1));
     const n = v => base.filter(t => (v === '' ? isOpen(t) : stFit(t, v)) && (!tp || taskTopic(t) === tp)).length;
     const row1 = `<div class="sqrow">${[['', '📋', 'הכל'], ['r', '❌', 'לא בוצע'], ['o', '⏳', 'באמצע'], ['g', '✅', 'בוצע'], ['pro', '👷', 'מקצוע']].map(x => sqBtn('fSt', x[0], st, x[1], x[2], n(x[0]))).join('')}</div>`;
     const tpSel = tps.length > 1 ? `<select class="sp" data-ch="wf" data-k="tp" aria-label="סינון לפי תחום">${opt('', '🔧 כל התחומים', tp)}${TOPIC_NAMES().filter(x => tps.includes(x)).map(x => opt(x, tIcon(x) + ' ' + x, tp)).join('')}</select>` : '';
@@ -621,7 +647,7 @@ const SCREEN = {
     return faultForm(d) + '';
   },
   mine() {
-    const L = S.tasks.filter(t => t.mine), wait = L.filter(t => t.mine && t.status === 'done'), rest = L.filter(t => !wait.includes(t));
+    const L = V.xT = S.tasks.filter(t => t.mine), wait = L.filter(t => t.mine && t.status === 'done'), rest = L.filter(t => !wait.includes(t));
     return (L.length ? '' : `<div class="empty">עוד לא דיווחת על תקלות.</div>`) + group('תוקן? מחכה לתשובה שלך', wait) + group('בטיפול', rest.filter(isOpen)) + group('הסתיימו', rest.filter(t => !isOpen(t)).sort((a, b) => b.id - a.id).slice(0, 30));
   },
   events() {
@@ -710,9 +736,7 @@ function repPrint() {
 function repCsv() {
   const s = repRead(), q = x => '"' + String(x ?? '').replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""') + '"';
   const rows = [['כיתה', 'תאריך עברי', 'תאריך', 'יום', 'שעה', 'אירוע', 'למי', 'מקום']].concat(repTargets(s.f).flatMap(f => audEvents(f, s.from, s.to).map(e => [f === 'all' ? 'כל בית הספר' : audName(f), hebS(e.date), dShort(e.date), DAYS[dow(e.date)], e.start ? e.start + (e.end ? '-' + e.end : '') : '', e.name, audText(e), e.place || ''])));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
-  a.download = 'לוח אירועים לפי כיתות.csv'; a.click();
+  saveFile(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }), 'לוח אירועים לפי כיתות.csv');
 }
 const evShown = e => !['cancelled', 'pending', 'dropped'].includes(e.status);
 const evWaiting = () => S.events.filter(e => e.status === 'pending').sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -729,7 +753,9 @@ function copyBar() {
 // סינון אירועים: הכל, דורשים לוגיסטיקה, כלליים. לאב הבית ברירת המחדל היא לוגיסטיקה
 const KN = { ops: 'משימות לדן', office: 'משימות לבתאל', gen: 'בלי הכנות' };
 const evKind = () => V.evKind ?? (S.me.care ? 'ops' : ''), kindFit = e => !evKind() || (evKind() === 'ops' ? !!e.ops : evKind() === 'office' ? !!e.office : !e.ops && !e.office), evFit = e => kindFit(e) && (!V.aud || audHit(e, V.aud));
-const whoCls = e => (e.ops ? ' ops' : '') + (e.office ? ' who-b' : ''), whoTags = e => (e.ops ? ' <span class="tag t-ops">דן</span>' : '') + (e.office ? ' <span class="tag t-off">בתאל</span>' : '');
+const TONES = [['hal', /הלל/], ['mng', /ישב״צ|ישב"צ|צוות ניהול/], ['ped', /פדגוג/], ['mtg', /ישיב/], ['par', /הורים|אימהות|התעוררות|מוגנות|שמחת בית/], ['trip', /טיול|סיור|מסע|רעות|יצפור|כתף שאול|כובה|עוג|פרת|רשאש|ערוגות/], ['int', /עברית|חשבון|אנגלית|מושגים|מבדק/], ['lrn', /לימודי קודש|תחילת שנ/]];
+const tone = e => { const t = TONES.find(x => x[1].test(e.name)); return t ? ' tn-' + t[0] : ''; };
+const whoCls = e => (e.ops ? ' ops' : '') + (e.office ? ' who-b' : '') + (e.ops || e.office ? '' : tone(e)), whoTags = e => (e.ops ? ' <span class="tag t-ops">דן</span>' : '') + (e.office ? ' <span class="tag t-off">בתאל</span>' : '');
 const msFit = t => { const e = S.events.find(x => x.id === t.eventId); return e ? evFit(e) : evKind() !== 'gen' && !V.aud; };
 const evOn = d => S.events.filter(e => evShown(e) && evFit(e) && e.date <= d && (e.until || e.date) >= d), msIs = t => t.kind !== 'fault' && t.status !== 'cancelled', msOn = d => S.tasks.filter(t => msIs(t) && msFit(t) && t.due.slice(0, 10) === d).sort((a, b) => b.gate - a.gate);
 const evNm = t => (S.events.find(e => e.id === t.eventId) || {}).name;
@@ -745,7 +771,9 @@ const wide = () => matchMedia('(min-width:700px)').matches;
 const calHead = (act, title, range) => `<div class="chead"><button type="button" class="arrow prev" data-do="${act}" data-k="-1" aria-label="הקודם" title="הקודם">${I.go}</button><h2 class="sp">${title}<br><span class="mut">${range}</span></h2><button type="button" class="today" data-do="goToday" title="חזרה להיום: ${hebS(today())}, ${dShort(today())}">היום</button><button type="button" class="arrow" data-do="${act}" data-k="1" aria-label="הבא" title="הבא">${I.go}</button></div>`;
 const evChip = (e, time) => `<button type="button" class="evc${whoCls(e)}" data-do="ev" data-id="${e.id}" data-ev="${e.id}">${time && e.start ? `<small dir="ltr">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</small> ` : ''}${esc(e.name)}</button>`;
 const byStart = (a, b) => (a.start || '').localeCompare(b.start || '');
-const offCls = d => (dow(d) === 6 || (S.off || []).includes(d) ? ' off' : '') + (d === today() ? ' today' : '');
+// צבע היום: שבת, חג, חופשה
+const dayCls = d => (dow(d) === 6 ? 'shb' : holOf(d) && !holOf(d).startsWith('ערב') ? 'chg' : (S.off || []).includes(d) ? 'off' : '');
+const offCls = d => (dayCls(d) ? ' ' + dayCls(d) : '') + (d === today() ? ' today' : '');
 // מערכת השעות והצלצולים, התשפ"ז
 const BELL_WEEK = [['שיעור 1', '08:00', '08:50'], ['ארוחת בוקר', '08:50', '09:10', 1], ['שיעור 2', '09:10', '09:55'], ['הפסקה 1', '09:55', '10:15', 1], ['שיעור 3', '10:15', '11:05'], ['שיעור 4', '11:05', '11:50'], ['הפסקה 2', '11:50', '12:10', 1], ['שיעור 5', '12:10', '12:55'], ['שיעור 6', '13:00', '13:45'], ['הפסקה 3', '13:45', '14:00', 1], ['שיעור 7', '14:00', '14:40'], ['שיעור 8', '14:40', '15:20']];
 const BELL_FRI = [['שיעור 1', '08:00', '08:50'], ['ארוחת בוקר', '08:50', '09:10', 1], ['שיעור 2', '09:10', '10:00'], ['הפסקה', '10:00', '10:30', 1], ['שיעור 3', '10:30', '11:15'], ['שיעור 4', '11:15', '12:00']];
@@ -772,7 +800,7 @@ function lanes(L) {
   flush(); return out;
 }
 function timeGrid(days, src = evOn, teach) {
-  const chipOf = (e, time) => (teach ? `<button type="button" class="evc" data-do="tev" data-id="${e.id}">${time && e.start ? `<small dir="ltr">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</small> ` : ''}${esc(e.name)}${[e.aud && audText(e), e.place].filter(Boolean).map(x => `<small> · ${esc(x)}</small>`).join('')}</button>` : evChip(e, time)), pick = teach ? 'tDay' : 'day';
+  const chipOf = (e, time) => (teach ? `<button type="button" class="evc${tone(e)}" data-do="tev" data-id="${e.id}">${time && e.start ? `<small dir="ltr">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</small> ` : ''}${esc(e.name)}${[e.aud && audText(e), e.place].filter(Boolean).map(x => `<small> · ${esc(x)}</small>`).join('')}</button>` : evChip(e, time)), pick = teach ? 'tDay' : 'day';
   const all = days.flatMap(d => src(d)).filter(e => e.start), from = Math.floor(Math.min(8, ...all.map(e => hm(e.start)))), to = Math.ceil(Math.max(16, ...all.map(e => Math.max(e.end ? hm(e.end) : 0, hm(e.start) + 1)))), H = 64;
   const cols = `grid-template-columns:44px repeat(${days.length},minmax(0,1fr))`;
   const head = days.length > 1 ? `<div class="tg-row" style="${cols}"><span></span>${days.map(d => `<button type="button" class="tg-h${offCls(d)}" data-do="${pick}" data-k="${d}">${DAYS[dow(d)]}<br><b>${heb(d) ? gem(heb(d).d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small>${dayLen(d) ? `<br><small>${dayLen(d)}</small>` : ''}</button>`).join('')}</div>` : '';
@@ -788,11 +816,22 @@ function dayView() {
   const d = curDay();
   return calHead('cstep', `יום ${DAYS[dow(d)]}, ${hebS(d)}`, dShort(d) + (dayLen(d) ? ' · ' + dayLen(d) : '')) + timeGrid([d]) + (S.me.org && d >= today() ? `<button class="btn full" style="margin-top:12px" data-do="evNew" data-k="${d}">אירוע חדש ביום הזה</button>` : '') + msBox([d]) + hint();
 }
+// שבוע בטלפון: שבע עמודות, כמו תצוגת החודש
+const weekCal = (days, teach) => {
+  const lessons = d => bells(d).filter(b => !b[3] && b[0].startsWith('שיעור'));
+  const n = Math.max(6, ...days.map(d => lessons(d).length));
+  const rowOf = e => { if (!e.start) return 0; const L = lessons(e.date); const k = L.findIndex(b => e.start < b[2]); return k >= 0 ? k + 1 : n + 1; };
+  const E = days.map(d => (teach ? teachOn(d) : evOn(d)).slice().sort(byStart));
+  const ev = e => `<button type="button" class="wke${teach ? tone(e) : whoCls(e)}" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}"${teach ? '' : ` data-ev="${e.id}"`}>${e.start ? `<small dir="ltr">${esc(e.start)}</small> ` : ''}${esc(e.name)}</button>`;
+  const head = `<span></span>${days.map((d, i) => { const h = heb(d); return `<button type="button" class="wkh${offCls(d)}" data-do="${teach ? 'tDay' : 'day'}" data-k="${d}">${'אבגדהוש'[i]}׳<br><b>${h ? gem(h.d) : ''}</b><br><small>${+d.slice(8)}.${+d.slice(5, 7)}</small>${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}</button>`; }).join('')}`;
+  const row = (k, label) => `<span class="wkl">${label}</span>${days.map((d, i) => `<div class="wkc1${offCls(d)}" data-day="${d}">${E[i].filter(e => (e.date === d ? rowOf(e) : 0) === k).map(ev).join('')}</div>`).join('')}`;
+  return `<div class="wkg">${head}${row(0, 'כל<br>היום')}${Array.from({ length: n }, (_, k) => row(k + 1, k + 1)).join('')}${row(n + 1, 'אחה״צ')}</div><p class="mut" style="margin-top:6px">המספרים בצד הם השיעורים.</p>`;
+};
 function weekView() {
   const s = dstr(dnum(curDay()) - dow(curDay())), days = Array.from({ length: 7 }, (_, i) => dstr(dnum(s) + i)), e = days[6];
   const head = calHead('cstep', `${hebS(s)} – ${hebS(e)}`, `${dShort(s)} – ${dShort(e)}`);
   if (wide()) return head + timeGrid(days) + msBox(days) + hint();
-  return head + `<div class="wk">${days.map(d => { const E = evOn(d).slice().sort(byStart); return `<div class="wk-d${offCls(d)}" data-day="${d}"><button type="button" class="wk-h" data-do="day" data-k="${d}">${DAYS[dow(d)]}<br><b>${heb(d) ? gem(heb(d).d) : ''}</b><br><small>${+d.slice(8)}.${+d.slice(5, 7)}</small>${dayLen(d) ? `<br><small>${dayLen(d)}</small>` : ''}</button><div>${E.map(x => evChip(x, true)).join('')}</div></div>`; }).join('')}</div>` + msBox(days) + hint();
+  return head + weekCal(days) + msBox(days) + hint();
 }
 const hMonthName = s => { const h = heb(s), y = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(dnum(s) * 864e5)).replace(/\D/g, ''); return h ? HM[h.m].replace(' (ב׳)', (7 * y + 1) % 19 < 7 ? ' ב׳' : '') : ''; };
 function yearView() { return wall(false); }
@@ -803,11 +842,11 @@ const hYear = s => { let y = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 
 function monthView(teach) {
   const s0 = V.month || (V.month = hStart(today())), n0 = dnum(s0), len = hLen(s0), end = dstr(n0 + len - 1), h0 = heb(s0);
   const y0 = +new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' }).format(new Date(n0 * 864e5)).replace(/\D/g, ''), title = (h0 ? HM[h0.m].replace(' (ב׳)', (7 * y0 + 1) % 19 < 7 ? ' ב׳' : '') : '') + ' ' + hYear(s0), g = d => GM[d.slice(5, 7) - 1], range = g(s0) + (s0.slice(0, 4) !== end.slice(0, 4) ? ' ' + s0.slice(0, 4) : '') + (s0.slice(0, 7) !== end.slice(0, 7) ? '–' + g(end) : '') + ' ' + end.slice(0, 4);
-  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = teach ? teachOn(d) : evOn(d), M = teach ? [] : msOn(d), h = heb(d); return `<button type="button" data-do="${teach ? 'tDay' : 'day'}" data-k="${d}" class="${dow(d) === 6 || (S.off || []).includes(d) ? 'off' : ''}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}${E.slice(0, 4).map(e => `<em${teach ? '' : ` data-ev="${e.id}"${whoCls(e) ? ` class="${whoCls(e).trim()}"` : ''}`}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - E.length)).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length > 4 || M.length > Math.max(0, 3 - E.length) ? `<small>ועוד ${E.length - Math.min(4, E.length) + M.length - Math.min(M.length, Math.max(0, 3 - E.length))}</small>` : ''}</button>`; }).join('');
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), E = teach ? teachOn(d) : evOn(d), M = teach ? [] : msOn(d), h = heb(d); return `<button type="button" data-do="${teach ? 'tDay' : 'day'}" data-k="${d}" class="${dayCls(d)}" aria-label="${dShort(d)}${E.length ? ', ' + E.length + ' אירועים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}${E.slice(0, 4).map(e => `<em${teach ? ` class="${tone(e).trim()}"` : ` data-ev="${e.id}" class="${whoCls(e).trim()}"`}>${esc(e.name)}</em>`).join('')}${M.slice(0, Math.max(0, 3 - E.length)).map(t => `<em class="ms${t.gate ? ' gate' : ''}${t.over ? ' late' : isOpen(t) ? '' : ' ok'}">${esc(t.title)}</em>`).join('')}${E.length > 4 || M.length > Math.max(0, 3 - E.length) ? `<small>ועוד ${E.length - Math.min(4, E.length) + M.length - Math.min(M.length, Math.max(0, 3 - E.length))}</small>` : ''}</button>`; }).join('');
   const grid = calHead('month', title, range) + `<div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div>`;
   if (teach) return grid + '<p class="mut" style="margin-top:8px">לוחצים על יום כדי לראות את הפרטים.</p>';
   const lim = dstr(dnum(today()) + 14), near = S.tasks.filter(t => msIs(t) && msFit(t) && isOpen(t) && t.due.slice(0, 10) <= lim).sort((a, b) => (a.due < b.due ? -1 : 1)), soon = near.length ? `<div class="sec"><h2>אבני דרך בשבועיים הקרובים</h2><span class="mut">${near.length}</span></div><div class="card"><ul class="tl2">${near.map(t => msLi(t, true)).join('')}</ul></div>` : '';
-  return grid + `<p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. כדי להזיז אירוע גוררים אותו ליום אחר (בטלפון: לחיצה ארוכה וגרירה). ' : ''}ימים אפורים הם שבת, חג או חופשה.</p><p class="mut key" style="margin-top:4px"><i style="background:#b45309"></i>משימות לדן (אב בית) &nbsp; <i style="background:#6d28d9"></i>משימות לבתאל (משרד) &nbsp; <i style="background:var(--brand)"></i>בלי הכנות &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
+  return grid + `<p class="mut" style="margin-top:8px">${S.me.org ? 'לוחצים על יום כדי לפתוח בו אירוע. כדי להזיז אירוע גוררים אותו ליום אחר (בטלפון: לחיצה ארוכה וגרירה). ' : ''}שבת צבועה בכחול, חג בכתום וחופשה באפור.</p><p class="mut key" style="margin-top:4px"><i style="background:#b45309"></i>משימות לדן (אב בית) &nbsp; <i style="background:#6d28d9"></i>משימות לבתאל (משרד) &nbsp; <i style="background:var(--brand)"></i>בלי הכנות &nbsp; <i style="background:#cdd5dc"></i>אבן דרך &nbsp; <i style="background:#eeb868"></i>נקודת בקרה &nbsp; <i style="background:#e4958f"></i>באיחור</p>` + soon;
 }
 function pendingBox() {
   if (!S.pending || !S.pending.length) return '';
@@ -863,7 +902,7 @@ function drawSheet() {
   const [title, body] = SHEET[s.k](s), y = sheet.scrollTop;
   sheet.className = s.k === 'needs' ? 'wide' : '';
   sheet.dataset.k = s.k;
-  sheet.innerHTML = `<div class="sh"><button data-do="close" aria-label="סגירה">${I.x}</button><h2>${title}</h2></div><div class="sb">${body}${S.me.fb && !['fb', 'loading'].includes(s.k) ? '<p><button type="button" class="link" data-do="fb">💬 הערה על המסך הזה</button></p>' : ''}</div>`;
+  sheet.innerHTML = `<div class="sh"><button data-do="close" aria-label="סגירה">${I.x}</button><h2>${title}</h2></div><div class="sb">${body}${['fb', 'loading', 'xp'].includes(s.k) ? '' : '<p><button type="button" class="btn sm alt" data-do="xp">⬇ ייצוא והדפסה</button></p>'}${S.me.fb && !['fb', 'loading'].includes(s.k) ? '<p><button type="button" class="link" data-do="fb">💬 הערה על המסך הזה</button></p>' : ''}</div>`;
   if (s.k !== 'fb') s.from = title.replace(/<[^>]*>/g, '');
   sheet.scrollTop = y;
   if (s.k === 'task') photos(s);
@@ -1125,7 +1164,8 @@ function zip(files) {
   const size = dir.reduce((s, x) => s + x.length, 0);
   return new Blob([...parts, ...dir, rec([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [off, 4], [0, 2])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-function xlsx(rows) {
+function xlsx(rows, name = 'תקלות') {
+  name = String(name).replace(/[\[\]:*?\/\\'"&<>]/g, ' ').slice(0, 30);
   const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const col = i => String.fromCharCode(65 + i);
   // תאריך נשמר כמספר של אקסל, כדי שאפשר יהיה למיין ולסנן לפיו
@@ -1134,13 +1174,13 @@ function xlsx(rows) {
     if (typeof v === 'number') return `<c r="${ref}"${r ? '' : ' s="1"'}><v>${v}</v></c>`;
     if (v === '' || v == null) return '';
     return `<c r="${ref}" t="inlineStr"${r ? '' : ' s="1"'}><is><t xml:space="preserve">${x(v ?? '')}</t></is></c>`; };
-  const widths = [8, 12, 17, 16, 20, 40, 12, 18, 16, 16, 17, 24, 17, 17, 10, 24];
+  const widths = rows[0].map((_, i) => Math.min(50, Math.max(8, ...rows.map(r => String((r[i] && r[i].date) || (r[i] ?? '')).length + 3))));
   const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const last = col(rows[0].length - 1) + rows.length;
   return zip([
     ['[Content_Types].xml', top + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
     ['_rels/.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml', top + `<workbook ${ns} xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets><sheet name="תקלות" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'תקלות'!$A$1:$${col(rows[0].length - 1)}$${rows.length}</definedName></definedNames></workbook>`],
+    ['xl/workbook.xml', top + `<workbook ${ns} xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${name}'!$A$1:$${col(rows[0].length - 1)}$${rows.length}</definedName></definedNames></workbook>`],
     ['xl/_rels/workbook.xml.rels', top + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml', top + `<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><name val="Arial"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
     ['xl/worksheets/sheet1.xml', top + `<worksheet ${ns}><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((v, i) => cell(v, r, i)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`],
@@ -1150,9 +1190,7 @@ function repXlsx() {
   const d = s => (s ? { date: s } : ''), L = V.rep.list.filter(repMatch);
   const rows = [['מספר', 'מצב', 'נפתח', 'סוג', 'מקום', 'תיאור', 'דחיפות', 'סטטוס', 'מטפל', 'דיווח', 'יעד סיום', 'מה יש בתאריך', 'בוצע', 'נסגר', 'עלות בש״ח', 'סיבת ביטול']]
     .concat(L.map(x => [x.id, LV[lvOf(x)] || 'בוטלה', d(x.opened), x.type, x.place, x.desc, x.urg, x.status, x.who, x.reporter, d(x.due), x.why, d(x.done), d(x.closed), x.cost || 0, x.cancel]));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(rows)); a.download = 'תקלות ' + today() + '.xlsx';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  toast('הקובץ ירד לתיקיית ההורדות.');
+  saveFile(xlsx(rows), 'תקלות ' + today() + '.xlsx');
 }
 
 async function loadRep() { try { V.rep = await call('reports', { from: dstr(dnum(today()) - V.days), to: today() }); if (V.tab === 'reports') render(); } catch (e) { toast(e.message, true); } }
@@ -1464,8 +1502,7 @@ Object.assign(DO, {
   hapX() {
     const p = hapParts(), d = s => (s ? { date: s } : ''), line = (m, x) => [m, x.id, x.type, x.place, x.desc, x.status, x.who, x.note || '', d(x.opened), d(x.done)];
     const rows = [['מצב', 'מספר', 'סוג', 'מקום', 'תיאור', 'סטטוס', 'מטפל', 'מה נעשה', 'נפתח', 'בוצע']].concat(p.done.map(x => line('בוצע', x)), p.wait.map(x => line('מחכה', x)), p.not.map(x => line('לא בוצע', x)));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(rows)); a.download = 'מה קרה ' + p.from + ' עד ' + p.to + '.xlsx';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('הקובץ ירד לתיקיית ההורדות.');
+    saveFile(xlsx(rows), 'מה קרה ' + p.from + ' עד ' + p.to + '.xlsx');
   },
   hapPrint() {
     let el = $('#printArea'); if (!el) { el = document.createElement('div'); el.id = 'printArea'; document.body.appendChild(el); }
@@ -1619,6 +1656,95 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S 
 function byHash() { const m = /^#t(\d+)$/.exec(location.hash); if (m && S) openTask(m[1]); }
 addEventListener('hashchange', byHash);
 function start() { render(); byHash(); }
+/* ---------- ייצוא והדפסה מכל מסך ---------- */
+async function saveFile(blob, name) {
+  const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+  if (dl) { try { await dl.save({ filename: name, data: blob }); } catch (e) {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('הקובץ ירד לתיקיית ההורדות.');
+}
+const xpName = id => ((S.people || []).find(p => p.email === id) || S.staff?.find(p => p.email === id) || {}).name || id || '';
+const xpTasks = L => ({ head: ['מספר', 'מקום', 'תיאור', 'דחיפות', 'מצב', 'מטפל', 'נפתח', 'יעד'], rows: L.map(t => [t.id, t.locText || '', [t.title, t.desc].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '), urgN(t.urgId), (ST[t.status] || [t.status])[0], xpName(t.assignee), (t.openedAt || '').slice(0, 10) ? dShort(t.openedAt.slice(0, 10)) : '', t.due ? dShort(t.due.slice(0, 10)) : '']) });
+const xpEvents = (L, teach) => ({ head: ['תאריך עברי', 'תאריך', 'יום', 'שעה', 'אירוע', 'למי', 'מקום'].concat(teach ? [] : ['מי נערך', 'מארגן']),
+  rows: L.slice().sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).map(e => [hebS(e.date), dShort(e.date) + (e.until && e.until !== e.date ? ' עד ' + dShort(e.until) : ''), DAYS[dow(e.date)], e.start ? e.start + (e.end ? '–' + e.end : '') : '', e.name, audText(e), e.place || ''].concat(teach ? [] : [[e.ops && 'דן', e.office && 'בתאל'].filter(Boolean).join(', '), e.ownerName || ''])) });
+// האירועים שבתצוגה שעל המסך
+function xpEventsView() {
+  const teach = teachMode(), u = teach ? V.tView || 'week' : V.evView, d = curDay();
+  const all = S.events.filter(e => (teach ? tFit(e) && e.status === 'active' : evShown(e) && evFit(e)));
+  let a = today(), b = '9999-12-31', t = 'אירועים קרובים';
+  if (u === 'day') { a = b = d; t = `יום ${DAYS[dow(d)]} ${hebS(d)}`; }
+  else if (u === 'week') { a = dstr(dnum(d) + (teach && dow(d) === 6 ? 1 : -dow(d))); b = dstr(dnum(a) + 6); t = `שבוע ${hebS(a)} – ${hebS(b)}`; }
+  else if (u === 'cal' || u === 'month') { a = V.month || hStart(d); b = dstr(dnum(a) + hLen(a) - 1); t = `${hMonthName(a)} ${hYear(a)}`; }
+  else if (u === 'year') { a = yearStart(d); b = dstr(dnum(yearStart(dstr(dnum(a) + 390))) - 1); t = `שנת ${hYear(a)}`; }
+  else if (V.lr && V.lr !== 'all') { const R = lrRange(); a = R.a; b = R.b; t = `${hebS(a)} – ${hebS(b)}`; }
+  return { title: `יומן אירועים – ${t}${teach && tcls() ? ' – ' + audName(tcls()) : ''}`, ...xpEvents(all.filter(e => inRange(e, { a, b })), teach), grid: ['week', 'cal', 'month', 'year', 'day'].includes(u) };
+}
+const xpLines = el => ({ head: ['תוכן'], rows: el.innerText.split('\n').map(x => x.trim()).filter(x => x.length > 1).map(x => [x]) });
+function xpClean(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('details').forEach(x => (x.open = true));
+  c.querySelectorAll('.noprint,form,select,input,textarea,.chips,.seg,.ob,.arrow,.today,.btn,button.link,.note').forEach(x => x.remove());
+  return c;
+}
+function xpData() {
+  const s = V.sheet, root = s ? $('.sb', sheet) : $('#main'), node = xpClean(root);
+  let d;
+  if (s) {
+    const t = s.k === 'task' && S.tasks.find(x => String(x.id) === String(s.id)), e = ['ev', 'tev'].includes(s.k) && S.events.find(x => x.id === s.id);
+    if (t) d = { title: 'קריאה ' + t.id, ...xpTasks([t]) };
+    else if (e) d = { title: e.name, ...xpEvents([e], s.k === 'tev') };
+    else if (s.k === 'day') d = { title: `יום ${DAYS[dow(s.date)]} ${hebS(s.date)}`, ...xpEvents(evOn(s.date)) };
+    else d = { title: $('.sh h2', sheet).innerText, ...xpLines(node) };
+  } else if (V.tab === 'events') d = xpEventsView();
+  else if (V.tab === 'work' || V.tab === 'mine') d = { title: V.tab === 'work' ? 'רשימת עבודה' : 'הדיווחים שלי', ...xpTasks(V.xT || []) };
+  else if (V.tab === 'reports' && V.rep?.list) { const day = x => (x ? dShort(x.slice(0, 10)) : ''); d = { title: 'דוח תקלות', head: ['מספר', 'סוג', 'מקום', 'תיאור', 'דחיפות', 'סטטוס', 'מטפל', 'נפתח', 'בוצע', 'עלות'], rows: V.rep.list.filter(repMatch).map(x => [x.id, x.type, x.place, x.desc, x.urg, x.status, x.who, day(x.opened), day(x.done), x.cost || 0]) }; }
+  else if (V.tab === 'admin' && V.admin === 'staff') d = { title: 'צוות', head: ['שם', 'חשבון Google', 'טלפון', 'תפקיד', 'פעיל'], rows: S.staff.map(p => [p.name, p.email, p.phone || '', { manager: 'מנהל', caretaker: 'אב בית', staff: 'צוות' }[p.role] || p.role, p.active ? 'כן' : 'לא']) };
+  else if (V.tab === 'admin' && V.admin === 'locs') d = { title: 'מקומות', head: ['מבנה', 'קומה', 'חדר'], rows: S.locs.filter(l => !l.archived).map(l => [l.building || '', l.floor || '', l.room || '']) };
+  else d = { title: document.title.split(' – ')[0], ...xpLines(node) };
+  return { ...d, node };
+}
+function xpArea(html, cls, land) {
+  const a = $('#printArea') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printArea' }));
+  a.className = cls || ''; a.innerHTML = html;
+  const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `@page{size:${V.paper || 'A4'} ${land ? 'landscape' : 'portrait'};margin:9mm}` }));
+  document.body.classList.add('printing');
+  addEventListener('afterprint', () => { document.body.classList.remove('printing'); a.className = ''; st.remove(); }, { once: true });
+  print();
+}
+const xpHead = d => `<h2>${esc(d.title)}</h2><p>תלמוד תורה מעלה אפרים · הופק ב-${dShort(today())}</p>`;
+const xpText = d => [d.title, ...d.rows.map(r => r.filter(x => x !== '').join(' · '))].join('\n');
+const xpFile = d => `${d.title} ${today()}`.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 80) + '.xlsx';
+const xpBook = d => xlsx([d.head, ...d.rows], d.title);
+SHEET.xp = s => {
+  const d = s.d, b = (act, ic, t, sub) => `<button type="button" class="xpo" data-do="${act}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${sub}</small></span></button>`;
+  return ['ייצוא והדפסה', `<p><b>${esc(d.title)}</b><br><span class="mut">${d.rows.length} שורות, לפי מה שמוצג ומסונן עכשיו</span></p>`
+    + `<div class="seg" role="group" aria-label="גודל הדף">${[['A4', 'דף רגיל (A4)'], ['A3', 'דף גדול (A3)']].map(x => chip('xpPaper', x[0], V.paper || 'A4', x[1])).join('')}</div>`
+    + (d.rows.length ? '' : '<p class="mut">אין כאן רשימה לייצוא. אפשר להדפיס את המסך.</p>' + b('xpSeen', '🖨️', 'הדפסת המסך', 'כפי שהוא'))
+    + (!d.rows.length ? '' : b('xpPdf', '🖨️', 'הדפסה או PDF', 'טבלה מסודרת. ל-PDF בוחרים בחלון ההדפסה "שמירה כ-PDF"')
+    + (d.grid ? b('xpSeen', '🗓️', 'הדפסה כמו ביומן', 'הלוח כמו שהוא נראה על המסך') : '')
+    + b('xpXls', '📊', 'אקסל', 'קובץ שנפתח באקסל וב-Google Sheets')
+    + (navigator.share ? b('xpShare', '📤', 'שליחה', 'וואטסאפ, מייל ועוד') : '')
+    + b('xpCopy', '📋', 'העתקת טקסט', 'להדבקה בהודעה או במודעה'))];
+};
+Object.assign(DO, {
+  xp() { openSheet({ k: 'xp', d: xpData(), back: V.sheet || null }); },
+  xpPdf() { const d = V.sheet.d; closeSheet(); xpArea(xpHead(d) + `<table><tr>${d.head.map(x => `<th>${x}</th>`).join('')}</tr>${d.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`, '', d.head.length > 5); },
+  xpSeen() { const d = V.sheet.d; closeSheet(); if (d.node.querySelector('#wall')) return DO.wallPrint(); xpArea(xpHead(d) + d.node.innerHTML, 'asis', true); },
+  wallHalf(b) { V.wallHalf = b.dataset.k; render(); },
+  xpPaper(b) { V.paper = b.dataset.k; drawSheet(); },
+  xpXls() { const d = V.sheet.d; saveFile(xpBook(d), xpFile(d)); },
+  async xpShare() {
+    const d = V.sheet.d, file = new File([xpBook(d)], xpFile(d), { type: xpBook(d).type });
+    try { await navigator.share(navigator.canShare?.({ files: [file] }) ? { files: [file], title: d.title } : { title: d.title, text: xpText(d) }); } catch (e) { if (e.name !== 'AbortError') DO.xpCopy(); }
+  },
+  async xpCopy() {
+    const t = xpText(V.sheet.d);
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = sheet.appendChild(Object.assign(document.createElement('textarea'), { value: t })); a.select(); document.execCommand('copy'); a.remove(); }
+    toast('הטקסט הועתק. אפשר להדביק.');
+  },
+});
+
 /* ---------- תצוגת מורים, לוח שנתי, הערות על האתר ---------- */
 const teacherOnly = () => !S.me.care && !S.me.org && !S.me.helper && S.events.some(e => e.simple);
 const teachMode = () => teacherOnly() || !!V.teach;
@@ -1649,8 +1775,8 @@ function teachDay() {
 }
 function teachWeek() {
   const d0 = curDay(), s = dstr(dnum(d0) + (dow(d0) === 6 ? 1 : -dow(d0)));
-  const days = Array.from({ length: 7 }, (_, i) => dstr(dnum(s) + i)).filter(d => dow(d) !== 6 || teachOn(d).length);
-  return calHead('cstep', `${hebS(s)} – ${hebS(dstr(dnum(s) + 6))}`, `${dShort(s)} – ${dShort(dstr(dnum(s) + 6))}`) + (wide() ? timeGrid(days, teachOn, true) : `<div class="tw">${days.map(teachSec).join('')}</div>`);
+  const days = Array.from({ length: 7 }, (_, i) => dstr(dnum(s) + i));
+  return calHead('cstep', `${hebS(s)} – ${hebS(dstr(dnum(s) + 6))}`, `${dShort(s)} – ${dShort(dstr(dnum(s) + 6))}`) + (wide() ? timeGrid(days, teachOn, true) : weekCal(days, true));
 }
 /* לוח קיר: חודש עברי בכל טור, יום בכל שורה */
 /* רשימה לפי טווח: הקרובים, יום, שבוע, חודש או שנה */
@@ -1669,20 +1795,25 @@ const inRange = (e, R) => e.date <= R.b && (e.until || e.date) >= R.a;
 function wall(teach) {
   let s = hStart(curDay());
   for (let i = 0; i < 13 && heb(s) && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1));
+  const half = !!V.wallHalf;
+  if (half) s = hStart(dstr(dnum(s) - 1)); // מאלול
   const M = [];
-  do { const len = hLen(s); M.push({ s, len }); s = dstr(dnum(s) + len); } while (M.length < 13 && heb(s) && heb(s).m !== 1);
+  do { const len = hLen(s); M.push({ s, len }); s = dstr(dnum(s) + len); } while (M.length < 13 && heb(s) && (half ? hMonthName(M[M.length - 1].s) !== 'ניסן' : heb(s).m !== 1));
   const E = S.events.filter(e => (teach ? tFit(e) : evShown(e) && evFit(e))), cur = hStart(today()), end = dstr(dnum(M[M.length - 1].s) + M[M.length - 1].len - 1);
   const head = calHead('cstep', hYear(M[0].s), `${GM[M[0].s.slice(5, 7) - 1]} ${M[0].s.slice(0, 4)} – ${GM[end.slice(5, 7) - 1]} ${end.slice(0, 4)}`);
-  const cell = (m, i) => {
+  const cell = (m, i, num) => {
     if (i >= m.len) return '<td class="none"></td>';
-    const d = dstr(dnum(m.s) + i), L = E.filter(e => e.date <= d && (e.until || e.date) >= d), hol = holOf(d), off = dow(d) === 6 || (S.off || []).includes(d);
-    return `<td class="${off ? 'off' : ''}${d === today() ? ' now' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'}${hol ? ' ' + hol : ''}</small>${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${teach ? '' : whoCls(e).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
+    const d = dstr(dnum(m.s) + i), L = E.filter(e => e.date <= d && (e.until || e.date) >= d), hol = holOf(d);
+    return `<td class="${dayCls(d)}${d === today() ? ' now' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${num ? `<b>${gem(i + 1)}</b> ${+d.slice(8)}.${+d.slice(5, 7)}` : DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'}${hol ? ' ' + hol : ''}</small>${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${(teach ? tone(e) : whoCls(e)).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
   };
-  const side = !!store.get('wallSide');
-  const table = side
+  const side = half || !!store.get('wallSide');
+  const cols = Math.max(...M.map(m => dow(m.s) + m.len));
+  const table = half
+    ? `<thead><tr><th></th>${Array.from({ length: cols }, (_, i) => `<th>${'אבגדהוש'[i % 7]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: cols }, (_, i) => { const k = i - dow(m.s); return k < 0 || k >= m.len ? '<td class="none"></td>' : cell(m, k, true); }).join('')}</tr>`).join('')}</tbody>`
+    : side
     ? `<thead><tr><th></th>${Array.from({ length: 30 }, (_, i) => `<th>${gem(i + 1)}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: 30 }, (_, i) => cell(m, i)).join('')}</tr>`).join('')}</tbody>`
     : `<thead><tr><th></th>${M.map(m => `<th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 30 }, (_, i) => `<tr><th>${gem(i + 1)}</th>${M.map(m => cell(m, i)).join('')}</tr>`).join('')}</tbody>`;
-  return head + `<div class="seg noprint" role="group" aria-label="כיוון הלוח">${chip('wallSide', '', side ? '1' : '', 'חודשים למעלה')}${chip('wallSide', '1', side ? '1' : '', 'חודשים בצד ימין')}</div><div class="row noprint" style="margin-bottom:6px"><span class="sp mut">גוללים הצידה ${side ? 'לשאר ימי החודש' : 'לחודשים הבאים'}</span><button type="button" class="btn sm alt" data-do="wallPrint">הדפסה</button></div><div class="wall${side ? ' side' : ''}" id="wall"><table>${table}</table></div>`;
+  return head + `<div class="seg noprint" role="group" aria-label="איזה טווח">${chip('wallHalf', '', half ? '1' : '', 'כל השנה')}${chip('wallHalf', '1', half ? '1' : '', 'אלול–ניסן, כמו הגאנט')}</div><div class="seg noprint" ${half ? 'hidden ' : ''}role="group" aria-label="כיוון הלוח">${chip('wallSide', '', side ? '1' : '', 'חודשים למעלה')}${chip('wallSide', '1', side ? '1' : '', 'חודשים בצד ימין')}</div><div class="row noprint" style="margin-bottom:6px"><span class="sp mut">גוללים הצידה ${side ? 'לשאר ימי החודש' : 'לחודשים הבאים'}</span><button type="button" class="btn sm alt" data-do="wallPrint">הדפסה</button></div><div class="wall${side ? ' side' : ''}" id="wall"><table>${table}</table></div>`;
 }
 function wallScroll() {
   const w = $('#wall'); if (!w || w.dataset.done) return; w.dataset.done = 1;
@@ -1725,7 +1856,7 @@ Object.assign(DO, {
   fbDone: b => act(b, async () => { await call('fbDone', { id: b.dataset.id }); render(); }),
   fbSee: b => act(b, async () => { const r = await call('fbPhoto', { id: b.dataset.id }, true); $('#fbp' + b.dataset.id).innerHTML = `<img class="photo" src="${r.data}" alt="">`; }),
   fbCopy: async () => { const t = (S.notes || []).filter(n => !n.done).map((n, i) => `${i + 1}. ${n.text || '(תמונה)'} [${n.by}, ${dTime(n.at)}, מסך: ${n.screen}]`).join('\n'); try { await navigator.clipboard.writeText('הערות על מערכת התקלות והאירועים:\n' + t); toast('הועתק.'); } catch (e) { toast('ההעתקה לא הצליחה.', true); } },
-  wallPrint() { const w = $('#wall'), a = $('#printArea') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printArea' })); const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '@page{size:A4 landscape;margin:8mm}' })); a.innerHTML = `<h2>לוח שנתי</h2><div class="${w.className} pw">${w.innerHTML}</div>`; document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); st.remove(); }, { once: true }); print(); },
+  wallPrint() { const w = $('#wall'), a = $('#printArea') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printArea' })); const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `@page{size:${V.paper || 'A4'} landscape;margin:8mm}` })); a.innerHTML = `<h2>${V.wallHalf ? 'לוח צוות אלול–ניסן' : 'לוח שנתי'} – תלמוד תורה מעלה אפרים</h2><div class="${w.className} pw">${w.innerHTML}</div>`; document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); st.remove(); }, { once: true }); print(); },
 });
 CH.tcls = t => { V.tcls = t.value; render(); };
 CH.fbPhoto = async e => { if (!e.files[0]) return; try { const s = V.sheet; s.text = $('#i_note').value; s.photo = await shrink(e.files[0]); drawSheet(); } catch (x) { toast(x.message, true); } };
