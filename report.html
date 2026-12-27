@@ -121,6 +121,14 @@ async function start() {
     store.set('k', K);
     fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); fill('locId', d.locs, 'בחרו מקום'); fill('typeId', d.types, 'בחרו סוג'); learned = d.subs || {}; typeButtons(d.types);
     ['name', 'phone', 'role'].forEach(k => { $(k).value = store.get(k); });
+    const known = ['name','phone','role'].every(k => store.get(k) && $(k).value);
+    if (known) {
+      const hide = on => ['name','phone','role'].forEach(k => { $(k).hidden = on; document.querySelector('label[for=' + k + ']').hidden = on; });
+      hide(true);
+      const w = document.createElement('p'); w.style.cssText = 'margin:14px 0 0'; w.textContent = 'מדווח: ' + $('name').value + ' · ';
+      const a = document.createElement('a'); a.href = '#'; a.textContent = 'שינוי'; a.style.color = 'inherit'; a.onclick = e => { e.preventDefault(); hide(false); w.remove(); };
+      w.appendChild(a); $('name').previousElementSibling.before(w);
+    }
     if (d.care.phone) { $('tel').href = 'tel:' + d.care.phone.replace(/[^\d+]/g, ''); $('tel').textContent = 'התקשרות אל ' + d.care.name; $('tel').hidden = false; }
     $('wait').hidden = true; $('f').hidden = false; reqId = newId();
   } catch (e) { $('wait').textContent = e.message; }
