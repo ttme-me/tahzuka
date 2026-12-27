@@ -133,7 +133,7 @@ tr:last-child td{border-bottom:0}
 .cal>i,.cal>.off{background:#e8ecea}.cal>button:hover{background:var(--tint)}
 .cal b{font-size:15px}.cal small{color:var(--soft);font-size:11px}.cal .now{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-weight:700}
 .cal em.ops{background:#b45309}.item.ops{border-inline-start:6px solid #b45309}.tag.t-ops{background:#b45309;color:#fff}.tag.t-off{background:#6d28d9;color:#fff}.cal em.who-b{background:#6d28d9}.cal em.ops.who-b{background:linear-gradient(90deg,#6d28d9 50%,#b45309 50%)}.item.who-b{border-inline-start:6px solid #6d28d9}.item.ops.who-b{border-inline-end:6px solid #6d28d9;border-inline-start:6px solid #b45309}.chip.c-ops{border-color:#b45309}.chip.c-off{border-color:#6d28d9}.chip.c-ops[aria-pressed=true]{background:#b45309;color:#fff}.chip.c-off[aria-pressed=true]{background:#6d28d9;color:#fff}
-.cal em[data-ev]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cal>button.drop{outline:3px solid var(--gold);outline-offset:-3px;background:var(--tint)}
+.cal em[data-ev]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.wall td.drop{outline:3px solid var(--gold);outline-offset:-3px}.wall td button[data-ev]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cal>button.drop{outline:3px solid var(--gold);outline-offset:-3px;background:var(--tint)}
 .ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-130%);background:#b45309;color:#fff;padding:5px 10px;border-radius:6px;font-size:14px;max-width:220px;box-shadow:0 4px 14px #0005}
 .cal .ms{background:var(--grybg);color:var(--ink)}.cal .ms.gate{background:var(--orgbg);color:var(--org)}.cal .ms.late{background:var(--redbg);color:var(--red)}.cal .ms.ok{text-decoration:line-through;color:var(--soft)}
 .cal em{font-style:normal;font-size:12px;line-height:1.35;background:var(--brand);color:#fff;border-radius:4px;padding:1px 3px;width:100%;overflow:hidden;white-space:nowrap}
@@ -325,6 +325,14 @@ main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){m
 .wall.side td.wk-s,.wall.side th.wk-s{border-inline-start:3px solid #33475b}.wall.side td.wk-e,.wall.side th.wk-e{border-inline-end:3px solid #33475b}
 .wall:not(.side) td.wk-s{border-top:3px solid #33475b}.wall:not(.side) td.wk-e{border-bottom:3px solid #33475b}
 @media print{#printArea .wall.side td.wk-s,#printArea .wall.side th.wk-s{border-inline-start:2px solid #000}#printArea .wall.side td.wk-e,#printArea .wall.side th.wk-e{border-inline-end:2px solid #000}#printArea .wall:not(.side) td.wk-s{border-top:2px solid #000}#printArea .wall:not(.side) td.wk-e{border-bottom:2px solid #000}}
+/* הכתוב ביומן ממורכז וברור */
+.cal>button,.wall td{text-align:center}.cal>button>span{align-self:center}
+.cal em{text-align:center;font-size:13px;font-weight:600;padding:2px 3px;white-space:normal;overflow-wrap:anywhere}
+.cal .hol,.wall td small{text-align:center}.wall td small{font-size:12px}.gm{margin-inline:auto}
+.wall td button{text-align:center;font-size:13px;font-weight:600;padding:3px 4px;line-height:1.3}
+.evc,.wke{text-align:center;font-weight:600}.evc{font-size:14px}.wke{font-size:11px}
+@media screen and (max-width:700px){.cal em{font-size:10px;line-height:1.2;padding:2px 1px}}
+@media print{#printArea .wall button{font-size:7.5px}#printArea .wall td small{font-size:7px}}
 </style>
 </head>
 <body>
@@ -1579,6 +1587,8 @@ function dragAt(x, y) {
   const el = document.elementFromPoint(x, y), cell = el && el.closest('.cal>button[data-k],[data-day]'), nav = el && el.closest('[data-do=month],[data-do=cstep]');
   $$('.drop').forEach(c => c.classList.remove('drop'));
   if (cell) cell.classList.add('drop');
+  const w = el && el.closest('.wall'); // בלוח השנתי: גרירה לקצה גוללת אותו
+  if (w) { const r = w.getBoundingClientRect(), by = (p, a, b) => (p < a + 45 ? -25 : p > b - 45 ? 25 : 0); w.scrollBy(by(x, r.left, r.right), by(y, r.top, r.bottom)); }
   // להשאיר את האירוע מעל "הבא" או "הקודם" כדי לעבור חודש
   const k = nav ? nav.dataset.k : null;
   if (k !== drag.nav) { clearTimeout(drag.navT); drag.nav = k; if (k) drag.navT = setTimeout(() => { DO[nav.dataset.do]({ dataset: { k } }); if (drag) drag.nav = null; }, 700); }
@@ -1810,7 +1820,7 @@ function wall(teach) {
   const cell = (m, i, num) => {
     if (i >= m.len) return '<td class="none"></td>';
     const d = dstr(dnum(m.s) + i), L = E.filter(e => e.date <= d && (e.until || e.date) >= d), hol = holOf(d);
-    return `<td class="${dayCls(d)}${d === today() ? ' now' : ''}${dow(d) === 0 ? ' wk-s' : dow(d) === 6 ? ' wk-e' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${num ? `<b>${gem(i + 1)}</b>` : DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'} <span class="gd">${+d.slice(8)}.${+d.slice(5, 7)}</span>${hol ? ' ' + hol : ''}</small>${gTag(d)}${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${(teach ? tone(e) : whoCls(e)).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
+    return `<td class="${dayCls(d)}${d === today() ? ' now' : ''}${dow(d) === 0 ? ' wk-s' : dow(d) === 6 ? ' wk-e' : ''}"${teach ? '' : ` data-do="day" data-k="${d}" data-day="${d}"`}><small>${num ? `<b>${gem(i + 1)}</b>` : DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'} <span class="gd">${+d.slice(8)}.${+d.slice(5, 7)}</span>${hol ? ' ' + hol : ''}</small>${gTag(d)}${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}"${teach ? '' : ` data-ev="${e.id}"`} class="${(teach ? tone(e) : whoCls(e)).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
   };
   const side = half || !!store.get('wallSide');
   const cols = Math.max(...M.map(m => dow(m.s) + m.len));
@@ -1824,6 +1834,10 @@ function wall(teach) {
 }
 function wallScroll() {
   const w = $('#wall'); if (!w || w.dataset.done) return; w.dataset.done = 1;
+  // אחרי שמירה הלוח נשאר באותו מקום ולא קופץ חזרה להיום
+  const key = [w.className, V.wallHalf, curDay()].join('|'), at = V.wsc && V.wsc.key === key ? V.wsc : null;
+  w.addEventListener('scroll', () => { V.wsc = { key, x: w.scrollLeft, y: w.scrollTop }; });
+  if (at) { w.scrollLeft = at.x; w.scrollTop = at.y; return; }
   const c = w.querySelector('th.cur'); if (!c) return;
   if (w.classList.contains('side')) { const t = w.querySelector('td.now'), r = w.getBoundingClientRect(); w.scrollBy({ top: c.getBoundingClientRect().top - r.top - 40, left: t ? t.getBoundingClientRect().right - (r.right - c.offsetWidth - 4) : 0 }); }
   else w.scrollBy({ left: c.getBoundingClientRect().right - (w.getBoundingClientRect().right - 30) });
