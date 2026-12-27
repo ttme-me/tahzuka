@@ -333,6 +333,16 @@ main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){m
 .evc,.wke{text-align:center;font-weight:600}.evc{font-size:14px}.wke{font-size:11px}
 @media screen and (max-width:700px){.cal em{font-size:10px;line-height:1.2;padding:2px 1px}}
 @media print{#printArea .wall button{font-size:7.5px}#printArea .wall td small{font-size:7px}}
+.fct .rby{font-weight:600;color:var(--brand)}
+.chip.full{width:100%}.wcal .cal>button.sel{outline:3px solid var(--brand);outline-offset:-3px}.wcal .cal em.pl{background:#fff;color:var(--brand);border:1px dashed var(--brand)}.wcal .cal em.ev{background:#4e7d32}
+@media screen and (max-width:700px){.wcal .cal em{width:11px;height:11px;min-height:11px;padding:0;border-radius:50%;font-size:0;display:inline-block;margin:1px}.wcal .cal>button{display:block;text-align:center}.wcal .cal>button>span{display:flex;flex-direction:column;align-items:center}}
+.contact{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}.contact a.btn,.contact a.chip{text-decoration:none;display:flex;align-items:center;justify-content:center}
+  .fcb{grid-template-columns:minmax(0,1fr)}.fcb>*{min-width:0}
+  @media screen and (max-width:360px){.fcb .st{font-size:12px}.fcb .lks{flex-wrap:wrap}}
+  .fit.fm{grid-template-columns:1fr 1fr}.contact .fit.f2{grid-template-columns:1fr 1fr}
+  .contact .qs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 0}
+  .contact .qs .chip{white-space:nowrap;justify-content:center;text-align:center;padding-inline:4px;min-width:0}
+  @media screen and (max-width:360px){.contact .qs .chip{font-size:13px}.contact .btn{white-space:nowrap;padding-inline:4px}}
 </style>
 </head>
 <body>
@@ -509,7 +519,7 @@ function tabs() {
   return t;
 }
 // רענון של הדף חוזר לאותו מקום: לשונית, תצוגה, תאריך וסינון
-const PLACE = ['tab', 'admin', 'evView', 'tView', 'teach', 'lr', 'wallHalf', 'tcls', 'day', 'month', 'kind', 'st', 'bld'];
+const PLACE = ['tab', 'admin', 'evView', 'tView', 'teach', 'lr', 'wallHalf', 'tcls', 'day', 'month', 'kind', 'st', 'bld', 'rby', 'fm', 'rd', 'rdA', 'rdZ', 'dd', 'ddA', 'ddZ', 'wcal', 'wcm', 'wd'];
 function savePlace() { try { sessionStorage.setItem('tahzuka.place', JSON.stringify(Object.fromEntries(PLACE.map(k => [k, V[k]])))); } catch (e) {} }
 try { Object.assign(V, JSON.parse(sessionStorage.getItem('tahzuka.place')) || {}); } catch (e) {}
 function render() {
@@ -626,13 +636,39 @@ const byDay = L => { const t0 = dnum(today()), [a, z] = rangeOf(), day = t => (t
     if (z - a > 6 && !l.length && !E.length) return '';
     return `<div class="sec"><h2>${n === t0 ? 'היום, ' : n === t0 + 1 ? 'מחר, ' : ''}יום ${DAYS[dow(d)]} ${dShort(d)}</h2><span class="mut">${l.length}</span></div>${hol ? `<p class="mut">${esc(hol)}</p>` : ''}${E.map(e => `<button type="button" class="item" style="padding:6px 10px;margin-bottom:4px" data-do="ev" data-id="${e.id}"><b>אירוע: ${esc(e.name)}</b>${e.from ? `<span class="mut">${esc(e.from)}${e.to ? '–' + esc(e.to) : ''}</span>` : ''}</button>`).join('')}${l.length ? cards(l) : '<p class="mut">אין משימות</p>'}`; }).join('');
   return (rows || '<p class="mut">אין משימות בטווח הזה</p>') + folded('לפני הטווח', L.filter(t => at(t) < a)) + folded('אחרי הטווח', L.filter(t => at(t) > z)); };
+// יומן משימות: לוח חודש עברי עם משימות לפי יום הביצוע, כולל משימות קבועות שעוד לא נפתחו
+function workCal(L) {
+  const s0 = V.wcm || hStart(today()), n0 = dnum(s0), len = hLen(s0), end = dstr(n0 + len - 1), sel = V.wd >= s0 && V.wd <= end ? V.wd : today() >= s0 && today() <= end ? today() : s0;
+  const dueDay = t => { const d = (t.due || '').slice(0, 10); return !d || d < today() ? today() : d; };
+  // כשמסננים (מדווח, תאריך, תחום, מקום) לא מציגים משימות צפויות
+  const plan = V.rby || V.rd || V.dd || V.tp || V.bld || V.urg || V.st || (V.kind && V.kind !== 'rec') ? [] : S.plan || [];
+  const of = d => ({ T: L.filter(t => dueDay(t) === d), P: plan.filter(p => p.date === d), E: S.events.filter(e => evShown(e) && e.date <= d && (e.until || e.date) >= d) });
+  const cells = Array.from({ length: len }, (_, i) => { const d = dstr(n0 + i), x = of(d), h = heb(d), all = x.T.map(t => ['', head1(t)]).concat(x.P.map(p => ['pl', '🔁 ' + p.title]), x.E.map(e => ['ev', e.name]));
+    return `<button type="button" data-do="wday" data-k="${d}" class="${dayCls(d)}${d === sel ? ' sel' : ''}" aria-label="${dShort(d)}${all.length ? ', ' + all.length + ' דברים' : ''}"><span><b class="${d === today() ? 'now' : ''}">${h ? gem(h.d) : ''}</b> <small>${+d.slice(8)}.${+d.slice(5, 7)}</small></span>${gTag(d)}${holOf(d) ? `<small class="hol">${holOf(d)}</small>` : ''}${all.slice(0, 3).map(a => `<em class="${a[0]}">${esc(a[1])}</em>`).join('')}${all.length > 3 ? `<small>ועוד ${all.length - 3}</small>` : ''}</button>`; }).join('');
+  const x = of(sel);
+  return `<div class="wcal">${calHead('wmonth', `${hMonthName(s0)} ${hYear(s0)}`, `${dShort(s0)} – ${dShort(end)}`)}<div class="cal">${['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map(a => `<span>${a}</span>`).join('')}${'<i></i>'.repeat(dow(s0))}${cells}${'<i></i>'.repeat(6 - dow(end))}</div></div>`
+    + `<div class="sec" id="wsel"><h2>${sel === today() ? 'היום, ' : ''}יום ${DAYS[dow(sel)]}, ${hebS(sel)}, ${dShort(sel)}</h2><span class="mut">${x.T.length + x.P.length + x.E.length}</span></div>`
+    + x.E.map(e => `<button type="button" class="item" style="padding:6px 10px;margin-bottom:4px" data-do="ev" data-id="${e.id}"><b>אירוע: ${esc(e.name)}</b>${e.start ? `<span class="mut">${esc(e.start)}${e.end ? '–' + esc(e.end) : ''}</span>` : ''}</button>`).join('')
+    + x.P.map(p => `<div class="item" style="padding:6px 10px;margin-bottom:4px"><b>🔁 ${esc(p.title)}</b><span class="mut">משימה קבועה, תיפתח לקראת המועד</span></div>`).join('')
+    + (x.T.length ? cards(x.T) : x.P.length + x.E.length ? '' : '<p class="mut">אין משימות ביום הזה.</p>');
+}
 const SCREEN = {
   work() {
     const all = S.tasks.filter(onMyList), kinds = [['', 'הכול'], ['fault', 'תקלות'], ['rec', 'קבועות'], ['event', 'אירועים']].filter(k => !k[0] || k[0] === 'fault' || all.some(t => t.kind === k[0]));
     const blds = [...new Set(S.locs.map(l => l.building).filter(Boolean))];
     const isUrgent = t => t.over || t.urgId === 'danger' || t.urgId === 'urgent';
     const recent = t => isOpen(t) || t.status === 'done' || (t.closedAt || '').slice(0, 10) >= dstr(dnum(today()) - 7) && t.status !== 'cancelled';
-    const base = all.filter(t => recent(t) && (!V.kind || t.kind === V.kind) && (!V.bld || (t.locText || '').split(' · ')[0] === V.bld) && (!V.urg || isUrgent(t)));
+    const pre = all.filter(t => recent(t) && (!V.kind || t.kind === V.kind) && (!V.bld || (t.locText || '').split(' · ')[0] === V.bld) && (!V.urg || isUrgent(t)));
+    // מי דיווח ומתי: כשמסננים לפי אחד מהם מוצגות רק תקלות שמישהו דיווח
+    const names = [...new Set(pre.filter(t => t.kind === 'fault' && t.reporterName).map(t => t.reporterName))].sort((a, c) => a.localeCompare(c, 'he'));
+    const fm = V.fm === 'rd' ? 'rd' : 'dd', rby = names.includes(V.rby) ? V.rby : '', rd = fm === 'rd' ? V.rd || '' : '', t0 = today(), y = dstr(dnum(t0) - 1);
+    const [ra, rz] = rd === 'day' ? [t0, t0] : rd === 'yes' ? [y, y] : rd === 'week' ? [dstr(dnum(t0) - 6), t0] : rd === 'own' ? [V.rdA || t0, V.rdZ || t0] : ['', ''];
+    const dd = fm === 'dd' ? V.dd || '' : '', tm = dstr(dnum(t0) + 1), due = t => (t.due || '').slice(0, 10);
+    const [da, dz] = dd === 'day' ? ['', t0] : dd === 'tom' ? [tm, tm] : dd === 'week' ? ['', dstr(dnum(t0) + 6)] : dd === 'own' ? [V.ddA || t0, V.ddZ || V.ddA || t0] : ['', ''];
+    const inDue = t => !dd || (dd === 'own' ? due(t) >= da && due(t) <= dz : !!due(t) && isOpen(t) && due(t) >= da && due(t) <= dz);
+    const base = pre.filter(t => inDue(t) && (!rby || t.kind === 'fault' && t.reporterName === rby) && (!rd || t.kind === 'fault' && (t.openedAt || '').slice(0, 10) >= ra && (t.openedAt || '').slice(0, 10) <= rz));
+    const bySel = names.length ? `<select class="sp" data-ch="wf" data-k="rby" aria-label="סינון לפי מי דיווח">${opt('', '👤 כל המדווחים', rby)}${names.map(x => opt(x, x.replace(/ · \+?\d{9,13}$/, ''), rby)).join('')}</select>` : '';
+    const rdBar = `<div class="fit f5" role="group" aria-label="מתי דווח">${[['', 'הכול'], ['day', 'היום'], ['yes', 'אתמול'], ['week', 'שבוע אחרון'], ['own', 'תאריכים']].map(x => chip('rd', x[0], rd, x[1])).join('')}</div>${rd === 'own' ? `<div class="row"><label class="sp">מ־<input type="date" data-ch="wf" data-k="rdA" value="${ra}"></label><label class="sp">עד<input type="date" data-ch="wf" data-k="rdZ" value="${rz}"></label></div>` : ''}`;
     const st = V.st || '', inSt = base.filter(t => stFit(t, st));
     const tps = [...new Set(base.map(taskTopic))], tp = tps.includes(V.tp) ? V.tp : '';
     const L = V.xT = inSt.filter(t => !tp || taskTopic(t) === tp).sort(byWork), open = L.filter(isOpen), shut = L.filter(t => !isOpen(t)).sort((a, c) => ((a.doneAt || a.closedAt) < (c.doneAt || c.closedAt) ? 1 : -1));
@@ -641,14 +677,15 @@ const SCREEN = {
     const tpSel = tps.length > 1 ? `<select class="sp" data-ch="wf" data-k="tp" aria-label="סינון לפי תחום">${opt('', '🔧 כל התחומים', tp)}${TOPIC_NAMES().filter(x => tps.includes(x)).map(x => opt(x, tIcon(x) + ' ' + x, tp)).join('')}</select>` : '';
     const nc = needCount(), needBtn = S.shop || needTasks().length ? `<button type="button" class="btn full" data-do="needs">🛒 רשימת קניות${nc ? ' (' + nc + ')' : ''}</button>` : '';
     const bldSel = blds.length > 1 ? `<select class="sp" data-ch="wf" data-k="bld" aria-label="סינון לפי מקום">${opt('', '📍 כל המקומות', V.bld)}${blds.map(x => opt(x, x, V.bld)).join('')}</select>` : '';
-    const more = `${tpSel || bldSel ? `<div class="fit f2">${tpSel}${bldSel}</div>` : ''}<div class="fit f3"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">📅 לפי זמן</button></div>${V.week ? rangeBar() : ''}`;
+    const ddBar = `<div class="fit f5" role="group" aria-label="מתי לבצע">${[['', 'הכול'], ['day', 'היום ובאיחור'], ['tom', 'מחר'], ['week', 'השבוע'], ['own', 'תאריכים']].map(x => chip('dd', x[0], dd, x[1])).join('')}</div>${dd === 'own' ? `<div class="row"><label class="sp">מ־<input type="date" data-ch="wf" data-k="ddA" value="${da}"></label><label class="sp">עד<input type="date" data-ch="wf" data-k="ddZ" value="${dz}"></label></div>` : ''}`;
+    const more = `${tpSel || bldSel ? `<div class="fit f2">${tpSel}${bldSel}</div>` : ''}${bySel ? `<div class="fit">${bySel}</div>` : ''}<div class="fit fm" role="group" aria-label="לפי איזה תאריך לסנן">${chip('fm', 'dd', fm, 'לפי מתי לבצע')}${chip('fm', 'rd', fm, 'לפי מתי דווח')}</div>${fm === 'rd' ? rdBar : ddBar}<div class="fit f3"><button type="button" class="chip d" data-do="hot" aria-pressed="${V.urg === '*hot'}">רק דחוף</button><button type="button" class="chip" data-do="byLoc" aria-pressed="${!!V.byLoc}">לפי חדר</button><button type="button" class="chip" data-do="week" aria-pressed="${!!V.week}">📅 לפי זמן</button></div><button type="button" class="chip full" data-do="wcal" aria-pressed="${!!V.wcal}">🗓️ יומן משימות: מה יש בכל יום</button>${V.week ? rangeBar() : ''}`;
     const b = S.budget, setup = S.me.mgr && (!S.locs.some(l => !l.archived) || !S.on.recurring || !S.on.events) ? `<div class="note" style="margin-bottom:16px"><div class="row"><span class="sp">${!S.locs.some(l => !l.archived) ? 'כדי לפתוח את הדיווח לצוות צריך להוסיף מיקומים.' : 'חלק מהמערכת עוד סגור לצוות. אפשר לפתוח אותו במסך הניהול.'}</span><button class="btn sm alt" data-do="adminGo" data-k="${!S.locs.some(l => !l.archived) ? 'locs' : 'features'}">למסך הניהול</button></div></div>` : '';
     const byPlaceC = l => { const m = {}; l.forEach(t => (m[t.locText || 'ללא מיקום'] ||= []).push(t)); return Object.keys(m).sort((a, c) => a.localeCompare(c, 'he', { numeric: true })).map(k => groupC(esc(k), m[k])).join(''); };
     const faultsFirst = l => l.sort((a, c) => (c.kind === 'fault') - (a.kind === 'fault'));
     const today1 = faultsFirst(open.filter(t => t.status !== 'wait')), wait1 = faultsFirst(open.filter(t => t.status === 'wait'));
     return setup + pendingBox() + `<div class="stack">${needBtn}${kinds.length > 2 ? `<div class="chips">${kinds.map(k => chip('kind', k[0], V.kind, k[1])).join('')}</div>` : ''}${row1}${more}</div>`
       + (L.length ? '' : `<div class="empty">אין כאן כרגע כלום.</div>`)
-      + (V.week ? byDay(open) : V.byLoc ? byPlaceC(open) : groupC('לא בוצע', today1) + groupC('מחכה', wait1))
+      + (V.wcal ? workCal(open) : V.week ? byDay(open) : V.byLoc ? byPlaceC(open) : groupC('לא בוצע', today1) + groupC('מחכה', wait1))
       + (st === 'g' || st === 'pro' ? groupC('בוצע בשבוע האחרון', shut) : shut.length ? `<details class="later"><summary>בוצע בשבוע האחרון (${shut.length})</summary>${cards(shut)}</details>` : '')
       + (S.me.mgr && b ? `<p class="mut" style="margin-top:20px">הוצאות החודש בלי אישור: ${nis(b.month)} מתוך ${nis(b.capMonth)}</p>` : '');
   },
@@ -983,6 +1020,7 @@ const SHEET = {
     ${t.check?.length ? `<div class="card"><div class="row"><h3 class="sp">רשימת בדיקה</h3><span class="mut">${left ? 'נשארו ' + left : 'הכול מסומן'}</span></div>${t.check.map((c, i) => `<label class="ck"><input type="checkbox" data-ch="ck" data-i="${i}"${c.d ? ' checked' : ''}${t.can && o ? '' : ' disabled'}><span>${esc(c.t)}${c.by ? ` <span class="mut">${esc(c.by)}</span>` : ''}</span></label>`).join('')}</div>` : ''}
     ${needBox(t) ? `<details class="card more"${(t.need || []).length ? ' open' : ''}><summary>🛒 צריך לקנות או להזמין משהו?</summary>${needBox(t)}</details>` : ''}
     <details class="card more"${pend ? ' open' : ''}><summary>עוד אפשרויות ופרטים</summary><div class="stack">
+    ${contact(t)}
     <dl class="card">${t.locText ? `<dt>מיקום</dt><dd>${esc(t.locText)}</dd>` : ''}${t.urgId ? `<dt>דחיפות</dt><dd>${esc(urgN(t.urgId))}</dd>` : ''}${t.due ? `<dt>יעד סיום</dt><dd>${dTime(t.due)}${t.dueWhy ? '<br>' + esc(t.dueWhy) : ''}</dd>` : ''}<dt>אחראי</dt><dd>${esc(t.who)}</dd>${t.kind === 'fault' ? `<dt>דיווח</dt><dd>${esc(t.reporterName)}, ${dTime(t.openedAt)}</dd>` : ''}${t.certExp ? `<dt>תוקף האישור</dt><dd>${dShort(t.certExp)}</dd>` : ''}</dl>
     ${t.kind !== 'fault' && t.can && o && S.feat.faults ? '<button class="btn alt" data-do="defect">נמצא ליקוי, לפתוח תקלה</button>' : ''}
     ${t.can && isOpen(t) && t.urgId !== 'danger' && (!t.gate || S.me.mgr) ? `<details class="card"><summary>להזיז ליום אחר</summary>${frm('fDue', `<div class="f"><label for="i_date">לאיזה יום?</label><input id="i_date" name="date" type="date" min="${today()}" required></div>`, 'הזזה', 'alt')}</details>` : ''}
@@ -1229,7 +1267,7 @@ const DO = {
   wfClear() { V.kind = V.bld = V.type = V.who = V.urg = ''; V.showF = false; render(); }, dense() { V.dense = !V.dense; store.set('dense', V.dense ? '1' : ''); render(); },
   repTab(b) { V.repTab = b.dataset.k; scrollTo(0, 0); render(); }, dashLv(b) { V.f = {}; V.lv = b.dataset.k; V.repN = 10; V.repTab = 'list'; scrollTo(0, 0); render(); },
   repClear() { V.f = {}; V.lv = ''; render(); }, repMore() { V.repN = (V.repN || 10) + 30; render(); }, repXlsx() { repXlsx(); },
-  kind(b) { V.kind = b.dataset.k; render(); }, async weekly(b) { b.disabled = true; try { const r = await call('weekly', {}); toast('הסטטוס נשלח אל ' + r.to); } catch (e) { toast(e.message, true); } b.disabled = false; }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
+  fm(b) { V.fm = b.dataset.k; V.rd = V.dd = ''; render(); }, dd(b) { V.dd = b.dataset.k; render(); }, rd(b) { V.rd = b.dataset.k; render(); }, wcal() { V.wcal = !V.wcal; V.week = V.byLoc = false; render(); }, wday(b) { V.wd = b.dataset.k; render(); $('#wsel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, wmonth(b) { const m = V.wcm || hStart(today()); V.wcm = hStart(dstr(dnum(m) + (+b.dataset.k > 0 ? hLen(m) : -1))); V.wd = ''; render(); }, kind(b) { V.kind = b.dataset.k; render(); }, async weekly(b) { b.disabled = true; try { const r = await call('weekly', {}); toast('הסטטוס נשלח אל ' + r.to); } catch (e) { toast(e.message, true); } b.disabled = false; }, repDays(b) { V.days = +b.dataset.k; V.rep = null; render(); },
   adminGo(b) { V.tab = 'admin'; V.admin = b.dataset.k; V.log = V.cals = V.pub = null; scrollTo(0, 0); render(); },
   open: b => openTask(b.dataset.id),
   fAsk(b) { V.draft.ask = b.dataset.k; redraft(); }, fType(b) { V.draft.typeId = b.dataset.k; delete V.draft.item; delete V.draft.other; redraft(); similar(); }, fItem(b) { const d = V.draft, k = b.dataset.k; if (k === '*') { d.other = !d.other; d.item = ''; } else { d.item = !d.other && d.item === k ? '' : k; d.other = false; } redraft(); if (d.other) { const i = $('#ff [data-in=item]'); if (i) i.focus(); } }, fDanger(b) { V.draft.danger = b.dataset.k === 'true'; redraft(); }, fWhen(b) { V.draft.when = b.dataset.k; redraft(); }, fNoPhoto() { delete V.draft.photo; redraft(); }, fNoVideo() { delete V.draft.video; redraft(); },
@@ -1243,7 +1281,7 @@ const DO = {
   needShare: async () => { const text = needText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('הרשימה הועתקה.'); } } catch (e) {} },
   shopDel: b => act(b, async () => { if (!confirm('למחוק את הפריט מהרשימה?')) return; await call('shop', { item: b.dataset.item, remove: true }); shopRedraw(); }),
   shopView(b) { V.shopView = b.dataset.k; drawSheet(); sheet.scrollTop = 0; }, shopTopic(b) { V.topic = b.dataset.k; drawSheet(); }, shopEdit() { V.shopEdit = !V.shopEdit; drawSheet(); },
-  byLoc: () => { V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.week = !V.week; V.byLoc = false; render(); }, range: b => { V.range = b.dataset.k; render(); },
+  byLoc: () => { V.wcal = false; V.byLoc = !V.byLoc; V.week = false; render(); }, week: () => { V.wcal = false; V.week = !V.week; V.byLoc = false; render(); }, range: b => { V.range = b.dataset.k; render(); },
   mic(b) { const on = b.getAttribute('aria-pressed') === 'true'; if (on && srv) return srvStop(false); micStop(); if (!on) (sttOn() ? srvStart : micStart)(b); },
   join: b => act(b, async () => { await call('join', { id: +b.dataset.id, note: V.draft.desc }); V.draft = {}; V.sheet = null; if (sheet.open) sheet.close(); V.tab = 'mine'; render(); toast('הצטרפת לתקלה. תקבלו עליה עדכונים.'); }),
   send: b => act(b, async () => {
@@ -1268,7 +1306,7 @@ const DO = {
   cstep(b) { const n = +b.dataset.k, d = curDay(); const u = V.tab === 'events' && teachMode() ? V.tView || 'week' : V.evView; const lr = u === 'list' ? V.lr : ''; if (lr === 'month') { const s = hStart(d); V.day = hStart(dstr(dnum(s) + (n > 0 ? hLen(s) : -1))); } else if (u === 'year' || lr === 'year') { let s = hStart(d); for (let i = 0; i < 13 && heb(s).m !== 1; i++) s = hStart(dstr(dnum(s) - 1)); V.day = dstr(dnum(s) + (n > 0 ? 390 : -20)); } else V.day = dstr(dnum(d) + n * (u === 'week' || lr === 'week' ? 7 : 1)); render(); },
   audRep: () => openSheet({ k: 'audRep', f: V.aud || '*c', from: today(), to: dstr(dnum(today()) + 60) }), repPrint, repCsv,
   audEdit: () => openSheet({ k: 'audEdit', id: V.sheet.id, back: V.sheet }),
-  goToday() { V.day = today(); V.month = hStart(today()); render(); },
+  goToday() { V.wcm = V.wd = ''; V.day = today(); V.month = hStart(today()); render(); },
   toMonth(b) { V.month = V.day = b.dataset.k; V.evView = 'cal'; render(); },
   evPaste: () => openSheet({ k: 'evPaste' }),
   evCopy: () => openSheet({ k: 'copy' }), evPend: () => openSheet({ k: 'pend' }),
@@ -1387,11 +1425,22 @@ const SUBS = [[/חשמל|תאור/, '💡 מנורה,🔌 שקע,🎚️ מפס�
 const subsOf = d => { const t = S.types.find(x => String(x.id) === String(d.typeId)); if (!t) return []; const m = SUBS.find(x => x[0].test(t.name)), base = m ? m[1].split(',').map(x => x.slice(x.indexOf(' ') + 1)) : []; return base.concat(((S.subs || {})[t.id] || []).filter(x => !base.includes(x))); };
 const head1 = t => (t.kind === 'fault' && t.desc ? t.desc.split(/\n/)[0].slice(0, 60) : t.title);
 const hasWait = t => t.status === 'wait' && t.waitReason === 'approval';
+// ליצור קשר עם המדווח: חיוג, או וואטסאפ עם הודעה מוכנה על אותה תקלה
+const repName = t => String(t.reporterName || '').replace(/ · \+?\d{9,13}$/, '');
+function contact(t) {
+  const tel = String(t.reporterPhone || '').replace(/[^\d+]/g, ''); if (t.kind !== 'fault' || tel.replace(/\D/g, '').length < 9) return '';
+  const wa = tel.replace(/\D/g, '').replace(/^0/, '972');
+  let what = String(head1(t)).split(/[,.\n]/)[0].trim(); if (what.length > 24) what = what.slice(0, 24).replace(/\s+\S*$/, '') + '…';
+  const room = String(t.locText || '').split(' · ').pop();
+  const about = `${what}${room ? ' (' + room + ')' : ''}: `;
+  const link = (q, label, cls) => `<a class="${cls}" href="https://wa.me/${wa}?text=${encodeURIComponent(about + q)}" target="_blank" rel="noopener">${label}</a>`;
+  return `<div class="contact"><div>${esc(repName(t))} · <a href="tel:${esc(tel)}" dir="ltr">${esc(t.reporterPhone)}</a></div><div class="fit f2"><a class="btn sm" href="tel:${esc(tel)}">📞 להתקשר</a>${link('', '💬 וואטסאפ', 'btn sm alt')}</div><div class="chips qs">${[['מה המצב?', 'מה המצב?'], ['איפה בדיוק?', 'איפה בדיוק?'], ['עדיין לא תקין?', 'עדיין קיים?'], ['טיפלתי, תבדוק?', 'טופל, תבדוק?']].map(x => link(x[0], x[1], 'chip')).join('')}</div></div>`;
+}
 function card(t) {
   const c = lvT(t), o = isOpen(t), topic = taskTopic(t), openIt = V.exp === t.id, pro = proOf(t)[0];
-  const sub = [t.locText, t.last && t.last !== t.desc ? t.last.slice(0, 50) : '', o ? age(t) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
+  const sub = [t.locText, t.last && t.last !== t.desc ? t.last.slice(0, 50) : '', o ? (t.kind === 'fault' ? '' : age(t)) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
   const flags = [t.ask ? `<em>${ASK_TAG[t.ask]}</em>` : '', o && t.urgId === 'danger' ? '<em class="f-r">סכנה</em>' : '', o && t.urgId === 'urgent' ? '<em class="f-r">דחוף</em>' : '', t.over ? '<em class="f-r">באיחור</em>' : '', hasWait(t) ? '<em class="f-o">מחכה להחלטה</em>' : '', t.status === 'done' ? '<em>מחכה לאישור המדווח</em>' : ''].join('');
-  return `<article class="fc fc-${c}${openIt ? ' open' : ''}" id="c${t.id}"><button type="button" class="fch" data-do="fold" data-id="${t.id}" aria-expanded="${openIt}"><span class="sq"><i aria-hidden="true">${topic === 'שונות' && t.kind !== 'fault' ? (t.kind === 'rec' ? '🔁' : '📅') : tIcon(topic)}</i><small>${LVW[c]}</small></span><span class="fct"><b>${esc(head1(t))}</b><span>${esc(sub)}</span>${pro ? `<span class="pro">👷 ${esc(pro.t)}${pro.z ? ': ' + esc(pro.z) : ''}</span>` : ''}${flags ? `<span class="flags">${flags}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></button>${openIt ? cardBody(t) : ''}</article>`;
+  return `<article class="fc fc-${c}${openIt ? ' open' : ''}" id="c${t.id}"><button type="button" class="fch" data-do="fold" data-id="${t.id}" aria-expanded="${openIt}"><span class="sq"><i aria-hidden="true">${topic === 'שונות' && t.kind !== 'fault' ? (t.kind === 'rec' ? '🔁' : '📅') : tIcon(topic)}</i><small>${LVW[c]}</small></span><span class="fct"><b>${esc(head1(t))}</b><span>${esc(sub)}</span>${t.kind === 'fault' && t.openedAt ? `<span class="rby">דיווח: ${esc([repName(t), dTime(t.openedAt)].filter(Boolean).join(' · '))}</span>` : ''}${o && t.due ? `<span class="rby">לביצוע עד: ${esc(dTime(t.due))}</span>` : ''}${pro ? `<span class="pro">👷 ${esc(pro.t)}${pro.z ? ': ' + esc(pro.z) : ''}</span>` : ''}${flags ? `<span class="flags">${flags}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></button>${openIt ? cardBody(t) : ''}</article>`;
 }
 function cardBody(t) {
   const d = (V.card = V.card || {})[t.id] || (V.card[t.id] = {}), o = isOpen(t) && t.can, id = `data-id="${t.id}"`;
@@ -1406,7 +1455,8 @@ function cardBody(t) {
       <div class="say"><input type="text" data-card="txt" ${id} value="${esc(d.txt || '')}" placeholder="${ph}" aria-label="${ph}" maxlength="500"><label class="cam${d.photo ? ' on' : ''}" aria-label="צירוף תמונה">📷<input type="file" accept="image/*" data-ch="cardPhoto" ${id}></label><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>`;
   const boss = S.me.mgr && isOpen(t) && hasWait(t) ? `<div class="decide"><b>מחכה להחלטה שלך${t.est ? ' · הערכת עלות ' + nis(t.est) : ''}</b><div class="row"><button type="button" class="btn sm" data-do="mvCard" data-to="work" ${id}>לאשר</button><button type="button" class="btn sm alt" data-do="later" ${id}>לא עכשיו</button><button type="button" class="btn sm alt" data-do="askBoss" ${id}>לשאול</button></div></div>` : '';
   const proForm = V.proFor === t.id ? `<form class="stack proform" data-form="fPro" id="fPro">${inp('trade', 'איזה בעל מקצוע?', '', 'required placeholder="חשמלאי, אינסטלטור, מסגר"')}${inp('when', 'מתי מגיע? (ריק אם עוד לא הוזמן)', '', 'type="date"')}<button class="btn sm">שמירה</button></form>` : '';
-  return `<div class="fcb">${t.desc && t.desc !== head1(t) ? `<p class="pre">${esc(t.desc)}</p>` : ''}<p class="mut">${esc([t.kind === 'fault' ? t.title : '', t.urgId ? urgN(t.urgId) : '', t.reporterName && 'דיווח: ' + t.reporterName, t.who && 'מטפל: ' + t.who, o && t.due ? 'עד ' + dTime(t.due) : ''].filter(Boolean).join(' · '))}</p>
+  return `<div class="fcb">${t.desc && t.desc !== head1(t) ? `<p class="pre">${esc(t.desc)}</p>` : ''}<p class="mut">${esc([t.kind === 'fault' ? t.title : '', t.urgId ? urgN(t.urgId) : '', t.reporterName && 'דיווח: ' + repName(t), t.who && 'מטפל: ' + t.who, o && t.due ? 'עד ' + dTime(t.due) : ''].filter(Boolean).join(' · '))}</p>
+    ${contact(t)}
     ${boss}${act}
     ${o ? `<button type="button" class="btn alt full" data-do="buy" ${id}>🛒 צריך לקנות משהו${(t.need || []).filter(x => x.k === 'buy').length ? ' (' + t.need.filter(x => x.k === 'buy').length + ')' : ''}</button>` : ''}
     ${proForm}<div class="lks">${o ? `<button type="button" class="link" data-do="pro" ${id}>👷 להזמין בעל מקצוע</button>` : ''}<button type="button" class="link" data-do="hist" ${id}>🕘 היסטוריה</button><button type="button" class="link" data-do="open" ${id}>📋 כל הפרטים${t.hasPhoto ? ' ותמונה' : ''}</button><button type="button" class="link" data-do="fold" ${id}>לסגור ▲</button></div></div>`;
@@ -1681,7 +1731,7 @@ async function saveFile(blob, name) {
   toast('הקובץ ירד לתיקיית ההורדות.');
 }
 const xpName = id => ((S.people || []).find(p => p.email === id) || S.staff?.find(p => p.email === id) || {}).name || id || '';
-const xpTasks = L => ({ head: ['מספר', 'מקום', 'תיאור', 'דחיפות', 'מצב', 'מטפל', 'נפתח', 'יעד'], rows: L.map(t => [t.id, t.locText || '', [t.title, t.desc].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '), urgN(t.urgId), (ST[t.status] || [t.status])[0], xpName(t.assignee), (t.openedAt || '').slice(0, 10) ? dShort(t.openedAt.slice(0, 10)) : '', t.due ? dShort(t.due.slice(0, 10)) : '']) });
+const xpTasks = L => ({ head: ['מספר', 'מקום', 'תיאור', 'דחיפות', 'מצב', 'מטפל', 'מי דיווח', 'נפתח', 'יעד'], rows: L.map(t => [t.id, t.locText || '', [t.title, t.desc].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '), urgN(t.urgId), (ST[t.status] || [t.status])[0], xpName(t.assignee), t.reporterName || '', (t.openedAt || '').slice(0, 10) ? dShort(t.openedAt.slice(0, 10)) : '', t.due ? dShort(t.due.slice(0, 10)) : '']) });
 const xpEvents = (L, teach) => ({ head: ['תאריך עברי', 'תאריך', 'יום', 'שעה', 'אירוע', 'למי', 'מקום'].concat(teach ? [] : ['מי נערך', 'מארגן']),
   rows: L.slice().sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).map(e => [hebS(e.date), dShort(e.date) + (e.until && e.until !== e.date ? ' עד ' + dShort(e.until) : ''), DAYS[dow(e.date)], e.start ? e.start + (e.end ? '–' + e.end : '') : '', e.name, audText(e), e.place || ''].concat(teach ? [] : [[e.ops && 'דן', e.office && 'בתאל'].filter(Boolean).join(', '), e.ownerName || ''])) });
 // האירועים שבתצוגה שעל המסך
