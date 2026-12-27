@@ -322,6 +322,9 @@ main select,main input:not([type=checkbox]):not([type=radio]):not([type=file]){m
 .wkl{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:var(--soft);background:var(--tint)}.wkc1{min-height:46px;padding:1px}
 .wke{display:block;width:100%;border:0;border-radius:4px;background:var(--brand);color:#fff;font:inherit;font-size:10px;line-height:1.2;padding:2px 1px;margin-bottom:1px;overflow-wrap:anywhere;text-align:center;min-height:0}.wke small{display:block}.wke.ops{background:#b45309}.wke.who-b{background:#6d28d9}
 .wkc1.drop{outline:3px solid var(--gold);outline-offset:-3px}.wke[data-ev]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wall.side td.wk-s,.wall.side th.wk-s{border-inline-start:3px solid #33475b}.wall.side td.wk-e,.wall.side th.wk-e{border-inline-end:3px solid #33475b}
+.wall:not(.side) td.wk-s{border-top:3px solid #33475b}.wall:not(.side) td.wk-e{border-bottom:3px solid #33475b}
+@media print{#printArea .wall.side td.wk-s,#printArea .wall.side th.wk-s{border-inline-start:2px solid #000}#printArea .wall.side td.wk-e,#printArea .wall.side th.wk-e{border-inline-end:2px solid #000}#printArea .wall:not(.side) td.wk-s{border-top:2px solid #000}#printArea .wall:not(.side) td.wk-e{border-bottom:2px solid #000}}
 </style>
 </head>
 <body>
@@ -1804,12 +1807,13 @@ function wall(teach) {
   const cell = (m, i, num) => {
     if (i >= m.len) return '<td class="none"></td>';
     const d = dstr(dnum(m.s) + i), L = E.filter(e => e.date <= d && (e.until || e.date) >= d), hol = holOf(d);
-    return `<td class="${dayCls(d)}${d === today() ? ' now' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${num ? `<b>${gem(i + 1)}</b> ${+d.slice(8)}.${+d.slice(5, 7)}` : DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'}${hol ? ' ' + hol : ''}</small>${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${(teach ? tone(e) : whoCls(e)).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
+    return `<td class="${dayCls(d)}${d === today() ? ' now' : ''}${dow(d) === 0 ? ' wk-s' : dow(d) === 6 ? ' wk-e' : ''}"${teach ? '' : ` data-do="day" data-k="${d}"`}><small>${num ? `<b>${gem(i + 1)}</b> ${+d.slice(8)}.${+d.slice(5, 7)}` : DAYS[dow(d)] === 'שבת' ? 'שבת' : 'אבגדהו'[dow(d)] + '׳'}${hol ? ' ' + hol : ''}</small>${L.map(e => `<button type="button" data-do="${teach ? 'tev' : 'ev'}" data-id="${e.id}" class="${(teach ? tone(e) : whoCls(e)).trim()}">${esc(e.name)}</button>`).join('')}</td>`;
   };
   const side = half || !!store.get('wallSide');
   const cols = Math.max(...M.map(m => dow(m.s) + m.len));
+  const wk = i => (i % 7 === 0 ? ' wk-s' : i % 7 === 6 ? ' wk-e' : '');
   const table = half
-    ? `<thead><tr><th></th>${Array.from({ length: cols }, (_, i) => `<th>${'אבגדהוש'[i % 7]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: cols }, (_, i) => { const k = i - dow(m.s); return k < 0 || k >= m.len ? '<td class="none"></td>' : cell(m, k, true); }).join('')}</tr>`).join('')}</tbody>`
+    ? `<thead><tr><th></th>${Array.from({ length: cols }, (_, i) => `<th class="${wk(i)}">${'אבגדהוש'[i % 7]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: cols }, (_, i) => { const k = i - dow(m.s); return k < 0 || k >= m.len ? `<td class="none${wk(i)}"></td>` : cell(m, k, true); }).join('')}</tr>`).join('')}</tbody>`
     : side
     ? `<thead><tr><th></th>${Array.from({ length: 30 }, (_, i) => `<th>${gem(i + 1)}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>${Array.from({ length: 30 }, (_, i) => cell(m, i)).join('')}</tr>`).join('')}</tbody>`
     : `<thead><tr><th></th>${M.map(m => `<th${m.s === cur ? ' class="cur"' : ''}>${hMonthName(m.s)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 30 }, (_, i) => `<tr><th>${gem(i + 1)}</th>${M.map(m => cell(m, i)).join('')}</tr>`).join('')}</tbody>`;
