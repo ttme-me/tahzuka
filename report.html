@@ -53,7 +53,7 @@ img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;displa
 <label for="role">התפקיד שלך בבית הספר</label><select id="role"></select>
 <label for="locId">מיקום</label><select id="locId"></select>
 <p class="lab" id="typeLab">מה הבעיה?</p><div class="pick" id="types" data-tiles></div><p class="lab" id="subLab" hidden>פירוט (לא חובה)</p><div id="subs" class="pick subg" hidden></div><input id="other" maxlength="40" placeholder="לכתוב פירוט" aria-label="פירוט" hidden><select id="typeId" hidden></select>
-<label for="desc" id="descLab">מה קרה?</label><textarea id="desc" rows="3" maxlength="1500"></textarea>
+<label for="desc" id="descLab">מה קרה?</label><textarea id="desc" rows="3" maxlength="500"></textarea>
 <p class="lab">תמונה (לא חובה). נא לצלם בלי ילדים.</p><div class="ups"><button type="button" id="camb">צילום תמונה</button><button type="button" id="galb">מהגלריה</button></div><input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden><img id="prev" class="prev" alt="" hidden>
 <label class="check" id="dline"><input id="danger" type="checkbox"> יש סכנה</label>
 <div class="danger" id="dbox">אם יש סכנה, הרחיקו את הילדים והתקשרו מיד, וגם שלחו את הדיווח.<a class="btn" id="tel" hidden></a></div>
@@ -176,6 +176,9 @@ document.addEventListener('keydown', e => {
   if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({ block: 'center' }); }
 });
 start();
+// מגבלת אורך: כשמתקרבים לסוף מופיע כמה תווים נשארו
+function left(el) { if (!el.matches || !el.matches('textarea[maxlength]')) return; let n = el.nextElementSibling; if (!n || !n.classList.contains('left')) { n = document.createElement('small'); n.className = 'left'; el.after(n); } const r = el.maxLength - el.value.length; n.textContent = r <= 40 ? (r > 0 ? 'נשארו ' + r + ' תווים' : 'הגעת לאורך המרבי. כדאי לקצר.') : ''; n.hidden = r > 40; }
+document.addEventListener('input', e => left(e.target));
 </script>
 </body>
 </html>

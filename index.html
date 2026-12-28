@@ -215,7 +215,7 @@ select.mini{width:auto;min-height:36px;border-radius:18px;font-size:14px;padding
 .fcb{border-top:1px solid var(--line);padding:12px;display:grid;gap:10px}.pre{white-space:pre-wrap}
 .sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:58px;font-size:14px;font-weight:600;padding:4px 2px;display:grid;justify-items:center;align-content:center;line-height:1.15}.st i{font-style:normal;font-size:18px}
 .st[aria-pressed=true]{background:var(--tint);border:2px solid var(--brand);color:var(--brand)}
-.say{display:flex;gap:6px}.say input[type=text]{flex:1;min-width:0}.cam{flex:none;width:48px;min-height:46px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:20px;margin:0;cursor:pointer;position:relative}.cam.on{background:var(--grnbg);border-color:var(--grn)}.cam input{position:absolute;opacity:0;inset:0;width:100%}
+.left{display:block;width:100%;font-size:13px;color:var(--soft)}.say{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.say textarea{flex:1 0 100%;min-height:46px;resize:none;overflow:hidden;line-height:1.4}.say .btn{flex:1}.cam{flex:none;width:48px;min-height:46px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:20px;margin:0;cursor:pointer;position:relative}.cam.on{background:var(--grnbg);border-color:var(--grn)}.cam input{position:absolute;opacity:0;inset:0;width:100%}
 .inl{display:flex;gap:6px;align-items:center;margin:0}.lks{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-size:14px}
 .decide{background:var(--orgbg);border-radius:10px;padding:10px;display:grid;gap:8px}
 .sqrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -433,7 +433,7 @@ async function srvStart(b) {
       try {
         const r = await call('transcribe', { audio: f.result }, true), t = $('#' + id);
         if (!r.text) toast('לא נשמע דיבור. נסו שוב.', true);
-        else if (t) { t.value = [t.value.trim(), r.text].filter(Boolean).join(' '); t.dispatchEvent(new Event('input', { bubbles: true })); }
+        else if (t) { t.value = [t.value.trim(), r.text].filter(Boolean).join(' '); if (t.maxLength > 0) t.value = t.value.slice(0, t.maxLength); t.dispatchEvent(new Event('input', { bubbles: true })); }
       } catch (e) { toast(e.message, true); }
       b.disabled = false; label('להקליט במקום לכתוב');
     };
@@ -540,6 +540,7 @@ function render() {
   $('#fbb').hidden = !S.me.fb;
   savePlace();
   requestAnimationFrame(wallScroll);
+  requestAnimationFrame(() => document.querySelectorAll('.say textarea').forEach(grow));
   const T = tabs();
   if (!T.some(t => t[0] === V.tab)) V.tab = T[0][0];
   const cnt = { work: S.tasks.filter(t => isOpen(t) && ['new', 'reopened'].includes(t.status) && t.kind === 'fault' && onMyList(t)).length + (S.pending || []).length, mine: S.tasks.filter(t => t.mine && t.status === 'done').length };
@@ -936,7 +937,7 @@ function faultForm(d) {
   return `<form class="stack" id="ff" style="gap:14px">${V.sheet && V.sheet.k === 'defect' ? '' : `<section><h2 style="margin-bottom:6px">במה מדובר?</h2><div class="pick3">${[['', '🔧', 'תקלה', 'משהו שבור'], ['req', '➕', 'בקשה', 'לציוד או שינוי'], ['idea', '💡', 'הצעת ייעול', 'איך לשפר']].map(x => `<button type="button" class="chip" data-do="fAsk" data-k="${x[0]}" aria-pressed="${ask === x[0]}"><i aria-hidden="true">${x[1]}</i><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div></section>`}<section><h2 style="margin-bottom:8px">מיקום</h2>${locPick(d)}</section>
   <section><h2 style="margin-bottom:8px">${{ req: 'מה צריך?', idea: 'באיזה תחום ההצעה?' }[ask] || 'מה הבעיה?'}</h2><div class="tiles">${S.types.filter(t => !t.archived).map(t => `<button type="button" class="chip${t.name === 'אחר' ? ' other' : ''}" data-do="fType" data-k="${esc(t.id)}" aria-pressed="${String(t.id) === String(d.typeId)}"><i aria-hidden="true">${typeIc(t.name)}</i>${esc(t.name)}</button>`).join('')}</div>${d.typeId ? `<div class="subg" role="group" aria-label="פירוט" style="margin-top:10px"><span class="mut">פירוט (לא חובה)</span>${subsOf(d).map(x => `<button type="button" class="chip" data-do="fItem" data-k="${esc(x)}" aria-pressed="${!d.other && d.item === x}">${esc(x)}</button>`).join('')}<button type="button" class="chip other" data-do="fItem" data-k="*" aria-pressed="${!!d.other}">אחר</button></div>${d.other ? `<input data-in="item" maxlength="40" aria-label="פירוט" placeholder="לכתוב פירוט" value="${esc(d.item || '')}" style="margin-top:8px">` : ''}` : ''}</section>
   ${!ask && d.similar && d.similar.length ? `<section class="note org"><h3>כבר דווח כאן על אותו סוג תקלה</h3>${d.similar.map(t => `<div class="row" style="margin-top:8px"><span class="sp">#${t.id} ${esc(t.desc || t.title)} <span class="mut">(${dTime(t.openedAt)}, ${ST[t.status][0]})</span></span><button type="button" class="btn sm alt" data-do="join" data-id="${t.id}">זו אותה תקלה</button></div>`).join('')}<p class="mut" style="margin-top:8px">אם זו תקלה אחרת, ממשיכים בטופס.</p></section>` : ''}
-  <section class="stack"><div><label for="ds">תיאור קצר</label><textarea id="ds" data-in="desc" maxlength="1500" placeholder="${{ req: 'למשל: צריך וילון בחלון', idea: 'למשל: להוסיף מדף ליד הכניסה' }[ask] || 'למשל: המזגן מטפטף ליד החלון'}">${esc(d.desc || '')}</textarea>${micBtn('ds')}</div>
+  <section class="stack"><div><label for="ds">תיאור קצר</label><textarea id="ds" data-in="desc" maxlength="500" placeholder="${{ req: 'למשל: צריך וילון בחלון', idea: 'למשל: להוסיף מדף ליד הכניסה' }[ask] || 'למשל: המזגן מטפטף ליד החלון'}">${esc(d.desc || '')}</textarea>${micBtn('ds')}</div>
   <div><label for="ph">תמונה</label><p class="hint" style="margin-bottom:6px">נא לצלם רק את התקלה, בלי ילדים בתמונה.</p>${d.photo ? `<img class="photo" src="${d.photo}" alt="תמונת התקלה"><button type="button" class="link" data-do="fNoPhoto">הסרת התמונה</button>` : `<div class="row"><span class="btn alt up">צילום תמונה<input type="file" id="ph" accept="image/*" capture="environment" data-ch="fPhoto"></span><span class="btn alt up">מהגלריה<input type="file" accept="image/*" data-ch="fPhoto" aria-label="בחירת תמונה מהגלריה"></span></div>`}</div>
   <div><p class="lab">סרטון קצר</p>${d.video ? `<video src="${d.video}" controls playsinline></video><div class="row"><span class="mut">${mb(d.vsize)}</span><button type="button" class="link" data-do="fNoVideo">הסרת הסרטון</button></div>` : `<p class="hint" style="margin-bottom:6px">עד ${VSEC} שניות, כשקשה להראות את התקלה בתמונה, למשל רעש או נזילה.</p><button type="button" class="btn alt" data-do="fVideo"><span style="width:22px;height:22px">${I.vid}</span>צילום סרטון</button>`}</div></section>
   ${ask ? '' : `<section class="stack">${!S.me.timed || d.danger ? '' : `<div><h3 style="margin-bottom:8px">מתי צריך לטפל?</h3><div class="chips">${[['urgent', 'בהקדם'], ['soon', 'מחר־מחרתיים'], ['regular', 'בשבוע הקרוב'], ['date', 'עד תאריך מסוים']].map(x => chip('fWhen', x[0], d.when || 'regular', x[1])).join('')}</div>${d.when === 'date' ? `<div class="stack" style="margin-top:12px"><div class="f"><label for="bd">עד איזה תאריך</label><input id="bd" type="date" data-in="byDate" min="${today()}" value="${esc(d.byDate || '')}"></div><div class="f"><label for="bw">מה יש בתאריך הזה</label><input id="bw" data-in="byWhy" maxlength="300" placeholder="למשל: אסיפת הורים" value="${esc(d.byWhy || '')}"></div></div>` : ''}</div>`}
@@ -974,7 +975,7 @@ function drawSheet() {
 const frm = (id, body, btn, cls) => `<form id="${id}" class="stack" data-form="${id}">${body}<button class="btn full ${cls || ''}">${btn}</button></form>`;
 const inp = (n, l, v, a) => `<div class="f"><label for="i_${n}">${l}</label><input id="i_${n}" name="${n}" value="${esc(v ?? '')}" ${a || ''}></div>`;
 const sel = (n, l, opts, a) => `<div class="f"><label for="i_${n}">${l}</label><select id="i_${n}" name="${n}" ${a || ''}>${opts}</select></div>`;
-const area = (n, l, v, a) => `<div class="f"><label for="i_${n}">${l}</label><textarea id="i_${n}" name="${n}" ${a || ''}>${esc(v || '')}</textarea>${n === 'note' ? micBtn('i_' + n) : ''}</div>`;
+const area = (n, l, v, a) => `<div class="f"><label for="i_${n}">${l}</label><textarea id="i_${n}" name="${n}" ${n === 'note' && !/maxlength/.test(a || '') ? 'maxlength="300" ' : ''}${a || ''}>${esc(v || '')}</textarea>${n === 'note' ? micBtn('i_' + n) : ''}</div>`;
 const chk = (n, l, v) => `<label class="ck"><input type="checkbox" name="${n}"${v ? ' checked' : ''}><span>${l}</span></label>`;
 const vals = f => { const o = {}; [...f.elements].forEach(e => { if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); return o; };
 const locSel = (n, l, cur) => sel(n, l, opt('', 'ללא מיקום קבוע', cur) + S.locs.filter(x => !x.archived || x.id === cur).map(x => opt(x.id, locN(x), cur)).join(''));
@@ -1451,7 +1452,7 @@ function contact(t) {
 }
 function card(t) {
   const c = lvT(t), o = isOpen(t), topic = taskTopic(t), openIt = V.exp === t.id, pro = proOf(t)[0];
-  const sub = [t.locText, t.last && t.last !== t.desc ? t.last.slice(0, 50) : '', o ? (t.kind === 'fault' ? '' : age(t)) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
+  const sub = [t.locText, t.last && t.last !== t.desc ? (openIt ? t.last : t.last.slice(0, 50)) : '', o ? (t.kind === 'fault' ? '' : age(t)) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
   const flags = [t.ask ? `<em>${ASK_TAG[t.ask]}</em>` : '', o && t.urgId === 'danger' ? '<em class="f-r">סכנה</em>' : '', o && t.urgId === 'urgent' ? '<em class="f-r">דחוף</em>' : '', t.over ? '<em class="f-r">באיחור</em>' : '', hasWait(t) ? '<em class="f-o">מחכה להחלטה</em>' : '', t.status === 'done' ? '<em>מחכה לאישור המדווח</em>' : ''].join('');
   return `<article class="fc fc-${c}${openIt ? ' open' : ''}" id="c${t.id}"><button type="button" class="fch" data-do="fold" data-id="${t.id}" aria-expanded="${openIt}"><span class="sq"><i aria-hidden="true">${topic === 'שונות' && t.kind !== 'fault' ? (t.kind === 'rec' ? '🔁' : '📅') : tIcon(topic)}</i><small>${LVW[c]}</small></span><span class="fct"><b>${esc(head1(t))}</b><span>${esc(sub)}</span>${t.kind === 'fault' && t.openedAt ? `<span class="rby">דיווח: ${esc([repName(t), dTime(t.openedAt)].filter(Boolean).join(' · '))}</span>` : ''}${o && t.due ? `<span class="rby">לביצוע עד: ${esc(dTime(t.due))}</span>` : ''}${pro ? `<span class="pro">👷 ${esc(pro.t)}${pro.z ? ': ' + esc(pro.z) : ''}</span>` : ''}${flags ? `<span class="flags">${flags}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></button>${openIt ? cardBody(t) : ''}</article>`;
 }
@@ -1465,7 +1466,7 @@ function cardBody(t) {
   const ph = st === 'done' ? 'מה עשית?' : st === 'wait' ? 'למה מחכים?' : st === 'cant' ? 'למה אי אפשר?' : 'מה אתה עושה עכשיו?';
   const act = !o ? '' : full ? `<button type="button" class="btn full" data-do="open" ${id}>פתיחת רשימת הבדיקה</button>`
     : `<div class="sts">${B.map(b => `<button type="button" class="st st-${b[0]}" data-do="pick" data-k="${b[0]}" ${id} aria-pressed="${st === b[0]}"><i aria-hidden="true">${b[1]}</i>${b[2]}</button>`).join('')}</div>${extra}
-      <div class="say"><input type="text" data-card="txt" ${id} value="${esc(d.txt || '')}" placeholder="${ph}" aria-label="${ph}" maxlength="500"><label class="cam${d.photo ? ' on' : ''}" aria-label="צירוף תמונה">📷<input type="file" accept="image/*" data-ch="cardPhoto" ${id}></label><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>`;
+      <div class="say"><textarea rows="1" data-card="txt" ${id} placeholder="${ph}" aria-label="${ph}" maxlength="300">${esc(d.txt || '')}</textarea><label class="cam${d.photo ? ' on' : ''}" aria-label="צירוף תמונה">📷<input type="file" accept="image/*" data-ch="cardPhoto" ${id}></label><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>`;
   const boss = S.me.mgr && isOpen(t) && hasWait(t) ? `<div class="decide"><b>מחכה להחלטה שלך${t.est ? ' · הערכת עלות ' + nis(t.est) : ''}</b><div class="row"><button type="button" class="btn sm" data-do="mvCard" data-to="work" ${id}>לאשר</button><button type="button" class="btn sm alt" data-do="later" ${id}>לא עכשיו</button><button type="button" class="btn sm alt" data-do="askBoss" ${id}>לשאול</button></div></div>` : '';
   const proForm = V.proFor === t.id ? `<form class="stack proform" data-form="fPro" id="fPro">${inp('trade', 'איזה בעל מקצוע?', '', 'required placeholder="חשמלאי, אינסטלטור, מסגר"')}${inp('when', 'מתי מגיע? (ריק אם עוד לא הוזמן)', '', 'type="date"')}<button class="btn sm">שמירה</button></form>` : '';
   return `<div class="fcb">${t.desc && t.desc !== head1(t) ? `<p class="pre">${esc(t.desc)}</p>` : ''}<p class="mut">${esc([t.kind === 'fault' ? t.title : '', t.urgId ? urgN(t.urgId) : '', t.reporterName && 'דיווח: ' + repName(t), t.who && 'מטפל: ' + t.who, o && t.due ? 'עד ' + dTime(t.due) : ''].filter(Boolean).join(' · '))}</p>
@@ -1503,7 +1504,12 @@ Object.assign(DO, {
   askBoss: b => act(b, async () => { const q = prompt('מה לשאול?'); if (!q) return; await call('decide', { id: +b.dataset.id, what: 'ask', note: q }); render(); toast('השאלה נשלחה.'); }),
   pro(b) { const id = +b.dataset.id; V.proFor = V.proFor === id ? null : id; render(); },
 });
-document.addEventListener('input', e => { const k = e.target.dataset.card; if (k) { const id = +e.target.dataset.id; (V.card[id] || (V.card[id] = {}))[k] = e.target.value; } });
+// מגבלת אורך: כשמתקרבים לסוף מופיע כמה תווים נשארו
+function left(el) { if (!el.matches || !el.matches('textarea[maxlength]')) return; let n = el.nextElementSibling; if (!n || !n.classList.contains('left')) { n = document.createElement('small'); n.className = 'left'; el.after(n); } const r = el.maxLength - el.value.length; n.textContent = r <= 40 ? (r > 0 ? 'נשארו ' + r + ' תווים' : 'הגעת לאורך המרבי. כדאי לקצר.') : ''; n.hidden = r > 40; }
+document.addEventListener('input', e => left(e.target));
+// שדה הכתיבה בכרטיס גדל עם הטקסט, כדי שרואים את כל מה שכתוב
+const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; };
+document.addEventListener('input', e => { if (e.target.matches('.say textarea')) grow(e.target); const k = e.target.dataset.card; if (k) { const id = +e.target.dataset.id; (V.card[id] || (V.card[id] = {}))[k] = e.target.value; } });
 CH.cardPhoto = async e => { if (!e.files[0]) return; try { const id = +e.dataset.id; (V.card[id] || (V.card[id] = {})).photo = await shrink(e.files[0]); e.parentNode.classList.add('on'); toast('התמונה צורפה. ללחוץ שמירה.'); } catch (x) { toast(x.message, true); } };
 FORM.fPro = async v => { const id = V.proFor; await call('need', { id, x: { k: 'pro', t: v.trade, z: v.when ? 'יגיע ' + dShort(v.when) : 'עוד לא נקבע מועד' } }); V.proFor = null; render(); toast('נרשם.'); };
 
@@ -1543,7 +1549,7 @@ SHEET.hist = s => {
   if (!s.d) return ['היסטוריה', chips + '<p class="mut">טוען…</p>'];
   const days = x => { if (x.open) return 'עדיין פתוח'; const n = dnum(x.done.slice(0, 10)) - dnum(x.opened.slice(0, 10)); return n <= 0 ? 'תוקן באותו יום' : n === 1 ? 'תוקן אחרי יום' : 'תוקן אחרי ' + n + ' ימים'; };
   const rep = s.by === 'loc' && s.d.list.filter(x => dnum(today()) - dnum(x.opened.slice(0, 10)) <= 62).length >= 2 ? '<p class="note org">תקלות חוזרות במקום הזה בחודשיים האחרונים. כדאי לבדוק את המקור.</p>' : '';
-  return ['היסטוריה', chips + rep + (s.d.list.length ? s.d.list.map(x => `<details class="card hrow"><summary><b>${esc((x.desc || x.title).slice(0, 50))}</b> <span class="mut">· ${dShort(x.opened.slice(0, 10))} · ${days(x)}</span></summary><p>${esc([x.title, x.place].filter(Boolean).join(' · '))}</p>${x.what ? `<p>נעשה: ${esc(x.what)}</p>` : ''}<p class="mut">מי: ${esc(x.who)}${x.cost ? ' · עלות: ' + nis(x.cost) : ''}</p></details>`).join('') : '<div class="empty">אין עדיין היסטוריה.</div>')];
+  return ['היסטוריה', chips + rep + (s.d.list.length ? s.d.list.map(x => `<details class="card hrow"><summary><b>${esc((x.desc || x.title).slice(0, 50))}</b> <span class="mut">· ${dShort(x.opened.slice(0, 10))} · ${days(x)}</span></summary>${x.desc && x.desc.length > 50 ? `<p class="pre">${esc(x.desc)}</p>` : ''}<p>${esc([x.title, x.place].filter(Boolean).join(' · '))}</p>${x.what ? `<p>נעשה: ${esc(x.what)}</p>` : ''}<p class="mut">מי: ${esc(x.who)}${x.cost ? ' · עלות: ' + nis(x.cost) : ''}</p></details>`).join('') : '<div class="empty">אין עדיין היסטוריה.</div>')];
 };
 async function loadHist(s) { try { s.d = await call('history', { id: s.id, by: s.by }, true); if (V.sheet === s) drawSheet(); } catch (e) { toast(e.message, true); } }
 Object.assign(DO, {
@@ -1917,7 +1923,7 @@ function loadImp(id, date, moving, times) {
   call('impact', { id, date, ...times }, true).then(r => { const el = $('#imp'); if (el && el.dataset.id === id) el.innerHTML = impBox(r, moving); }).catch(() => {});
 }
 const screenName = () => [(tabs().find(t => t[0] === V.tab) || [])[1], V.tab === 'admin' && V.admin && ADMIN[V.admin][0], V.tab === 'events' && (teachMode() ? 'תצוגת מורים ' + { day: 'יום', week: 'שבוע', month: 'חודש', list: 'רשימה', year: 'שנה' }[V.tView || 'week'] : { day: 'יום', week: 'שבוע', cal: 'חודש', year: 'שנה', list: 'רשימה' }[V.evView]), V.sheet && V.sheet.from, matchMedia('(max-width:700px)').matches ? 'טלפון' : 'מחשב'].filter(Boolean).join(' · ');
-SHEET.fb = s => ['הערה על המערכת', `<p class="mut">מאיפה: ${esc(s.screen)}</p>` + frm('fFb', area('note', 'מה לתקן או להוסיף?', s.text, 'rows="5"')
+SHEET.fb = s => ['הערה על המערכת', `<p class="mut">מאיפה: ${esc(s.screen)}</p>` + frm('fFb', area('note', 'מה לתקן או להוסיף?', s.text, 'rows="5" maxlength="2000"')
   + (s.photo ? `<img class="photo" src="${s.photo}" alt="התמונה שצורפה">` : '') + `<label class="btn alt up">📷 ${s.photo ? 'להחליף תמונה' : 'צירוף תמונה או צילום מסך'}<input type="file" accept="image/*" data-ch="fbPhoto"></label>`, 'שליחה')];
 SHEET.tev = s => { const e = S.events.find(x => x.id === s.id); if (!e) return ['האירוע לא נמצא', ''];
   loadImp(e.id, e.date, false, {});
