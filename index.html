@@ -253,8 +253,8 @@ details.more>summary{min-height:36px;display:flex;align-items:center;font-weight
 .sq{width:44px;min-height:44px;border-radius:7px;gap:1px}.sq i{width:22px;height:22px;font-size:13px}.sq small{font-size:9.5px;line-height:1.1}
 .fct{gap:0}.fct b{font-size:15.5px;line-height:1.25}.fct>span{font-size:12.5px;line-height:1.3}
 .fc:not(.open) .fct b,.fc:not(.open) .fct>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fc:not(.open) .fct .pro{display:none}.flags{gap:4px}.fc:not(.open) .fct>.flags{display:flex;position:absolute;inset-inline-end:26px;top:4px}.flags em{font-size:10.5px;line-height:15px;padding:0 5px}
-.fc{position:relative}.fc:not(.open) .fct:has(.flags) b{padding-inline-end:92px}
+.fc:not(.open) .fct .pro{display:none}.flags{gap:4px}.fc:not(.open) .fct:has(.flags){grid-template-columns:minmax(0,1fr) auto;column-gap:4px}.fc:not(.open) .fct:has(.flags)>*{grid-column:1/-1}.fc:not(.open) .fct:has(.flags)>b{grid-column:1;grid-row:1}.fc:not(.open) .fct>.flags{display:flex;grid-column:2;grid-row:1;align-self:center}.flags em{font-size:10.5px;line-height:15px;padding:0 5px}
+.fc{position:relative}
 .chev{width:7px;height:7px}
 .sqrow{grid-auto-columns:minmax(max-content,1fr);gap:4px}.sqb{display:flex;gap:4px;align-items:center;justify-content:center;min-height:34px;padding:2px 8px;border-radius:8px;white-space:nowrap}.sqb i{font-size:14px}
 .sl{min-height:42px;gap:8px;padding:2px 0}.sl input[type=checkbox]{width:24px;height:24px}.sl>i{font-size:16px}.sl b{font-size:15.5px}.sl small{font-size:12px;line-height:1.3}.sl .for{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.3}
@@ -685,7 +685,7 @@ const SCREEN = {
     const tps = [...new Set(base.map(taskTopic))], tp = tps.includes(V.tp) ? V.tp : '';
     const L = V.xT = inSt.filter(t => !tp || taskTopic(t) === tp).sort(byWork), open = L.filter(isOpen), shut = L.filter(t => !isOpen(t)).sort((a, c) => ((a.doneAt || a.closedAt) < (c.doneAt || c.closedAt) ? 1 : -1));
     const n = v => base.filter(t => (v === '' ? isOpen(t) : stFit(t, v)) && (!tp || taskTopic(t) === tp)).length;
-    const row1 = `<div class="sqrow">${[['', '📋', 'הכל'], ['r', '❌', 'לא בוצע'], ['o', '⏳', 'באמצע'], ['g', '✅', 'בוצע'], ['pro', '👷', 'מקצוע']].map(x => sqBtn('fSt', x[0], st, x[1], x[2], n(x[0]))).join('')}</div>`;
+    const row1 = `<div class="sqrow">${[['', '📋', 'פתוחות'], ['r', '❌', 'לא בוצע'], ['o', '⏳', 'באמצע'], ['g', '✅', 'בוצע'], ['pro', '👷', 'מקצוע']].map(x => sqBtn('fSt', x[0], st, x[1], x[2], n(x[0]))).join('')}</div>`;
     const tpSel = tps.length > 1 ? `<select class="sp" data-ch="wf" data-k="tp" aria-label="סינון לפי תחום">${opt('', '🔧 כל התחומים', tp)}${TOPIC_NAMES().filter(x => tps.includes(x)).map(x => opt(x, tIcon(x) + ' ' + x, tp)).join('')}</select>` : '';
     const nc = needCount(), needBtn = S.shop || needTasks().length ? `<button type="button" class="btn full" data-do="needs">🛒 רשימת קניות${nc ? ' (' + nc + ')' : ''}</button>` : '';
     const bldSel = blds.length > 1 ? `<select class="sp" data-ch="wf" data-k="bld" aria-label="סינון לפי מקום">${opt('', '📍 כל המקומות', V.bld)}${blds.map(x => opt(x, x, V.bld)).join('')}</select>` : '';
