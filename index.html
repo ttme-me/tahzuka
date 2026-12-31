@@ -602,6 +602,7 @@ const shopAll = () => (S.shop || []).map(x => ({ ...x, shop: true })).concat(nee
 const needCount = () => shopAll().filter(x => !isDone(x)).length;
 // כל מה שצריך, במקום אחד: בחנות לפי נושא, ואחרי הקנייה לפי תקלה
 const TOPICS = [
+  ['סדר וארגון', 'ארגון=', '🗂️'],
   ['חשמל', 'נורה נורות נורת לד= שקע שקעים תקע מפסק כבל חוט חשמל חשמלאי פנס סוללה סוללות בטרי נתיך איזולירבנד תאורה ניאון פלורסנט שנאי פעמון', '⚡'],
   ['מיזוג', 'מזגן מזגנ מסנן מסננ פילטר שלט מיזוג', '❄️'],
   ['אינסטלציה', 'ברז צינור סיפון ניאגרה אסלה כיור מקלחת אטם אטמים טפלון ביוב מצוף דוד= אינסטלטור אינסטלציה סיליקון מים= נזילה', '🚰'],
@@ -1461,9 +1462,9 @@ const proOf = t => (t.need || []).filter(x => x.k === 'pro' && !x.done);
 const age = t => { const n = dnum(today()) - dnum((t.openedAt || t.due || today()).slice(0, 10)); return n <= 0 ? 'מהיום' : n === 1 ? 'מאתמול' : n === 2 ? 'יומיים' : n + ' ימים'; };
 const ASK_TAG = { req: 'בקשה', idea: 'הצעה' };
 // אייקון לפי שם הסוג, כפי שהמנהל כתב אותו
-const TYPE_IC = [[/חשמל|תאור/, '⚡'], [/מיזוג|מזגן|חימום/, '❄️'], [/אינסטל|מים|ביוב/, '🚰'], [/דלת|חלון|מנעול|וילון/, '🚪'], [/צבע|(^| )טיח|קיר/, '🎨'], [/ניקי|ניקוי/, '🧹'], [/ריהוט|כיסא|שולחן|ארון/, '🪑'], [/מחשב|מחשוב|תקשורת|טלפון|הגבר/, '💻'], [/בטיחות|גז|אש/, '⛑️'], [/חצר|גינ/, '🌳'], [/בניין|מבנה|בינוי|נגר|מסגר/, '🔨']];
+const TYPE_IC = [[/סדר וארגון/, '🗂️'], [/חשמל|תאור/, '⚡'], [/מיזוג|מזגן|חימום/, '❄️'], [/אינסטל|מים|ביוב/, '🚰'], [/דלת|חלון|מנעול|וילון/, '🚪'], [/צבע|(^| )טיח|קיר/, '🎨'], [/ניקי|ניקוי/, '🧹'], [/ריהוט|כיסא|שולחן|ארון/, '🪑'], [/מחשב|מחשוב|תקשורת|טלפון|הגבר/, '💻'], [/בטיחות|גז|אש/, '⛑️'], [/חצר|גינ/, '🌳'], [/בניין|מבנה|בינוי|נגר|מסגר/, '🔨']];
 const typeIc = n => (TYPE_IC.find(x => x[0].test(n)) || [0, '📦'])[1];
-const SUBS = [[/חשמל|תאור/, '💡 מנורה,🔌 שקע,🎚️ מפסק,⚡ לוח חשמל,🌀 מאוורר'], [/מיזוג|מזגן|חימום/, '🔥 לא מחמם,🧊 לא מקרר,💧 מטפטף,📟 שלט,🧽 מסנן'], [/אינסטל|מים|ביוב/, '🚰 ברז,🚽 אסלה,🚿 כיור,🪠 סתימה,💧 נזילה'], [/ריהוט/, '🪑 כיסא,🟫 שולחן,🗄️ ארון,📚 מדף,📋 לוח קיר,🗃️ מגירה,🪟 וילון'], [/דלת|מנעול/, '🚪 דלת,✋ ידית,🔒 מנעול,🔑 מפתח,🪟 חלון'], [/מחשב|מחשוב|תקשורת/, '💻 מחשב,🖨️ מדפסת,🌐 אינטרנט,📽️ מקרן,☎️ טלפון,🔊 הגברה'], [/ניקי|ניקוי/, '🚻 שירותים,🏫 כיתה,🌳 חצר,🗑️ אשפה,🧴 חסר ציוד ניקוי'], [/בטיחות/, '🔨 זכוכית שבורה,🚧 מעקה,⚡ חוט חשוף,🌳 מפגע בחצר,🧯 מטף']];
+const SUBS = [[/סדר וארגון/, '🪑 סידור כיסאות,🟫 סידור שולחנות,🚪 סידור חדר,🎉 הכנה לאירוע,📦 העברת ציוד'], [/חשמל|תאור/, '💡 מנורה,🔌 שקע,🎚️ מפסק,⚡ לוח חשמל,🌀 מאוורר'], [/מיזוג|מזגן|חימום/, '🔥 לא מחמם,🧊 לא מקרר,💧 מטפטף,📟 שלט,🧽 מסנן'], [/אינסטל|מים|ביוב/, '🚰 ברז,🚽 אסלה,🚿 כיור,🪠 סתימה,💧 נזילה'], [/ריהוט/, '🪑 כיסא,🟫 שולחן,🗄️ ארון,📚 מדף,📋 לוח קיר,🗃️ מגירה,🪟 וילון'], [/דלת|מנעול/, '🚪 דלת,✋ ידית,🔒 מנעול,🔑 מפתח,🪟 חלון'], [/מחשב|מחשוב|תקשורת/, '💻 מחשב,🖨️ מדפסת,🌐 אינטרנט,📽️ מקרן,☎️ טלפון,🔊 הגברה'], [/ניקי|ניקוי/, '🚻 שירותים,🏫 כיתה,🌳 חצר,🗑️ אשפה,🧴 חסר ציוד ניקוי'], [/בטיחות/, '🔨 זכוכית שבורה,🚧 מעקה,⚡ חוט חשוף,🌳 מפגע בחצר,🧯 מטף']];
 const subsOf = d => { const t = S.types.find(x => String(x.id) === String(d.typeId)); if (!t) return []; const m = SUBS.find(x => x[0].test(t.name)), base = m ? m[1].split(',').map(x => x.slice(x.indexOf(' ') + 1)) : []; return base.concat(((S.subs || {})[t.id] || []).filter(x => !base.includes(x))); };
 const head1 = t => (t.kind === 'fault' && t.desc ? t.desc.split(/\n/)[0].slice(0, 60) : t.title);
 const hasWait = t => t.status === 'wait' && t.waitReason === 'approval';
@@ -1481,7 +1482,7 @@ function contact(t) {
 function card(t) {
   const c = lvT(t), o = isOpen(t), topic = taskTopic(t), openIt = V.exp === t.id, pro = proOf(t)[0];
   const sub = [t.locText, t.last && t.last !== t.desc ? (openIt ? t.last : t.last.slice(0, 50)) : '', o ? (t.kind === 'fault' ? '' : age(t)) : dTime(t.doneAt || t.closedAt)].filter(Boolean).join(' · ');
-  const flags = [t.ask ? `<em>${ASK_TAG[t.ask]}</em>` : '', o && t.urgId === 'danger' ? '<em class="f-r">סכנה</em>' : '', o && t.urgId === 'urgent' ? '<em class="f-r">דחוף</em>' : '', t.over ? '<em class="f-r">באיחור</em>' : '', hasWait(t) ? '<em class="f-o">מחכה להחלטה</em>' : '', t.status === 'done' ? '<em>מחכה לאישור המדווח</em>' : ''].join('');
+  const flags = [t.ask ? `<em>${ASK_TAG[t.ask]}</em>` : '', o && t.urgId === 'danger' ? '<em class="f-r">סכנה</em>' : '', o && t.urgId === 'urgent' ? '<em class="f-r">דחוף</em>' : '', t.over ? '<em class="f-r">באיחור</em>' : '', hasWait(t) ? '<em class="f-o">מחכה להחלטה</em>' : '', t.status === 'wait' && !hasWait(t) ? `<em class="f-o">⏳ ${{ part: 'מחכה לחלק', pro: 'מחכה לבעל מקצוע' }[t.waitReason] || 'בהמתנה'}</em>` : '', t.status === 'done' ? '<em>מחכה לאישור המדווח</em>' : ''].join('');
   return `<article class="fc fc-${c}${openIt ? ' open' : ''}" id="c${t.id}"><button type="button" class="fch" data-do="fold" data-id="${t.id}" aria-expanded="${openIt}"><span class="sq"><i aria-hidden="true">${topic === 'שונות' && t.kind !== 'fault' ? (t.kind === 'rec' ? '🔁' : '📅') : tIcon(topic)}</i><small>${LVW[c]}</small></span><span class="fct"><b>${esc(head1(t))}</b><span>${esc(sub)}</span>${t.kind === 'fault' && t.openedAt && (openIt || V.tab === 'work' && V.fm === 'rd' && V.rd) ? `<span class="rby">דיווח: ${esc([repName(t), dTime(t.openedAt)].filter(Boolean).join(' · '))}</span>` : ''}${o && t.due ? `<span class="rby">לביצוע עד: ${esc(dTime(t.due))}</span>` : ''}${pro ? `<span class="pro">👷 ${esc(pro.t)}${pro.z ? ': ' + esc(pro.z) : ''}</span>` : ''}${flags ? `<span class="flags">${flags}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></button>${openIt ? cardBody(t) : ''}</article>`;
 }
 function cardBody(t) {
